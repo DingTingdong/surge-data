@@ -239,6 +239,7 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 .gp>span,.gp>.gx{flex:none!important;font-size:12.5px!important;padding:3px 9px!important;border-radius:6px!important;min-height:0!important;white-space:nowrap}
 .gp>span i{font-size:11.5px}
 .row.r-h::before{display:none}
+#alert{margin:8px -14px 0;padding:9px 14px;background:var(--up);color:#fff;font-size:13px;line-height:1.5}#alert b{font-weight:700}
 #list,#tlist{background:none;border:0;border-radius:0;overflow:visible}
 #list .row,#tlist .row{background:var(--sf);border:1px solid var(--ln);border-radius:10px;margin:0 0 7px;overflow:hidden}
 #list .row::before,#tlist .row::before{top:0;bottom:0}
@@ -248,7 +249,7 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 .tks{display:flex;flex-wrap:wrap;gap:5px}.tk{background:var(--sf2);border:1px solid var(--ln);border-radius:5px;padding:2px 7px;font-size:13px;line-height:1.5;white-space:nowrap}.tk small{color:var(--mu);font-size:11px;margin-left:4px}
 </style>
 </head><body>
-<header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="night" hidden></div><div id="rules"></div></header>
+<header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
 <section class="pg on" id="p1">
 <div class="bar"><input id="q" type="search" placeholder="搜尋代號、名稱或產業" aria-label="搜尋"></div>
 <div style="padding:0 16px"><div class="tabnote" id="tabnote" hidden></div></div>
@@ -913,7 +914,7 @@ setInterval(()=>{if(document.visibilityState!=="visible")return;const n=new Date
 (function(){const now=new Date(Date.now()+8*36e5),h=now.getUTCHours()+now.getUTCMinutes()/60;let e=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
 const wk=d=>d.getUTCDay()%6!==0,back=d=>{do{d=new Date(d-864e5)}while(!wk(d));return d};if(!wk(e)||h<19)e=back(wk(e)?e:new Date(+e+864e5));
 const last=new Date(META.date.replaceAll("/","-")+"T00:00:00Z");let gap=0;for(let d=e;d>last;d=back(d))gap++;
-if(gap>=2){const s=$("stale");s.hidden=false;s.textContent="資料停在 "+META.date+"，已經 "+gap+" 個交易日沒更新（遇到連假可能是正常的）。如果持續，可能是自動更新出問題了。"}})();
+if(gap>=1){const s=$("alert");s.hidden=false;s.innerHTML="<b>資料停在 "+META.date+"，不是最新</b>（落後 "+gap+" 個交易日；國定假日可能是正常的）。月選、今日分數先不要照這頁下單。"}})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 (()=>{const c=META.chip||{},f=x=>x?x.slice(5).replace(/-/g,"/"):"—",td=META.date.slice(5);const it=(k,v,ok)=>`<div><span>${k}</span><b class="${ok?"":"lag"}">${v}</b></div>`;
 $("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div><p>平日下午 14:40 起，大約每1～2小時自動檢查一次到隔天早上，有缺的資料就補上。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，等全部補齊會變成「資料齊全 ✓」。</p>`})();
