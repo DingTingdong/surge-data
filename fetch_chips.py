@@ -13,14 +13,17 @@ COLS = ["date", "market", "code", "foreign", "trust", "dealer", "inst", "margin"
 H = {"User-Agent": "Mozilla/5.0 (compatible; personal-research)"}
 
 def get(url):
+    why = ""
     for i in range(4):
         try:
             r = requests.get(url, headers=H, timeout=30)
             if r.status_code == 200:
                 return r.json()
-        except Exception:
-            pass
+            why = f"HTTP {r.status_code}"
+        except Exception as e:
+            why = type(e).__name__ + ": " + str(e)[:120]
         time.sleep(4 * (i + 1))
+    print("抓取失敗", url.split("?")[0], why, flush=True)   # 12/01：記下失敗原因
     return None
 
 def num(x):
@@ -137,11 +140,19 @@ def main(start=None, end=None, out=None):
         # 最近3個交易日每次都重抓（融資融券通常晚上才公布，早一點跑可能還沒有）
         recent = trading_days(a, b)[-3:]
         have = {r[0] for r in rows} - {d.isoformat() for d in recent}
+        old = {}
+        for r in rows:
+            if r[0] not in have: old.setdefault(r[0], []).append(r)
         rows = [r for r in rows if r[0] in have]
     failed = []
     for n, d in enumerate(trading_days(a, b)):
         if d.isoformat() in have: continue
         got, fails = one_day(d)
+        # 12/01：重抓最近幾天時某個來源失敗，新抓的欄位是空的就沿用原本已抓到的值，不要用缺欄位的版本蓋掉
+        if fails and start is None and old.get(d.isoformat()):
+            om = {(r[1], r[2]): r for r in old[d.isoformat()]}; gm = {(r[1], r[2]): r for r in got}
+            got = [[d.isoformat(), k[0], k[1]] + [(gm.get(k) or [None] * len(COLS))[i] if (gm.get(k) or [None] * len(COLS))[i] not in (None, "") else (om.get(k) or [None] * len(COLS))[i] for i in range(3, len(COLS))]
+                   for k in sorted(set(om) | set(gm))]
         rows += got
         if fails: failed.append(f"{d} {','.join(fails)}")
         if n % 20 == 0: print(d, len(rows), "rows", flush=True)
