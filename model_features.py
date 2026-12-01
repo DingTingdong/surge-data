@@ -15,7 +15,7 @@ def make_context(P, f, S, bear):
                "m5": C / MA[5] - 1, "m20": C / MA[20] - 1, "m60": C / MA[60] - 1, "nlim60": (f["ch"] >= 9.5).astype(float).shift(1).rolling(60, min_periods=1).sum(),
                "upper": (H - C) / (H - L).replace(0, np.nan), "body": C / O - 1, "gap": O / C.shift(1) - 1, "lprice": np.log(raw), "lmv": np.log(cap * raw / 10),
                "a20": np.log(A.rolling(20, min_periods=10).mean().shift(1))}
-    fns = sorted(glob.glob("data/chips/*.csv*"), key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))
+    fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))
     ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in fns], ignore_index=True)
     ch["date"] = pd.to_datetime(ch.date); ch = ch.drop_duplicates(["date", "code"], keep="last")
     a20 = A.rolling(20, min_periods=10).mean().shift(1)
@@ -24,7 +24,7 @@ def make_context(P, f, S, bear):
         pan[k + "1"] = x / a20; pan[k + "5"] = x.rolling(5, min_periods=1).sum() / a20
     mg = ch.pivot(index="date", columns="code", values="margin").reindex(index=days, columns=C.columns)
     pan["mg5"] = mg / mg.shift(5) - 1
-    rv = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in sorted(glob.glob("data/revenue/*.csv*"))], ignore_index=True)
+    rv = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in sorted([x for x in glob.glob("data/revenue/*.csv*") if x.endswith((".csv", ".csv.gz"))])], ignore_index=True)
     rv["pub"] = pd.to_datetime(rv.ym + "-01") + pd.DateOffset(months=1) + pd.Timedelta(days=10)
     yoy = rv.pivot_table(index="ym", columns="code", values="yoy").sort_index(); pub = rv.groupby("ym").pub.first().sort_index()
     r1 = C.pct_change(fill_method=None).where(inbase)

@@ -212,7 +212,7 @@ active_stop = {h["t"]: h["st"] for h in holds if h["s"] in ("持有中", "明天
 # ---- 籌碼：今天的法人買賣超；融資用最近有資料的一天（融資約晚上才公布）----
 import glob
 chip_info, chip_meta = {}, {}
-cfiles = sorted(glob.glob("data/chips/*.csv*"), key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
+cfiles = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
 if cfiles:
     ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in cfiles], ignore_index=True)
     ch = ch[ch.date <= last.strftime("%Y-%m-%d")].drop_duplicates(["date", "code"], keep="last")
@@ -459,7 +459,7 @@ try:
     _fdm = pd.Series([_dsr.iloc[k] for k in _dpi if k < len(_dsr)])
     _form = _fdm.iloc[-1]; _fs = _form.strftime("%Y-%m-%d")
     _t20 = pd.read_csv(T20_LOG, dtype={"code": str}) if os.path.exists(T20_LOG) else None
-    import glob as _g2; _chfs = sorted(_g2.glob("data/chips/*.csv*"), key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv"))); _chf = _chfs[-1] if _chfs else None
+    import glob as _g2; _chfs = sorted([x for x in _g2.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv"))); _chf = _chfs[-1] if _chfs else None
     _chip_ok = _cs2.margin_ok(_form)   # 11/27 第八份覆核：要融資餘額真的到齊（上市、上櫃各 ≥ 前一天的 90%），只看檔案日期不夠
     if _t20 is not None and _fs in set(_t20.date):
         _cur = _t20[_t20.date == _fs].sort_values("rank"); _logged = str(_cur.logged.iloc[0]); _prov = False
@@ -665,7 +665,7 @@ if _pmax >= 750 and (_plog is None or _today not in set(_plog.date)):
 
 # ---- 月營收年增率（只是標示；research/panic_revenue.py 驗證過，加進撿跌深條件沒有明顯幫助）----
 import glob as _glob
-_rf = sorted(_glob.glob("data/revenue/*.csv*"))[-2:]
+_rf = sorted([x for x in _glob.glob("data/revenue/*.csv*") if x.endswith((".csv", ".csv.gz"))])[-2:]
 _rv = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in _rf], ignore_index=True) if _rf else pd.DataFrame(columns=["ym", "code", "yoy"])
 _rv = _rv.dropna(subset=["yoy"]).sort_values("ym")
 rev_last = _rv.groupby("code").tail(1).set_index("code")  # 每檔最近一個已公布月份
@@ -712,7 +712,7 @@ except Exception as _e:
 # 放量站上轉換價＝收盤從轉換價以下站上、當天成交值 ≥ 前 20 日平均 2 倍（近 30 個交易日內）；之後每天收盤都沒跌回＝守住天數（三日法則：≥ 3 天才算確認）。
 cbinfo = {}
 try:
-    _cbf = sorted(_glob.glob("data/cb/issbd5_*.csv*"))
+    _cbf = sorted([x for x in _glob.glob("data/cb/issbd5_*.csv*") if x.endswith((".csv", ".csv.gz"))])
     if _cbf:
         _cb = pd.read_csv(_cbf[-1], dtype=str)
         _cb["cp"] = pd.to_numeric(_cb["Conversion/ExchangePriceAtIssuance"], errors="coerce"); _cb["iss"] = pd.to_numeric(_cb.IssueAmount, errors="coerce"); _cb["out"] = pd.to_numeric(_cb.OutstandingAmount, errors="coerce")

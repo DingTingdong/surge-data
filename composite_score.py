@@ -23,7 +23,7 @@ def factors_on(P, f, S, date):
         w = C.iloc[max(0, t - 59):t + 1]; out["m60"] = np.where(w.notna().sum() >= 60, at(C) / w.mean() - 1, np.nan)
         a5 = A.iloc[max(0, t - 4):t + 1]; a20 = A.iloc[max(0, t - 19):t + 1]
         out["am"] = np.where((a5.notna().sum() >= 5) & (a20.notna().sum() >= 10), a5.mean() / a20.mean(), np.nan)
-        fns = sorted(glob.glob("data/chips/*.csv*"), key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
+        fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
         ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in fns], ignore_index=True)
         ch["date"] = pd.to_datetime(ch.date); ch = ch.drop_duplicates(["date", "code"], keep="last")
         mg = ch.pivot(index="date", columns="code", values="margin").reindex(index=days, columns=cols)
@@ -31,7 +31,7 @@ def factors_on(P, f, S, date):
         tm = t
         while tm > 0 and not mg.iloc[tm].notna().any(): tm -= 1
         out["mg20"] = (mg.iloc[tm] / mg.iloc[tm - 20] - 1) if tm >= 20 else np.nan
-        rv = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in sorted(glob.glob("data/revenue/*.csv*"))[-3:]], ignore_index=True)
+        rv = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in sorted([x for x in glob.glob("data/revenue/*.csv*") if x.endswith((".csv", ".csv.gz"))])[-3:]], ignore_index=True)
         rv["pub"] = pd.to_datetime(rv.ym + "-01") + pd.DateOffset(months=1) + pd.Timedelta(days=10)
         rv = rv[rv.pub <= date]
         piv = lambda v: rv.pivot_table(index="ym", columns="code", values=v).sort_index().reindex(columns=cols)
@@ -60,7 +60,7 @@ def is_tdr(codes):
 def margin_ok(date, cover=0.98):
     """當天的融資餘額是否到齊（11/27 第八、九份覆核）：去重後，上市、上櫃兩個市場都要有資料，
     而且「前一個兩市場都有資料的交易日」有融資的股票，今天各市場至少 98% 也有融資。"""
-    fns = sorted(glob.glob("data/chips/*.csv*"), key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
+    fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
     if not fns: return False
     ch = pd.concat([pd.read_csv(fn, dtype={"code": str}, usecols=["date", "market", "code", "margin"]) for fn in fns], ignore_index=True)
     ch["date"] = pd.to_datetime(ch.date); ch = ch[ch.margin.notna()].drop_duplicates(["date", "market", "code"], keep="last")
