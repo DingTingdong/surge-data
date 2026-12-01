@@ -24,8 +24,9 @@ for _try in range(14):
     if df is None: break
     _nd = df[df["交易時段"].astype(str).str.contains("盤後", na=False)]["交易日期"].astype(str).str.strip().max()
     _now = dt.datetime.utcnow() + dt.timedelta(hours=8)
-    if _nd and f"night-{pd.Timestamp(_nd):%Y-%m-%d}" in nt._sent("data/notify_log.csv") and _now.hour < 7 and _try < 13:
-        print(f"{_now:%H:%M} 期交所最新夜盤還是 {_nd}（已通知過），3 分鐘後再抓"); time.sleep(180); continue
+    # 12/01：期交所把夜盤記在「下一個交易日」。今天早上該有的那一盤，日期一定 ≥ 今天；比今天早就是舊的那盤（還沒更新）
+    if _nd and pd.Timestamp(_nd).date() < _now.date() and _now.hour < 7 and _try < 13:
+        print(f"{_now:%H:%M} 期交所最新夜盤還是 {_nd}（舊的），3 分鐘後再抓"); time.sleep(180); continue
     break
 if df is None: print("沒有夜盤資料（期交所回應異常，重試 4 次都失敗）"); sys.exit(0)
 print("筆數", len(df), "交易時段", df["交易時段"].astype(str).str.strip().unique()[:5].tolist(), "契約", df["契約"].astype(str).str.strip().unique()[:5].tolist()); print(df.tail(4).to_string())
@@ -68,4 +69,11 @@ if rec["date"] not in seen:
         if not rows: w.writeheader()
         w.writerow(rec)
 flag = "⚠️ 大於 2%｜" if abs(pct) >= 2 else ""
-nt.send(f"night-{rec['date']}", f"【夜盤】{flag}台指期（{rec['month']}）夜盤收 {close:,.0f}，{'+' if chg >= 0 else ''}{chg:,.0f} 點（{'+' if pct >= 0 else ''}{pct:.2f}%），相對前一天日盤收盤 {base:,.0f}。\n夜盤算在 {d:%m/%d} 這個交易日。\nhttps://dingtingdong.github.io/surge-data/")
+# 12/01：只在當天早上 08:45（日盤開盤）前、而且是「今天早上收的那一盤」才通知；舊資料或太晚就只存檔不通知，免得誤導
+_now2 = dt.datetime.utcnow() + dt.timedelta(hours=8)
+_s0 = prev["交易日期"].iloc[-1] if len(prev) else d - pd.Timedelta(days=1)   # 夜盤開始那天（前一個日盤）
+_wd = "一二三四五六日"
+_win = f"{_s0:%m/%d}（{_wd[_s0.weekday()]}）15:00～{(_s0 + pd.Timedelta(days=1)):%m/%d}（{_wd[(_s0 + pd.Timedelta(days=1)).weekday()]}）05:00"
+if d.date() < _now2.date() or (_now2.hour, _now2.minute) >= (8, 45):
+    print(f"不通知：這盤是 {_win}，現在 {_now2:%m/%d %H:%M}（舊資料或已過日盤開盤）"); sys.exit(0)
+nt.send(f"night-{rec['date']}", f"【夜盤】{flag}{_win}\n台指期（{rec['month']}）收 {close:,.0f}，比 {_s0:%m/%d} 日盤收盤 {base:,.0f} {'+' if chg >= 0 else ''}{chg:,.0f} 點（{'+' if pct >= 0 else ''}{pct:.2f}%）。\nhttps://dingtingdong.github.io/surge-data/")
