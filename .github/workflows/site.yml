@@ -18,7 +18,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pandas numpy scikit-learn==1.9.1 lxml cryptography
-      - run: python build_site.py
+      - run: set -o pipefail; python build_site.py 2>&1 | tee /tmp/build.log
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: python tools/healthcheck.py /tmp/build.log   # 12/01：頁面缺主要功能就不上線、保留上一版並通知
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
