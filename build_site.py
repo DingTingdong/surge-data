@@ -1,7 +1,7 @@
 """讀取 data/prices.csv，計算每日指標與分級名單，寫紀錄並輸出 docs/index.html。
 
 紀錄（只新增，不改舊資料）：
-- data/signals.csv：每天「今日發動」與「仍在動」全部名單，含分級與規則版本
+- data/signals.csv：每天「第一根大漲」與「仍在動」全部名單，含分級與規則版本
 - data/panic_log.csv：上市空頭家數近10天最高 ≥ 750 的每一天，全部跌深股與名單股，只增不改。ts=1 為撿跌深名單（11/19 為舊定義：市值≤100億；11/20 起為這一波的前波強勢股），top=1 為網站顯示的前20名（11/20 起）
 - data/days.csv：每天一列，含各級檔數（零檔的日子也記），用來區分「沒有訊號」與「沒有跑」
 規則改版時，舊紀錄移到 data/archive/，新版本重新開始記錄（v1 的紀錄在 data/archive/*_v1.csv）。
@@ -152,7 +152,7 @@ track, pool = [], {k: {"pk": [], "hot": [], "all": [], "trail": [], "blk": 0} fo
 for d, grp in sig.groupby("date", sort=False):
     if d not in dpos: continue
     i = dpos[d]; kd = grp.kind.iloc[0]
-    pk = grp[grp.tier == "今日發動"]
+    pk = grp[grp.tier == "第一根大漲"]
     items = []
     for _, r in pk.iterrows():
         ret, stt = outcome(i, r.code); tr, ts, td = outcome_trail(i, r.code)
@@ -175,7 +175,7 @@ track.sort(key=lambda x: x["d"], reverse=True)
 summary = {k: {"pk": stats(v["pk"]), "hot": stats(v["hot"]), "all": stats(v["all"]), "trail": stats(v["trail"]), "blk": v["blk"],
                "days": len({t["d"] for t in track if t["k"] == k and t["s"] in ("完成", "無訊號")})} for k, v in pool.items()}
 
-# ---- 持有追蹤：近20個交易日的今日發動，照移動停損規則算現在的狀態 ----
+# ---- 持有追蹤：近20個交易日的第一根大漲，照移動停損規則算現在的狀態 ----
 def hold_state(i, code):
     k = C.columns.get_loc(code); e = i + 1
     if e >= len(days): return {"s": "明天開盤買"}
@@ -196,7 +196,7 @@ def hold_state(i, code):
     return {"s": "持有中", "e": o, "c": lastc, "pk": peak, "st": peak * (1 - TRAIL), "dd": len(days) - e, "left": end - (len(days) - 1)}
 holds = []
 recent = set(days[-(CAP + 1):].strftime("%Y-%m-%d"))
-for r in sig[(sig.tier == "今日發動") & sig.date.isin(recent)].itertuples():
+for r in sig[(sig.tier == "第一根大漲") & sig.date.isin(recent)].itertuples():
     if r.date not in dpos: continue
     h = hold_state(dpos[r.date], r.code)
     if not h: continue
@@ -249,9 +249,9 @@ if os.path.exists("data/disposal.csv"):
     t0 = last.strftime("%Y-%m-%d")
     for r in dp[(dp.end >= t0) & (dp.announced <= t0)].itertuples():
         disp[r.code] = ("處置中 至" if r.start <= t0 else "處置 自") + " " + (r.start if r.start > t0 else r.end)[5:].replace("-", "/")
-# 近20個交易日進過今日發動的紀錄（從存檔讀，不重算）
+# 近20個交易日進過第一根大漲的紀錄（從存檔讀，不重算）
 rs_days = set(days[-20:].strftime("%Y-%m-%d"))
-rh = sig[sig.date.isin(rs_days) & (sig.tier == "今日發動")].sort_values("date")
+rh = sig[sig.date.isin(rs_days) & (sig.tier == "第一根大漲")].sort_values("date")
 recent_hist = {c: [[x.date[5:].replace("-", "/"), x.tier] for x in g.itertuples()] for c, g in rh.groupby("code")}
 ru = (C.iloc[-1] / C.iloc[-20:].min() - 1) * 100  # 從近20日最低收盤算起的漲幅（調整後價格）
 # 產業別與股本（只是標示，不影響分級）
@@ -297,14 +297,14 @@ top20 = set(_run.reindex(sorted(theme)).dropna().sort_values(ascending=False).in
 # ---- 撿跌深名單紀錄（只增不改）：上市空頭家數近10天最高 ≥ 750 的每一天，記下全部跌深股（離20日高 ≥ 20%），ts=1 是網站名單 ----
 # 研究只有 4～7 次歷史樣本，所以從 2026/11/19 起每天記下來，之後用真實結果檢驗。
 # ---- 再發動（research/relaunch.py）：前10日內漲停過、今天前曾從近20日最高拉回 ≥15%、今天又漲 ≥9%、成交額 ≥2,000萬 ----
-# 整體不比今日發動好（事先標準未過），但恐慌期間（上市空頭家數近10日最高 ≥750）歷史上7次恐慌全為正（探索），所以只在恐慌期間顯示。
+# 整體不比第一根大漲好（事先標準未過），但恐慌期間（上市空頭家數近10日最高 ≥750）歷史上7次恐慌全為正（探索），所以只在恐慌期間顯示。
 # 2026/11/21 修正（外部檢查指出）：舊寫法「前5日最低 ≤ 前20日最高×0.85」沒要求高點在低點之前，一路漲也會被算進去。
 # 改成：前 5 日內某天的收盤，相對「到那天為止的近 20 日最高」跌了 ≥ 15%（research/panic_recheck.py 的修正定義）。
 _dd = C.iloc[-40:] / C.iloc[-40:].rolling(20, min_periods=10).max() - 1; _pull = _dd.iloc[-6:-1].min() <= -0.15
 _last = S[S.date == days[-1]].set_index("code")
 relaunch = {c for c, r in _last.iterrows() if r.base and r.ch >= 9 and r.a1 >= 20 and r.snp <= 10 and bool(_pull.get(c, False))}
 # ---- 模型評分（凍結的 normal_v1，tools/train_model.py；research/normal_model.py）：只是標示，前瞻驗證中 ----
-# 每天替今日發動評分（高＝2023 分數前20%門檻以上、低＝後20%以下），記到 data/model_log.csv（只增不改）。
+# 每天替第一根大漲評分（高＝2023 分數前20%門檻以上、低＝後20%以下），記到 data/model_log.csv（只增不改）。
 mscore = {}
 try:
     import pickle
@@ -390,7 +390,7 @@ try:
         pd.concat([_old, _tt], ignore_index=True).to_csv(_tsf, index=False) if _old is not None else _tt.to_csv(_tsf, index=False)
 except Exception as _e:
     print("today score skipped:", _e)
-# 11/27 第 72／73 輪：偵測觀察池（只記錄、不當買進訊號）。B 第一根大漲（不設當天成交值）、C 第一根量不足後放量、D 第一次進今日分數前 20、BD 同時。
+# 11/27 第 72／73 輪：剛起漲名單（只記錄、不當買進訊號）。B 第一根大漲（不設當天成交值）、C 第一根量不足後放量、D 第一次進強勢排行前 20、BD 同時。
 detect = None
 try:
     _ch, _snp, _a1, _a20p, _cc = f["ch"], f["snp"], f["a1"], f["a20p"], P["C"]   # 11/27：放量確認用還原收盤（同回測）
@@ -438,7 +438,7 @@ except Exception as _e:
 CL = "data/score_log.csv"
 _cl = pd.read_csv(CL, dtype={"code": str}) if os.path.exists(CL) else None
 if cscore and set(cscore) & set(S[(S.date == days[-1]) & S.pk].code) and (_cl is None or days[-1].strftime("%Y-%m-%d") not in set(_cl.date)):
-    _pkset = set(S[(S.date == days[-1]) & S.pk].code)  # 只記今日發動（新高突破另有紀錄）
+    _pkset = set(S[(S.date == days[-1]) & S.pk].code)  # 只記第一根大漲（新高突破另有紀錄）
     _new = pd.DataFrame([{"date": days[-1].strftime("%Y-%m-%d"), "code": c, "name": name.get(c, ""), "score": round(v, 4), "weak": int(v < _cs.WEAK),
                           "panic": int(int(bear.iloc[-10:].max()) >= 750)} for c, v in sorted(cscore.items()) if c in _pkset])
     pd.concat([_cl, _new], ignore_index=True).to_csv(CL, index=False) if _cl is not None else _new.to_csv(CL, index=False)
@@ -679,7 +679,7 @@ if "rev" in _rv.columns:
 rev_ym = _rv.ym.max() if len(_rv) else None
 
 # ---- 族群（官方產業）走勢（research/group_trend.py）：同產業其他股票等權指數，近5日漲且站上10日線＝已反彈；在10日線下＝仍弱 ----
-# 恐慌期間，族群仍弱時的今日發動（7次恐慌全部較好）比族群已反彈的好很多，所以恐慌期間標示出來。
+# 恐慌期間，族群仍弱時的第一根大漲（7次恐慌全部較好）比族群已反彈的好很多，所以恐慌期間標示出來。
 _inb = S[S.base & S.date.isin(days[-16:])].assign(v=True).pivot(index="date", columns="code", values="v").reindex(index=days[-16:], columns=C.columns).fillna(False).astype(bool)
 _r1 = (C.iloc[-17:].pct_change(fill_method=None).iloc[1:]).where(_inb)
 _g = pd.Series(ind["ind_name"]).reindex(C.columns) if len(ind) else pd.Series(dtype=object)
@@ -692,7 +692,7 @@ for _gn, _cs in _g.dropna().groupby(_g.dropna()).groups.items():
         _ix = (1 + _m).cumprod(); _ma = _ix.rolling(10).mean()
         gstate[c] = 2 if (_ix.iloc[-1] > _ix.iloc[-6] and _ix.iloc[-1] > _ma.iloc[-1]) else (1 if _ix.iloc[-1] < _ma.iloc[-1] else 0)
 
-# ---- 借券賣出餘額比（第 33 輪另報：今日發動借券比前 20% 的，比其他今日發動差 1～4 個百分點，五段中四段）----
+# ---- 借券賣出餘額比（第 33 輪另報：第一根大漲借券比前 20% 的，比其他第一根大漲差 1～4 個百分點，五段中四段）----
 sbr = {}
 try:
     _sf = sorted(_glob.glob("data/sbl/*.csv.gz"))[-2:]
@@ -741,7 +741,7 @@ try:
 except Exception as _e:
     print("cb list skipped:", _e)
 
-# 封單過強（第 37 輪：今日發動收盤鎖死、封單 ÷ 成交量在近一年上市鎖死漲停的前 1/3，之後明顯較差；只有上市有資料）
+# 封單過強（第 37 輪：第一根大漲收盤鎖死、封單 ÷ 成交量在近一年上市鎖死漲停的前 1/3，之後明顯較差；只有上市有資料）
 lockx = {}
 try:
     _bf = sorted(_glob.glob("data/bidvol/*.csv.gz"))[-2:]
@@ -763,7 +763,7 @@ try:  # 盤中通知名單（data/notify_flags.json）：分數 ≥ 0.8、營收
     _hold3 = {c: name.get(c, "") for c, v in m20.items() if v.get("m3")}  # 月選本期買：盤中碰跌停就提醒（資訊，不是賣出訊號）
     json.dump({"date": days[-1].strftime("%Y-%m-%d"), "codes": _fl, "hold": _hold3}, open("data/notify_flags.json", "w", encoding="utf-8"), ensure_ascii=False)
 except Exception as _e:
-    print("notify flags skipped:", _e)  # 盤中：今天 ≥9% 且這個是 0 ＝第一根漲停（今日發動）
+    print("notify flags skipped:", _e)  # 盤中：今天 ≥9% 且這個是 0 ＝第一根漲停（第一根大漲）
 data = []
 for code, r in d.iterrows():
     x = {"t": code}
@@ -884,8 +884,8 @@ try:
 except Exception as _e:
     print("pday skipped:", _e)
 
-# ---- 今日發動「營收強＋分數高」往前記錄（11/24 起，只增不改；不再回測，用新資料驗證）----
-# 每天收盤記下全部今日發動與是否符合（分數 ≥ 0.8、營收年增 ≥ 20% 且創 12 個月新高、借券餘額比不在前 20%）；
+# ---- 第一根大漲「營收強＋分數高」往前記錄（11/24 起，只增不改；不再回測，用新資料驗證）----
+# 每天收盤記下全部第一根大漲與是否符合（分數 ≥ 0.8、營收年增 ≥ 20% 且創 12 個月新高、借券餘額比不在前 20%）；
 # 報酬：隔天開盤買、抱 20 個交易日（未滿到最新收盤），扣 0.6%；0050 同段。
 GS_LOG = "data/gs_log.csv"; pkf = None
 try:
@@ -987,7 +987,7 @@ print(json.dumps(summary, ensure_ascii=False))
 try:
     import sys as _sys; _sys.path.insert(0, "tools"); import notify as _nt
     _td = days[-1]; _tds = _td.strftime("%m/%d"); _url = "https://dingtingdong.github.io/surge-data/"
-    try:   # 11/28：前瞻帳戶與觀察池的事先寫死檢查點，自動發 Telegram
+    try:   # 11/28：前瞻帳戶與剛起漲的事先寫死檢查點，自動發 Telegram
         _t1b.checkpoints(t1b_meta, days[-1], _nt.send); _t1b.detect_report(P, days[-1], _nt.send)
     except Exception as _e: print("checkpoints skipped:", _e)
     if m20_meta and m20_meta.get("chg") and m20_meta.get("form") == _tds and not m20_meta.get("entry") and not m20_meta.get("prov"):   # 11/27：融資到齊、名單寫入後才通知
@@ -1015,8 +1015,8 @@ try:
         if _x.get("t") in _h3 and (_x.get("ch") or 0) <= -9.5:
             _nt.send(f"hold-ld-{_x['t']}-{_td:%Y-%m-%d}", f"【持股注意】月選持股 {_x['n']}（{_x['t']}）今天收跌停 {_x.get('ch')}%。\n回測裡月中停損沒有幫助，照規則抱到換股日；但如果是公司爆雷（財報、掏空、違約），請先查公開資訊觀測站重大訊息。\n" + _url)
     _gs = [_x for _x in data if _x.get("e") and (_x.get("cs") or 0) >= 0.8 and (_x.get("ry") or 0) >= 20 and _x.get("rh") and _x.get("sbr", 0) < 80]
-    if _gs and os.environ.get("NOTIFY_PK") == "1":  # 11/24 使用者決定：今日發動還沒達標，預設不通知（設 NOTIFY_PK=1 才恢復）
-        _nt.send(f"pk-{_td:%Y-%m-%d}", f"【今日發動・營收強＋分數高】{_tds}：" + "、".join(f"{_x['n']}（{_x['t']}）" for _x in _gs) + "\n回測五段都贏 0050（每筆 +1.7%），但還沒達標，只當參考。\n" + _url)
+    if _gs and os.environ.get("NOTIFY_PK") == "1":  # 11/24 使用者決定：第一根大漲還沒達標，預設不通知（設 NOTIFY_PK=1 才恢復）
+        _nt.send(f"pk-{_td:%Y-%m-%d}", f"【第一根大漲・營收強＋分數高】{_tds}：" + "、".join(f"{_x['n']}（{_x['t']}）" for _x in _gs) + "\n回測五段都贏 0050（每筆 +1.7%），但還沒達標，只當參考。\n" + _url)
     # 撿跌深（第 43～45 輪）：上市空頭家數「第一次」到 750（前 20 日都在 750 下）那天收盤後通知前 3；第 19 個交易日晚上提醒隔天收盤賣（回測抱到第 20 天收盤）
     _t0w = globals().get("_t0")
     if _t0w is not None and pwave and os.environ.get("NOTIFY_PANIC", "1") == "1":   # 11/26 使用者：撿跌深分頁只在恐慌第 1～5 天出現；第 1、5、19 天照常通知（設 NOTIFY_PANIC=0 關閉）

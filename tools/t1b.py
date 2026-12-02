@@ -1,8 +1,8 @@
-"""今日分數 T1-B 前瞻模擬帳戶（11/27 第十四份覆核：不能只存排名，要固定規則、每天照做、存下每一筆）。
+"""強勢排行 T1-B 前瞻模擬帳戶（11/27 第十四份覆核：不能只存排名，要固定規則、每天照做、存下每一筆）。
 
 規則（同 research/today_v3.py T1-B，固定不改）：
   資金分 10 批，第 k 批在起始日後第 k 個交易日第一次到期，之後每 10 個交易日到期一次。
-  到期那天開盤：持股「前一個交易日的正式今日分數（融資到齊版）仍在前 5 名」就續抱，其他賣出；空出的名額（每批 5 格）
+  到期那天開盤：持股「前一個交易日的正式強勢排行（融資到齊版）仍在前 5 名」就續抱，其他賣出；空出的名額（每批 5 格）
   依前一天前 5 名的排名補進「其他批沒有持有」的股票，開盤比前一天收盤漲 ≥ 9.5% 就不買換下一檔；其餘資金放 0050。
   停牌（沒有開盤價）的要賣的股票，之後第一個有開盤價的交易日開盤賣。
   成本：個股買、賣各 0.3%（來回 0.6%）；0050 只對淨買賣扣 0.09%。除權息用 adjust.csv 的比例把股數放大（等於股利再投入）。
@@ -13,7 +13,7 @@
   每 3 個月（2027-02-28、05-30、08-30）：狀態報告（淨值、0050、一般股票、個股占比、因排名太晚沒交易的次數）。不改規則。
   1 年（2027-11-30）：累計淨值 ÷ 同期 0050 − 1 < −5% → 停止；否則繼續。
   2 年（2028-11-30）：累計贏 0050，而且也贏「一般股票」（前一天 20 日均額 ≥ 1,000 萬普通股等權）→ 可以考慮小額實盤；否則停止。
-偵測觀察池（data/detect_log.csv，只用正式版 ver＝1）：2027-05-27 自動報告各分類的筆數、20 日內最高漲 ≥ 20% 的比例、20 日報酬減 0050 中位數。
+剛起漲名單（data/detect_log.csv，只用正式版 ver＝1）：2027-05-27 自動報告各分類的筆數、20 日內最高漲 ≥ 20% 的比例、20 日報酬減 0050 中位數。
 """
 import json, os
 import numpy as np, pandas as pd
@@ -118,7 +118,7 @@ def checkpoints(meta, today, send):
     if not meta or not meta.get("n"): return
     t = today.strftime("%Y-%m-%d"); nav, b, ew = meta["nav"], meta["b"], meta.get("ew")
     x = (nav / b - 1) * 100; y = (nav / ew - 1) * 100 if ew else None
-    head = f"【今日分數前 5 名續抱版・前瞻模擬】{meta['start']} 起\n淨值 {(nav-1)*100:+.1f}%，同期 0050 {(b-1)*100:+.1f}%" + (f"，一般股票 {(ew-1)*100:+.1f}%" if ew else "") + f"\n比 0050 {x:+.1f}%；個股占 {meta['stock']*100:.0f}%；因排名太晚沒交易 {meta.get('skip', 0)} 次。"
+    head = f"【強勢排行前 5 名續抱版・前瞻模擬】{meta['start']} 起\n淨值 {(nav-1)*100:+.1f}%，同期 0050 {(b-1)*100:+.1f}%" + (f"，一般股票 {(ew-1)*100:+.1f}%" if ew else "") + f"\n比 0050 {x:+.1f}%；個股占 {meta['stock']*100:.0f}%；因排名太晚沒交易 {meta.get('skip', 0)} 次。"
     for d in ("2027-02-28", "2027-05-30", "2027-08-30"):
         if t >= d: send(f"t1b-q-{d}", head + "\n（季度報告，不改規則）")
     if t >= "2027-11-30":
@@ -131,7 +131,7 @@ def detect_report(P, today, send):
     if today.strftime("%Y-%m-%d") < "2027-05-27" or not os.path.exists("data/detect_log.csv"): return
     L = pd.read_csv("data/detect_log.csv", dtype={"code": str}); L = L[L.ver.astype(str).str.replace(".0", "", regex=False) == "1"]
     C = P["rawC"]; days = C.index; e = pd.read_csv("data/etf.csv", dtype={"code": str}); e = e[e.code == "0050"].assign(date=lambda z: pd.to_datetime(z.date)).set_index("date").close
-    name = {"B": "第一根大漲", "C": "第一根量不足、後來放量", "D": "第一次進今日分數前 20"}; out = []
+    name = {"B": "第一根大漲", "C": "第一根量不足、後來放量", "D": "第一次進強勢排行前 20"}; out = []
     for k, g in L.groupby("sig"):
         hit, xs = [], []
         for r in g.itertuples():
@@ -143,4 +143,4 @@ def detect_report(P, today, send):
             if not c0 > 0: continue
             hit.append(w.max() / c0 - 1 >= 0.20); xs.append((w.iloc[-1] / c0 - 1) * 100 - (e.reindex(days).iloc[i + 20] / e.reindex(days).iloc[i] - 1) * 100)
         if hit: out.append(f"{name.get(k, k)}：{len(hit)} 筆，20 日內漲 ≥20% 的 {np.mean(hit)*100:.0f}%（回測約 17～19%），20 日比 0050 中位數 {np.median(xs):+.1f}%")
-    if out: send("detect-6m", "【偵測觀察池・半年報告】11/27 起的正式訊號\n" + "\n".join(out) + "\n（只是記錄；要變成買進規則得另外事先登錄再驗證）")
+    if out: send("detect-6m", "【剛起漲名單・半年報告】11/27 起的正式訊號\n" + "\n".join(out) + "\n（只是記錄；要變成買進規則得另外事先登錄再驗證）")
