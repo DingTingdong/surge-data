@@ -5,7 +5,7 @@
 檢查：淺色／深色 × 320／390px × 每個分頁
   ① 文字對比（一般 4.5:1、大字 3:1；半透明底色會誤報 1.x，需人工確認）
   ② 字級 < 12px ③ 手機輸入框 < 16px ④ 按鈕／連結高度 < 44px（有 ::after 擴大範圍的可忽略）
-  ⑤ 頁面左右超出畫面 ⑥ 頁面錯誤
+  ⑤ 頁面左右超出畫面、橫向捲動列也能上下滑 ⑥ 頁面錯誤
 並把每個分頁截圖存到 /tmp/ui_audit/。
 """
 import asyncio, json, os, sys
@@ -32,6 +32,7 @@ JS = r"""
  }
  out.inputs=[...new Set(out.inputs)];
  out.overflowX=document.documentElement.scrollWidth-document.documentElement.clientWidth;
+ out.vScrollStrips=[...document.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return (c.overflowX==='auto'||c.overflowX==='scroll')&&c.overflowY!=='hidden'&&e.scrollHeight>e.clientHeight+1}).map(e=>String(e.className||e.tagName));
  return out;}
 """
 
