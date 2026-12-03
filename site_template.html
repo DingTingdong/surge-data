@@ -253,6 +253,7 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 /* 窄螢幕（≤359px，例如 iPhone SE 第一代）：標題不斷行、大盤列不超出畫面 */
 .sub .upd i{white-space:nowrap}.mkt .hd{flex-wrap:wrap;row-gap:4px}.pdn .lb{white-space:nowrap}
 @media (max-width:359px){.mkt.mini .hd{flex-wrap:wrap;row-gap:6px}h1{font-size:17px;gap:6px;white-space:nowrap}h1 svg{width:22px;height:22px}.sub{font-size:12px}.sub b{font-size:15px}.pdn>b{font-size:30px}.pdn{gap:8px}}
+.seg .chip{min-height:44px}.tsb{min-height:44px}.bar input,.bar select{min-height:44px}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
