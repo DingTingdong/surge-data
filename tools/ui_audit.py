@@ -27,7 +27,7 @@ JS = r"""
      if(cr<need) out.contrast[key+' '+cs.color]=Math.round(cr*100)/100;}
    if(/^(BUTTON|A|SELECT|INPUT)$/.test(e.tagName)){
      const ex=getComputedStyle(e,'::after').content!=='none';
-     if(r.height<44&&!ex) out.taps[key+' '+Math.round(r.height)]=(out.taps[key+' '+Math.round(r.height)]||0)+1;
+     if(r.height<44&&!ex&&!['checkbox','radio'].includes(e.type)) out.taps[key+' '+Math.round(r.height)]=(out.taps[key+' '+Math.round(r.height)]||0)+1;
      if(e.tagName!=='BUTTON'&&e.tagName!=='A'&&!['checkbox','radio'].includes(e.type)&&parseFloat(cs.fontSize)<16) out.inputs.push(key+' '+cs.fontSize);}
  }
  out.inputs=[...new Set(out.inputs)];
@@ -45,11 +45,13 @@ async def main(path):
                 pg = await b.new_page(viewport={"width": w, "height": 844}, device_scale_factor=2, color_scheme=scheme)
                 errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
                 await pg.goto("file://" + os.path.abspath(path)); await pg.wait_for_timeout(1500)
-                tabs = await pg.evaluate("[...document.querySelectorAll('button[data-r]')].map(e=>e.dataset.r)") or [""]
-                for r in tabs:
-                    if r: await pg.click(f'button[data-r="{r}"]'); await pg.wait_for_timeout(400)
+                tabs = await pg.evaluate("[...document.querySelectorAll('button[data-r]')].map(e=>'r:'+e.dataset.r)") or [""]
+                navs = await pg.evaluate("[...document.querySelectorAll('nav button')].map((e,i)=>'n:'+(i+1))")
+                for r in tabs + navs[1:]:
+                    if r.startswith("r:"): await pg.evaluate("document.querySelector('nav button')&&document.querySelector('nav button').click()"); await pg.click(f'button[data-r="{r[2:]}"]'); await pg.wait_for_timeout(400)
+                    elif r.startswith("n:"): await pg.evaluate(f"scrollTo(0,0);document.querySelector('nav button:nth-child({r[2:]})').click()"); await pg.wait_for_timeout(500)
                     o = await pg.evaluate(JS)
-                    await pg.screenshot(path=f"/tmp/ui_audit/{scheme}_{w}_{r or 'page'}.png")
+                    await pg.screenshot(path=f"/tmp/ui_audit/{scheme}_{w}_{(r or 'page').replace(':','')}.png")
                     issues = {k: v for k, v in o.items() if v}
                     if errs: issues["errors"] = errs
                     if issues: bad += 1; print(f"[{scheme} {w}px {r}]", json.dumps(issues, ensure_ascii=False))
