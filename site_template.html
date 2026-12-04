@@ -275,6 +275,7 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 .seg,.obs,.chips{overflow-y:hidden;overscroll-behavior-x:contain}
 .pg table:not(.pdt){display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}
 small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
+#m3calc table,#m3track table{display:table;width:100%}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
@@ -751,7 +752,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>只有15週、一段行情。我沒有找到其他穩定有效的特徵。我先前憑感覺設的「突破20日高點、放量2倍」，資料不支持：大漲股反而多半離高點較遠。</li></ul></div></details>
 </main></section>
 <section class="pg" id="p4"><main>
-<div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div><div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div>
+<div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div><div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div>
 <div class="doc" id="ptrack" hidden></div>
 <div class="doc"><h2>持有追蹤（近20個交易日的第一根大漲）</h2>
 <p>假設每檔都在訊號隔天開盤買進，照移動停損規則：收盤比買進後最高收盤低10%就隔天開盤賣，最多抱20個交易日。價格已依除權息調整。</p>
@@ -876,18 +877,18 @@ const L=first?P:P.filter(s=>buyC.has(s.t));const per=L.length?amt/L.length:0;
 const rows=L.map(s=>{const px=s.c*buf;let sh=Math.floor(per/px);const lots=Math.floor(sh/1000),odd=sh-lots*1000;return{s,lots,odd,sh,cost:sh*s.c}});
 const tot=rows.reduce((a,r)=>a+r.cost,0);const fm=v=>Math.round(v).toLocaleString();
 const A=M&&M.acct,fz=k=>(k>=1000?Math.floor(k/1000)+" 張":"")+(k%1000?(k>=1000?"＋":"")+(k%1000)+" 股":"");
-const AH=A?`<h2>70 萬基準帳戶</h2><p>照規則實際買賣（整張＋零股、手續費 2.8 折、證交稅、股利入帳）。現在市值 <b>${fm(A.val)}</b> 元（${(A.val/A.budget*100-100).toFixed(1)}%）`+(A.v50!=null?`，同一天 70 萬買 0050：${fm(A.v50)} 元（${(A.v50/A.budget*100-100).toFixed(1)}%）`:"")+`；現金 ${fm(A.cash)}。</p>`+
+const AH=A?`<h2>模擬帳戶（固定 70 萬）</h2><p>網站自己的紀錄，用來和 0050 比；跟你實際放多少錢無關。照規則買賣（整張＋零股、手續費 2.8 折、證交稅、股利入帳）。現在市值 <b>${fm(A.val)}</b> 元（${(A.val/A.budget*100-100).toFixed(1)}%）`+(A.v50!=null?`，同一天 70 萬買 0050：${fm(A.v50)} 元（${(A.v50/A.budget*100-100).toFixed(1)}%）`:"")+`；現金 ${fm(A.cash)}。</p>`+
 `<table class="tb n"><tr><th>持股</th><th>股數</th><th>收盤</th><th>市值</th></tr>${A.hold.map(x=>`<tr><td>${x.n} ${x.c}</td><td>${fz(x.sh)}</td><td>${x.px}</td><td>${fm(x.sh*x.px)}</td></tr>`).join("")}</table>`+
-(A.trades.length&&A.trades[A.trades.length-1].est?(()=>{const t=A.trades[A.trades.length-1];return `<p><b>${t.f} 換股（明天開盤，估算）</b>：`+[...t.sell.map(x=>`賣 ${x.n} ${fz(x.sh)}`),...t.buy.map(x=>`買 ${x.n} ${fz(x.sh)}`),...t.keep.map(x=>`續抱 ${x.n} ${fz(x.sh)}`),...(t.trim||[]).map(x=>`減碼 ${x.n} ${fz(x.sh)}`),...(t.add||[]).map(x=>`加碼 ${x.n} ${fz(x.sh)}`)].join("、")+`</p>`})():""):`<h2>70 萬基準帳戶</h2><p class="n">從 12/11 換股、12/14 開盤那期開始，照規則用 70 萬實際買賣（張數＋零股），換股通知會寫要賣、要買幾股；之後在這裡看市值和同期 0050。</p>`;
-el.innerHTML=AH+`<h2>下單計算</h2><p class="n">輸入${first?"這次要投入的總金額":"這次可用的錢（賣掉的股票＋現金）"}，平均分給${first?"本期買的 "+P.length+" 檔":"這次要「買」的 "+L.length+" 檔（續抱的不動）"}。用最新收盤價加 3% 緩衝算（開盤可能跳空），整張以外的用零股補。金額只存在這支手機。</p>
+(A.trades.length&&A.trades[A.trades.length-1].est?(()=>{const t=A.trades[A.trades.length-1];return `<p><b>${t.f} 換股（明天開盤，估算）</b>：`+[...t.sell.map(x=>`賣 ${x.n} ${fz(x.sh)}`),...t.buy.map(x=>`買 ${x.n} ${fz(x.sh)}`),...t.keep.map(x=>`續抱 ${x.n} ${fz(x.sh)}`),...(t.trim||[]).map(x=>`減碼 ${x.n} ${fz(x.sh)}`),...(t.add||[]).map(x=>`加碼 ${x.n} ${fz(x.sh)}`)].join("、")+`</p>`})():""):`<h2>模擬帳戶（固定 70 萬）</h2><p class="n">網站自己的紀錄，用來和 0050 比，跟你實際放多少錢無關。從 12/14 開盤那期開始照規則模擬買賣（整張＋零股），之後在這裡看市值和同期 0050。</p>`;
+el.innerHTML=`<h2>下單計算</h2><p class="n">輸入${first?"這次要投入的總金額":"這次可用的錢（賣掉的股票＋現金）"}，平均分給${first?"本期買的 "+P.length+" 檔":"這次要「買」的 "+L.length+" 檔（續抱的不動）"}。用最新收盤價加 3% 緩衝算（開盤可能跳空），整張以外的用零股補。金額只存在這支手機。</p>
 <p><label><input type="checkbox" id="m3first" ${first?"checked":""}> 第一次買（買齊全部 ${P.length} 檔）</label></p>
-<p><input id="m3amt" type="number" inputmode="numeric" placeholder="例如 700000" value="${amt||""}"> 元</p>`+
+<p><input id="m3amt" type="number" inputmode="numeric" placeholder="輸入你要投入的金額" value="${amt||""}"> 元</p>`+
 (amt&&L.length?`<table class="tb n"><tr><th>股票</th><th>收盤</th><th>張</th><th>零股</th><th>約</th></tr>${rows.map(r=>`<tr><td>${r.s.n} ${r.s.t}</td><td>${r.s.c}</td><td>${r.lots}</td><td>${r.odd}</td><td>${fm(r.cost)}</td></tr>`).join("")}</table>
-<p class="n">合計約 ${fm(tot)} 元，剩約 ${fm(amt-tot)} 元（緩衝）。${rows.some(r=>r.sh===0)?"<b>有股票連 1 股都買不到，金額太少。</b>":""}整張用一般盤開盤前掛限價；零股是盤中零股（9:10 起每分鐘撮合），成交價會和開盤價有些差，請掛限價。零股手續費有最低收費（看券商），金額很小時比例會偏高。</p>`:(!L.length&&!first?`<p class="n">這次沒有要新買的股票。</p>`:""));
+<p class="n">合計約 ${fm(tot)} 元，剩約 ${fm(amt-tot)} 元（緩衝）。${rows.some(r=>r.sh===0)?"<b>有股票連 1 股都買不到，金額太少。</b>":""}整張用一般盤開盤前掛限價；零股是盤中零股（9:10 起每分鐘撮合），成交價會和開盤價有些差，請掛限價。零股手續費有最低收費（看券商），金額很小時比例會偏高。</p>`:(!L.length&&!first?`<p class="n">這次沒有要新買的股票。</p>`:""))+AH;
 const re_=()=>{st={first:$("m3first").checked,amt:+$("m3amt").value||0};try{localStorage.setItem("m3calc",JSON.stringify(st))}catch(e){};m3calc()};
 $("m3first").onchange=re_;$("m3amt").onchange=re_;}
 function m3box(){const M=META.m20,H=(M&&M.hist)||[],f=v=>v==null?"—":(v>0?"+":"")+v+"%";const R=H.filter(h=>h.r3!=null);
-$("m3track").innerHTML=`<h2>月選本期買正式紀錄（11/26 起 5 檔）</h2><p>每期換股日隔天開盤買、下次換股日隔天開盤賣（進行中的算到最新收盤），扣 0.6%×換股比例；0050 含息；一般股票＝分析範圍約 1,000 檔等權（不扣成本），用來分辨是市場風格還是選股。補算的期別（*）不計入正式紀錄。</p>`+(M&&M.fwd3?`<p class="n">正式紀錄 ${M.fwd3.n} 期累計 ${f(M.fwd3.r)}，0050 ${f(M.fwd3.b)}</p>`:`<p>第一期正式紀錄從 12/11 換股開始。</p>`)+(R.length?`<table class="tb n"><tr><th>換股日</th><th>本期買</th><th>0050</th><th>一般股票</th><th></th></tr>${R.slice().reverse().map(h=>`<tr><td>${h.f}${h.late?"*":""}</td><td>${f(h.r3)}</td><td>${f(h.b)}</td><td>${f(h.u)}</td><td>${h.done?"":"進行中"}</td></tr>`).join("")}</table>`:"")}
+$("m3track").innerHTML=`<h2>月選每期紀錄</h2><p>每期換股日隔天開盤買、下次換股日隔天開盤賣（進行中的算到最新收盤），扣 0.6%×換股比例；0050 含息；一般股票＝分析範圍約 1,000 檔等權（不扣成本），用來分辨是市場風格還是選股。補算的期別（*）不計入正式紀錄。</p>`+(M&&M.fwd3?`<p class="n">正式紀錄 ${M.fwd3.n} 期累計 ${f(M.fwd3.r)}，0050 ${f(M.fwd3.b)}</p>`:`<p>第一期正式紀錄從 12/11 換股開始。</p>`)+(R.length?`<table class="tb n"><tr><th>換股日</th><th>本期買</th><th>0050</th><th>一般股票</th><th></th></tr>${R.slice().reverse().map(h=>`<tr><td>${h.f}${h.late?"*":""}</td><td>${f(h.r3)}</td><td>${f(h.b)}</td><td>${f(h.u)}</td><td>${h.done?"":"進行中"}</td></tr>`).join("")}</table>`:"")}
 function live(){const dd=(META.date||"").replace(/\//g,"-");fetch("live.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(L=>{if(!L||!L.q||!(L.d>dd))return;
 D.forEach(s=>{const q=L.q[s.t];s.e=false;s.rl=0;if(!q)return;const pc=s.c;if(s.m20r!=null&&pc>0)s.m20r=+(((1+s.m20r/100)*(q[0]/pc)-1)*100).toFixed(1);s.c=q[0];s.ch=q[1];s.lv=1;s.e=q[1]>=9&&!s.u10});
 if(META.m20){const r=D.filter(s=>s.m3&&s.m20r!=null).map(s=>s.m20r);if(r.length)META.m20.avg3=+(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)}

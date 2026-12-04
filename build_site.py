@@ -1013,7 +1013,7 @@ try:
         _ac = m20_meta.get("acct"); _fmt = lambda k: (f"{k // 1000} 張" if k >= 1000 else "") + (f"{'＋' if k >= 1000 and k % 1000 else ''}{k % 1000} 股" if k % 1000 else "")
         if _ac and _ac.get("trades") and _ac["trades"][-1].get("est"):
             _tr = _ac["trades"][-1]
-            _msg += f"\n\n70 萬基準（估算，用今天收盤＋3% 緩衝）：" + "".join(f"\n賣 {x['n']} {_fmt(x['sh'])}" for x in _tr["sell"]) + "".join(f"\n買 {x['n']} {_fmt(x['sh'])}（約 {x['sh'] * x['px'] / 1e4:.1f} 萬）" for x in _tr["buy"]) + "".join(f"\n續抱 {x['n']} {_fmt(x['sh'])}" for x in _tr["keep"]) + "".join(f"\n減碼 {x['n']} {_fmt(x['sh'])}（超過 30%）" for x in _tr.get("trim", [])) + "".join(f"\n加碼 {x['n']} {_fmt(x['sh'])}" for x in _tr.get("add", []))
+            _msg += f"\n\n模擬帳戶（固定 70 萬，跟你實際金額無關；你自己的股數請用網站「追蹤」最上面的下單計算）估算股數：" + "".join(f"\n賣 {x['n']} {_fmt(x['sh'])}" for x in _tr["sell"]) + "".join(f"\n買 {x['n']} {_fmt(x['sh'])}（約 {x['sh'] * x['px'] / 1e4:.1f} 萬）" for x in _tr["buy"]) + "".join(f"\n續抱 {x['n']} {_fmt(x['sh'])}" for x in _tr["keep"]) + "".join(f"\n減碼 {x['n']} {_fmt(x['sh'])}（超過 30%）" for x in _tr.get("trim", [])) + "".join(f"\n加碼 {x['n']} {_fmt(x['sh'])}" for x in _tr.get("add", []))
         _nt.send(f"m20-{_td:%Y-%m-%d}", _msg + "\n（8:55 看試撮價：比昨收漲 9.5% 以上就不買、改買候補；其他掛限價＝昨收 ×1.094，開盤就會用開盤價成交。沒成交的先刪單再買候補）\n" + _url)
     # 月選週報（11/25 使用者要求）：每週最後一個交易日收盤後（週五；週五休市就看下週一前最後一天）傳一次
     if days[-1].weekday() == 4:
