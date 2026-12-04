@@ -806,6 +806,23 @@ for code, r in d.iterrows():
     if True:  # 每檔都附近30日走勢（所有分頁都會顯示）
         x["sp"] = [round(float(v), 2) for v in C[code].iloc[-30:].tolist() if v == v]
     data.append(x)
+# 月選本期買的股票一定要顯示：成交值掉到 1,000 萬以下就不在分析範圍（S）裡，改用指標直接補一列（12/04 鼎天少掉）
+_have = {x["t"] for x in data}
+for code, _v in m20.items():
+    if not _v.get("m3") or code in _have or code not in C.columns: continue
+    x = {"t": code, "n": name.get(code, ""), "mk": {"TPEX": "櫃", "TWSE": "市"}.get(str(P["MK"][code].iloc[-1]) if code in P["MK"].columns else "", "")}
+    for k in cols[2:]:
+        try: _val = float(f[k].at[last, code]) if k in f else np.nan
+        except Exception: _val = np.nan
+        x[k] = round(_val, 2) if _val == _val else None
+    x["lu"] = int(x.get("lu") or 0); x["amt"] = int(x.get("amt") or 0); x["sn"] = int(x.get("sn") or 0)
+    x.update({"nw": False, "e": False, "u5": False, "h": False, "la": 1})
+    x["ru"] = round(float(ru[code]), 1) if ru.get(code, np.nan) == ru.get(code, np.nan) else None
+    x.update(_v)
+    if code in ind.index: x["g"] = ind.at[code, "ind_name"]
+    if code in disp: x["dp"] = disp[code]
+    x["sp"] = [round(float(v), 2) for v in C[code].iloc[-30:].tolist() if v == v]
+    data.append(x); print("held stock added outside universe:", code)
 allc = pd.DataFrame({"r5": f["r5"].loc[last], "a": (C.loc[last] > f["ma20"].loc[last])}).dropna()
 # ---- 撿跌深真實紀錄（data/panic_log.csv）vs 正2：每個名單日，隔天開盤等權買進前20名（top=1；11/19 只有舊定義全名單 ts=1），看至今／5日／20日 ----
 def _etf(code):
