@@ -276,6 +276,21 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 .pg table:not(.pdt){display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}
 small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #m3calc table,#m3track table{display:table;width:100%}
+
+/* 12/05 追蹤、研究頁：可收合段落＋跳轉／搜尋 */
+.sec>h2.st{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:44px;margin:-6px 0;user-select:none}
+.sec>h2.st::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.sec.cl>h2.st::after{transform:rotate(-45deg)}
+.sec.cl>:not(.st){display:none!important}
+.sec>h2.st:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.sec>h2.st::after{transition:none}}
+.jn{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.jn button{font:inherit;font-size:13px;color:var(--fg);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:0 11px;min-height:36px;position:relative}
+.jn button::after{content:"";position:absolute;inset:-4px -2px}
+.rsb{display:flex;gap:8px;margin:0 0 6px}.rsb input{flex:1;min-width:0;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--fg)}
+.rsb button{font:inherit;font-size:14px;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--fg);white-space:nowrap}
+.rn{color:var(--mu);font-size:13px;margin:0 0 10px}
+.sec.cl{padding-top:12px;padding-bottom:12px}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
@@ -284,6 +299,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <div style="padding:0 16px"><div class="tabnote" id="tabnote" hidden></div></div>
 <main><div class="nt warn" id="stale" hidden></div><div class="mkt" id="mkt"></div><div class="grp" id="grp"></div><div class="cnt n" id="cnt"></div><div id="list"></div></main></section>
 <section class="pg" id="p2"><main>
+<div class="rsb"><input id="rq" type="search" placeholder="搜尋，例如 停損、營收" aria-label="搜尋研究"><button type="button" id="rall">全部展開</button></div><p class="rn" id="rn"></p>
 <div class="doc"><h2>目前結論（11/23 更新）</h2>
 <ul><li><b>能直接拿來買的只有「月選」穩健版</b>：每月從「趨勢＋營收」前 20 名，挑近 20 日波動最低的 <b>5 檔</b>（11/26 起；原 3 檔。第 60 輪：3～10 檔長期每月都比 0050 多約 1.7～1.9%，差別主要在回落，5 檔 −21%、3 檔 −26%）。<b>11/25 更正（第 58 輪）</b>：月營收期限 10 日遇假日會順延，原本「11 日後第一個交易日」有 38% 的月份剛好是期限日，回測在那天收盤就用了當晚才公布的營收（偷看未來）。換股日改成「期限日的下一個交易日」後，每月比 0050 多 <b>1.8%</b>（t 3.3），2024–26 變成 <b>−0.4%</b>，最大回落 −27%。再考慮換股日早晚的敏感度（獨立覆核），比較實際的期望是<b>每月多約 1.3%，近三年約打平</b>，用每日市值算最大回落 −30%～−46%（2008 年那種情況 −60%）。選股分數本身穩定（前 20 名每個換股日都贏 0050），挑低波動 3 檔主要是降風險，報酬和隨機挑 3 檔差不多。仍要靠之後的正式紀錄（「追蹤」頁）確認。</li>
 <li><b>單檔一個月贏 0050 的機率只有約一半</b>：月選賺錢靠贏的漲得多、輸的跌得少，不是每檔都贏。</li>
@@ -752,6 +768,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>只有15週、一段行情。我沒有找到其他穩定有效的特徵。我先前憑感覺設的「突破20日高點、放量2倍」，資料不支持：大漲股反而多半離高點較遠。</li></ul></div></details>
 </main></section>
 <section class="pg" id="p4"><main>
+<div class="jn" id="jn4" aria-label="跳到"></div>
 <div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div><div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div>
 <div class="doc" id="ptrack" hidden></div>
 <div class="doc"><h2>持有追蹤（近20個交易日的第一根大漲）</h2>
@@ -872,7 +889,7 @@ $("mha").onclick=()=>{const c=$("mhc").value.trim(),d=$("mhd").value;if(!c||!d)r
 el.querySelectorAll(".mhx").forEach(b=>b.onclick=()=>{L.splice(+b.dataset.i,1);save()});}
 function m3calc(){const el=$("m3calc");if(!el)return;const M=META.m20;let st={};try{st=JSON.parse(localStorage.getItem("m3calc")||"{}")}catch(e){}
 const P=D.filter(s=>s.m3).sort((a,b)=>(a.m20||99)-(b.m20||99));const buyC=new Set(((M&&M.chg&&M.chg.buy)||[]).map(x=>(x.match(/（(\w+)）/)||[])[1]).filter(Boolean));
-const first=st.first!==false,amt=+st.amt||((M&&M.acct&&M.acct.budget)||700000),buf=1.03;
+const first=st.first!==false,amt=+st.amt||0,buf=1.03;
 const L=first?P:P.filter(s=>buyC.has(s.t));const per=L.length?amt/L.length:0;
 const rows=L.map(s=>{const px=s.c*buf;let sh=Math.floor(per/px);const lots=Math.floor(sh/1000),odd=sh-lots*1000;return{s,lots,odd,sh,cost:sh*s.c}});
 const tot=rows.reduce((a,r)=>a+r.cost,0);const fm=v=>Math.round(v).toLocaleString();
@@ -952,4 +969,25 @@ if(gap>=1){const s=$("alert");s.hidden=false;s.innerHTML="<b>資料停在 "+META
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 (()=>{const c=META.chip||{},f=x=>x?x.slice(5).replace(/-/g,"/"):"—",td=META.date.slice(5);const it=(k,v,ok)=>`<div><span>${k}</span><b class="${ok?"":"lag"}">${v}</b></div>`;
 $("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div><p>平日下午 14:40 起，大約每1～2小時自動檢查一次到隔天早上，有缺的資料就補上。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，等全部補齊會變成「資料齊全 ✓」。</p>`})();
+
+// 12/05：追蹤、研究頁段落可收合（預設只開最重要的），追蹤頁上方跳轉、研究頁搜尋
+(()=>{const OPEN={p4:["m3calc","m3track"],p2:[0]};let ST={};try{ST=JSON.parse(localStorage.getItem("secst")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("secst",JSON.stringify(ST))}catch(e){}};
+const title=h=>h.textContent.replace(/[（(].*$/,"").replace(/[：:].*$/,"").trim();
+function apply(pid){const pg=$(pid);if(!pg)return;const ds=[...pg.querySelectorAll(":scope>main>.doc")];let k=0;
+ ds.forEach(d=>{const h=[...d.children].find(c=>c.tagName==="H2");if(!h){d.classList.remove("sec");return}
+  const key=pid+":"+(d.id||h.textContent.slice(0,30));if(!d.classList.contains("sec")){d.classList.add("sec");const def=OPEN[pid].includes(d.id)||OPEN[pid].includes(k);d.classList.toggle("cl",ST[key]!=null?!ST[key]:!def)}
+  d.dataset.key=key;h.classList.add("st");h.tabIndex=0;h.setAttribute("role","button");h.setAttribute("aria-expanded",String(!d.classList.contains("cl")));k++});
+ if(pid==="p4"){const jn=$("jn4");const vis=ds.filter(d=>d.classList.contains("sec")&&!d.hidden&&d.offsetParent!==null||d.classList.contains("sec")&&!d.hidden);
+  const html=vis.map(d=>`<button type="button" data-go="${d.dataset.key}">${title(d.querySelector(".st"))}</button>`).join("");if(jn.innerHTML!==html)jn.innerHTML=html}}
+function tog(d,open){d.classList.toggle("cl",!open);ST[d.dataset.key]=open;save();const h=d.querySelector(".st");if(h)h.setAttribute("aria-expanded",String(open))}
+document.addEventListener("click",e=>{const h=e.target.closest(".sec>h2.st");if(h){tog(h.parentElement,h.parentElement.classList.contains("cl"));return}
+ const g=e.target.closest("[data-go]");if(g){const d=document.querySelector(`.sec[data-key="${CSS.escape(g.dataset.go)}"]`);if(d){tog(d,true);const y=d.getBoundingClientRect().top+scrollY-70;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}});
+document.addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest(".sec>h2.st");if(h&&(e.key==="Enter"||e.key===" ")){e.preventDefault();h.click()}});
+["p4","p2"].forEach(pid=>{apply(pid);const pg=$(pid);if(pg){let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>apply(pid),60)}).observe(pg,{childList:true,subtree:true})}});
+const q=$("rq"),all=$("rall"),rn=$("rn");const docs=()=>[...$("p2").querySelectorAll(":scope>main>.doc.sec")];
+const cnt=()=>{const v=docs().filter(d=>!d.hidden);rn.textContent=(q.value.trim()?`找到 ${v.length} 篇`:`共 ${v.length} 篇研究`)+"，點標題展開"};
+q&&q.addEventListener("input",()=>{const w=q.value.trim().toLowerCase();docs().forEach(d=>{const hit=!w||d.textContent.toLowerCase().includes(w);d.hidden=!hit;if(w&&hit)d.classList.remove("cl")});if(!w)docs().forEach(d=>d.classList.toggle("cl",ST[d.dataset.key]!=null?!ST[d.dataset.key]:d!==docs()[0]));cnt()});
+all&&all.addEventListener("click",()=>{const open=all.textContent==="全部展開";docs().forEach(d=>{if(!d.hidden)d.classList.toggle("cl",!open)});all.textContent=open?"全部收合":"全部展開"});
+cnt&&rn&&cnt()})();
 </script></body></html>
