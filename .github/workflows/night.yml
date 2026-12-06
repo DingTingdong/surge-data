@@ -22,7 +22,11 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: python tools/overnight.py morning || echo 'overnight failed, continuing'   # 12/06 隔夜微台：今天要做什麼
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add docs/night.json data/night.csv data/notify_log.csv 2>/dev/null || true
+          git add docs/night.json data/night.csv data/notify_log.csv docs/overnight.json data/overnight_web.csv data/twse_holidays.json 2>/dev/null || true
           if ! git diff --cached --quiet; then git commit -q -m "夜盤 $(date +%F)" && git pull --rebase -q --autostash && git push; fi

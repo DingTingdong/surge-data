@@ -57,6 +57,12 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
       - run: timeout 600 python tools/fetch_cb_daily.py || echo 'cb daily fetch failed, continuing'
+      - run: python tools/overnight.py afternoon || echo 'overnight failed, continuing'   # 12/06 隔夜微台：昨晚結果
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: set -o pipefail; python build_site.py 2>&1 | tee /tmp/build.log
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

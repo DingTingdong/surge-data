@@ -291,6 +291,22 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .rsb button{font:inherit;font-size:14px;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--fg);white-space:nowrap}
 .rn{color:var(--mu);font-size:13px;margin:0 0 10px}
 .sec.cl{padding-top:12px;padding-bottom:12px}
+
+/* 12/06 隔夜微台 */
+.ovt{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf2);margin:6px 0 10px}.ovt.go{border-color:var(--sig);background:var(--sigs)}
+.ovt b.big{display:block;font-size:17px;line-height:1.45}.ovt p{margin:4px 0 0;font-size:14px;color:var(--ink)}
+.ovc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0 6px}
+.ovc span{min-width:0;text-align:center;border:1px solid var(--ln);border-radius:10px;padding:5px 4px;font-size:12px;color:var(--mu);line-height:1.35;background:var(--sf)}
+.ovc span.go{border-color:var(--sig);color:var(--sig);font-weight:700}.ovc span i{display:block;font-style:normal;font-size:13px}
+.ovk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.ovk div{background:var(--sf2);border-radius:10px;padding:8px;min-width:0}
+.ovk small{display:block;font-size:12px;color:var(--mu)}.ovk b{font-size:16px}
+.ovs{margin:6px 0;padding-left:18px;font-size:14px}.ovs li{margin:3px 0}.ovs .stop{color:var(--up);font-weight:700}.ovs .ok{color:var(--dn)}
+.ovf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.ovf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);min-width:0}
+.ovf label.w{grid-column:1/-1}#ovn .ovf input,#ovn .ovf select{background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink);min-height:44px;width:100%;box-sizing:border-box;font-family:var(--num)}
+#ovn .ovf input:focus,#ovn .ovf select:focus{border-color:var(--sig);box-shadow:0 0 0 3px var(--sigs);outline:none}
+.ovb{display:flex;gap:8px;grid-column:1/-1}.ovb button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--sig);background:var(--sigs);color:var(--sig);font-weight:700;font-size:15px;cursor:pointer}.ovb button.sec2{border-color:var(--ln);background:none;color:var(--mu);font-weight:600}
+.ovmsg{min-height:1.4em;font-size:13px;color:var(--mu);margin:0}
+#ovn .tb td.na{color:var(--mu)}#ovn .tb td.up{color:var(--up)}#ovn .tb td.dn{color:var(--dn)}#ovn .tb small{font-size:12px;color:var(--mu);white-space:nowrap}#ovn .tb td{white-space:nowrap}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
@@ -769,7 +785,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 </main></section>
 <section class="pg" id="p4"><main>
 <div class="jn" id="jn4" aria-label="跳到"></div>
-<div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div><div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div>
+<div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div><div class="doc" id="ovn"><h2>隔夜微台</h2><p class="n">讀取中…</p></div><div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div>
 <div class="doc" id="ptrack" hidden></div>
 <div class="doc"><h2>持有追蹤（近20個交易日的第一根大漲）</h2>
 <p>假設每檔都在訊號隔天開盤買進，照移動停損規則：收盤比買進後最高收盤低10%就隔天開盤賣，最多抱20個交易日。價格已依除權息調整。</p>
@@ -787,7 +803,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <p>行情來自證交所與櫃買中心每日收盤資料，雲端排程每個平日台北18:30自動抓取並重新計算。清單包含近20日平均成交額1,000萬元以上、已有60日行情的上市櫃普通股。</p>
 <h2>分頁</h2>
 <ul><li>上面一排是選股方式：<b>月選</b>（每月換股的 5 檔，唯一回測長期贏 0050 的）、<b>自選</b>、<b>全部</b>。可轉債分頁 11/24 拿掉（突破轉換價沒有回測根據；個股詳細資料仍顯示可轉債資訊，公告回補後再檢驗）。</li>
-<li>下面「觀察」是看盤用的名單：第一根大漲、新高突破，大跌時多一個撿跌深（「仍在動」回測沒用，11/23 拿掉）。這些回測都沒有穩定贏 0050，不是買進訊號。</li><li>Telegram 通知：月選換股（每月一次）、月選週報（每週五收盤後）、上市空頭家數第一次衝上 800、撿跌深（空頭家數第一次到 750 那天通知前 3、第 19 天提醒隔天收盤賣）、月選持股盤中碰跌停／收跌停／被列處置（資訊提醒，不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）。第一根大漲、可轉債通知 11/24 停用。</li></ul>
+<li>下面「觀察」是看盤用的名單：第一根大漲、新高突破，大跌時多一個撿跌深（「仍在動」回測沒用，11/23 拿掉）。這些回測都沒有穩定贏 0050，不是買進訊號。</li><li>Telegram 通知：月選換股（每月一次）、月選週報（每週五收盤後）、上市空頭家數第一次衝上 800、撿跌深（空頭家數第一次到 750 那天通知前 3、第 19 天提醒隔天收盤賣）、月選持股盤中碰跌停／收跌停／被列處置（資訊提醒，不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）。第一根大漲、可轉債通知 11/24 停用。隔夜微台（12/07 起）：早上說今天要不要買、要不要開盤平倉；週一～週三中午提醒 13:40 前買；下午報昨晚的結果。</li></ul>
 <h2>各欄位</h2>
 <ul><li>第一根大漲（v2）：今天漲9%以上、前10個交易日都沒有漲9%以上（第一根漲停），今天成交額至少2,000萬、前20日平均至少300萬。代表剛發動，不代表比較值得買。</li>
 <li>仍在動：活躍度前10%（上市、上櫃分開排名），且今天或前10個交易日內有漲停。「仍在動」分頁只放<b>收盤還在10日線上、今天沒跌停</b>的；已經跌破10日線或今天跌停的不放進來（在「全部」分頁看得到）。這是為了讓分頁符合「強勢股」的意思；回測中強弱兩邊之後的表現差不多，所以不代表仍強比較值得買。追蹤頁的仍在動統計兩邊都算。</li>
@@ -876,6 +892,56 @@ function rs(v){return v==null?"—":`<b class="${cl(v)}">${sg(v)}%</b>`}
 // 11/26 使用者要求：輸入可用金額，算每檔買幾張＋幾股零股（等金額，對應回測的等金額假設）。金額只存在這支手機（localStorage），不會上傳。
 
 function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div class="pdh"><span>這波恐慌</span><span class="n">${P.t0} 第一次到 750　空頭 ${P.bear}</span></div><div class="pdn"><b class="n">第 ${P.n} 天</b><span class="lb">${P.ok?"可以選（第 1～5 天）":"只觀察，不買（研究：第 1～5 天選才有效）"}</span></div><div class="pdbar"><i style="width:${Math.min(100,P.n/20*100).toFixed(0)}%;background:${P.ok?"var(--sig)":"var(--mu)"}"></i></div><div class="pdf"><span>第一天選的前 3：${P.t0} 隔天開盤買，${P.exit_est?"約 ":""}${P.exit} 收盤賣（第 20 個交易日）</span></div>${(META.pwave||[])[1]?`<div class="pdx">第二次碰到 750：${META.pwave[1].d}（只有那一天選才算；歷史上 750 只發生過 1 次，證據很少）。新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`:`<div class="pdx">新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`}</div>`}
+// 12/06：隔夜微台（docs/overnight.json，tools/overnight.py 早上、下午各更新一次）。本金、實際成交只存在這支手機。
+let OVJ=null;
+function ovn(){if(!$("ovn"))return;fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;ovnR()}).catch(()=>{$("ovn").innerHTML=`<h2>隔夜微台</h2><p>資料還沒產生或讀不到。第一次更新在 12/07 早上，請稍後重新整理。</p>`})}
+function ovnR(msg){const el=$("ovn"),J=OVJ;if(!el||!J)return;
+let F={},cap=100000;try{F=JSON.parse(localStorage.getItem("ovnfill")||"{}");cap=+localStorage.getItem("ovncap")||100000}catch(e){}
+const t=new Date(Date.now()+8*3600e3),td=t.toISOString().slice(0,10),hm=t.getUTCHours()*100+t.getUTCMinutes();
+const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(Math.round(v)).toLocaleString(),md=s=>s.slice(5).replace("-","/"),cl2=v=>v>0?"up":v<0?"dn":"";
+const fee=p=>2*(J.tax*p*J.mult+J.fee);
+const T=J.log.filter(r=>r.a==="進場"),act=r=>{const f=F[r.d];return f&&f.e&&f.o?(f.o-f.e)*J.mult-fee(f.e):null},pl=r=>{const a=act(r);return a!=null?a:r.pl};
+const c0=J.cal.find(c=>c.d===td),held=J.cal.find(c=>c.a==="進場"&&c.x===td)||J.log.find(r=>r.a==="進場"&&r.x===td);
+const pre=td<J.start;let big,sub="",go=false;
+if(!c0||c0.a==="休市"){const nx=J.cal.find(c=>c.d>td&&c.a==="進場");big=`今天休市${c0&&c0.why&&c0.why!=="週末"?"（"+c0.why+"）":""}`;sub=nx?`下次進場：${md(nx.d)}（${nx.w}）`:""}
+else if(c0.a==="進場"){go=true;big=hm<1345?`今天（${c0.w}）進場：13:40 前買 1 口微台 ${c0.c}`:`今天（${c0.w}）有進場：確認預約單已掛好`;sub=`市價買進。買到後掛預約單：賣出、平倉、市價、IOC，${md(c0.x)} 開盤 08:45 賣。`}
+else{big=`今天（${c0.w}）不進場`;sub=c0.why}
+if(held&&hm<900&&!pre)sub=`<b>08:45 開盤平倉昨天的 1 口</b>（預約單），08:46 後看成交回報。<br>`+sub;
+if(pre){big=`${md(J.start)}（一）開始`;sub=`之後的日曆在下面；開始前不用做任何事。`}
+const strip=J.cal.filter(c=>c.d>=td).slice(0,10).map((c,k)=>`<span class="${c.a==="進場"?"go":""}"${k?"":` style="grid-column:${"一二三四五".indexOf(c.w)+1}"`}>${md(c.d)}<i>${c.w} ${c.a==="進場"?"買":"—"}</i></span>`).join("");
+const R=T.filter(r=>r.d>=J.start),n=R.length,win=R.filter(r=>pl(r)>0).length,th=R.reduce((a,r)=>a+r.pl,0),tot=R.reduce((a,r)=>a+pl(r),0);
+const FR=R.filter(r=>act(r)!=null),slip=FR.length?FR.reduce((a,r)=>a+(F[r.d].e-r.e)+(r.o-F[r.d].o),0)/FR.length:null;
+let st=0;for(const r of R){st=pl(r)<=0?st+1:0}
+const eq=cap+tot,hard=J.om*1.5,cv=J.last?J.last.px*J.mult:null;
+const chk=[];if(eq<hard)chk.push(`<li class="stop">⛔ 權益 ${Math.round(eq).toLocaleString()} 元，低於原始保證金 1.5 倍（${hard.toLocaleString()}）→ 停止</li>`);
+if(tot<=-30000)chk.push(`<li class="stop">⚠ 累計虧損 ${sg(tot)} 元（3 萬以上）→ 先停下來檢討，不是自動停止</li>`);
+if(st>=7)chk.push(`<li class="stop">⚠ 連續 ${st} 筆虧損（7 筆以上）→ 先停下來檢討</li>`);
+if(cap<80000)chk.push(`<li class="stop">本金低於 8 萬：用今天的合約大小回測，5 萬本金一年內 141 段有 22 段跌破維持保證金（${J.mm.toLocaleString()}）</li>`);
+const rows=[...R].reverse().slice(0,10).map(r=>{const a=act(r);return `<tr><td>${md(r.d)}<br><small>週${r.w}</small>${r.ty?"<br><small>臨時休市</small>":""}</td><td class="${cl2(r.pt)}">${sg(r.pt)}<br><small>${r.e.toLocaleString()}→${r.o.toLocaleString()}</small></td><td class="${cl2(r.pl)}">${sg(r.pl)}</td><td class="${a==null?"na":cl2(a)}">${a==null?"未登記":sg(a)}</td></tr>`}).join("");
+const pend=go&&!J.log.some(r=>r.d===td)&&!pre?[td]:[];const opts=[...pend,...[...R].reverse().map(r=>r.d)];
+el.innerHTML=`<h2>隔夜微台</h2>
+<div class="ovt${go?" go":""}"><b class="big">${big}</b><p>${sub}</p></div>
+<div class="ovc" aria-label="之後的進出場日曆">${strip}</div>
+<div class="ovk"><div><small>${md(J.start)} 起進場</small><b class="n">${n} 筆</b></div><div><small>賺錢</small><b class="n">${n?win+" 筆":"—"}</b></div><div><small>累計損益</small><b class="n ${cl2(tot)}">${n?sg(tot):"—"}</b></div></div>
+<p>累計用你登記的實際成交，沒登記的用參考價（期交所微台日盤 13:45 收盤 → 隔天 08:45 開盤，扣期交稅、手續費 20 元、滑價 1 點）。參考價合計 <span class="n ${cl2(th)}">${n?sg(th):"—"}</span> 元${slip!=null?`；已登記 ${FR.length} 筆，平均比參考價差 <span class="n">${(slip>=0?"":"−")+Math.abs(slip).toFixed(1)}</span> 點（正的＝你的成交比參考價差）`:""}。</p>
+${n?`<table class="tb n"><tr><th>進場日</th><th>點數<br>（參考價）</th><th>參考損益</th><th>實際</th></tr>${rows}</table>`:`<p class="ovmsg">還沒有實測紀錄：第一筆在 ${md(J.start)} 進場、隔天開盤後出現。</p>`}
+<h2>登記實際成交</h2>
+<div class="ovf">
+<label class="w">本金（元）<input id="ovcap" type="number" inputmode="numeric" value="${cap}" min="0" step="1000"></label>
+${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option value="${d}">${md(d)}${d===td&&pend.length?"（今天）":""}${F[d]?" ✓":""}</option>`).join("")}</select></label>
+<label>買進成交價<input id="ove" type="number" inputmode="numeric" step="1"></label><label>賣出成交價<input id="ovo" type="number" inputmode="numeric" step="1"></label>`:""}
+<div class="ovb"><button type="button" id="ovsave">儲存</button>${opts.length?`<button type="button" id="ovclr" class="sec2">清除這筆</button>`:""}</div>
+</div><p class="ovmsg" role="status">${msg||"只存在這支手機，不會上傳。"}</p>
+<h2>帳戶與停止條件</h2>
+<p>目前權益 <b class="n">${Math.round(eq).toLocaleString()}</b> 元（本金 ${cap.toLocaleString()} ${n?sg(tot):"+0"}）${cv?`；1 口合約價值約 ${Math.round(cv/1e4)} 萬，槓桿約 ${(cv/eq).toFixed(1)} 倍`:""}。保證金：原始 ${J.om.toLocaleString()}、維持 ${J.mm.toLocaleString()}（期交所會調整）。</p>
+<ul class="ovs">${chk.join("")||`<li class="ok">目前沒有觸發停止或檢討條件</li>`}
+<li>權益低於 ${hard.toLocaleString()} 元（原始保證金 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆），中間不改規則</li></ul>
+<details class="nd"><summary>研究依據與合理期望</summary><p>2020/3～2026/11 共 825 晚（週一～週三、休市前一天不做、颱風照做）：扣成本每晚平均 +17 bps（t≈5），但 2020–2024 只有 +9 bps，拿掉最好的 20 晚剩 +8 bps；2010–2019 用期交所日資料是 +1.6 bps，等於沒有。比較實際的期望是<b>每晚 +5～9 bps，約每口一年 +2.4～4.5 萬</b>，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬），颱風夜 4 次全賠。週四、週五不進場是因為那兩晚歷史上沒有優勢。漲跌停鎖死時能不能成交、歷年保證金還沒驗證。</p></details>`;
+const sel=$("ovd"),fill=()=>{if(!sel)return;const f=F[sel.value]||{};$("ove").value=f.e||"";$("ovo").value=f.o||""};if(sel){sel.onchange=fill;fill()}
+$("ovsave").onclick=()=>{const c=+$("ovcap").value;if(c>0)try{localStorage.setItem("ovncap",String(c))}catch(e){}
+ let m="已儲存本金。";if(sel){const e=+$("ove").value,o=+$("ovo").value;if(e||o){F[sel.value]={e:e||0,o:o||0};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};m=`已儲存 ${md(sel.value)}：買 ${e||"—"}、賣 ${o||"—"}`+(e&&!o?"（賣出成交後再補賣價）":"")}}
+ const keep=sel&&sel.value;ovnR(m);if(keep&&$("ovd"))$("ovd").value=keep,$("ovd").onchange()};
+if($("ovclr"))$("ovclr").onclick=()=>{delete F[sel.value];try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};ovnR(`已清除 ${md(sel.value)}`)}}
 // 11/26：我的持股（只存在這支手機）。買進日算第 1 天，用交易日算第幾天與第 N 個交易日到期（超出資料的部分用平日估，遇假日會晚一天）。
 function myhold(){const el=$("myhold");if(!el)return;let L=[];try{L=JSON.parse(localStorage.getItem("myhold")||"[]")}catch(e){}
 const T=META.tdays||[],last=T[T.length-1],fm=v=>Math.round(v).toLocaleString();
@@ -953,7 +1019,7 @@ $("sub").innerHTML="<b>"+td+"</b>收盤，"+D.length.toLocaleString()+" 檔"+(ME
 $("mkt").innerHTML=`<div class="hd"><span class="st">大盤${META.weak?'<i class="weak">偏弱</i>':'<i class="strong">偏多</i>'}</span>${META.bear?`<span class="bn">上市空頭 <b class="n">${META.bear.n}</b></span>`:""}<span class="m5">近5日<span class="xl">中位數</span> <b class="n ${cl(META.m5)}">${sg(META.m5)}%</b></span><button class="mxb" data-mx="1" aria-label="展開大盤">▾</button></div>
 <div class="gauge" role="img" aria-label="站上20日均線的股票 ${META.above}%"><b style="left:${Math.max(1,Math.min(99,META.above))}%"></b></div><div class="gl n"><span>0%</span><span>站上20日線 ${META.above}%</span><span>100%</span></div>
 ${META.bear?bearbox(META.bear):""}<p>${META.weak?"等權指數在60日線下，今天的第一根大漲屬於<b>逆勢發動</b>。":"等權指數在60日線上。"}名單是剛發動或還在動的股票，不是買進訊號。</p>`;
-chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
+chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();ovn();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
 const Tb=META.t1b,g=v=>(v>0?"+":v<0?"−":"")+Math.abs(v*100-100).toFixed(1)+"%";
 e.innerHTML=`<h2>剛起漲名單</h2><p class="dn">誰開始動了。只觀察，不是買進訊號。</p>`+L("高分又剛大漲",X.BD,"剛大漲＋第一次進前 20")+L("新進強勢排行前 20",X.D,"前 20 天都不在前 20")+L("第一根大漲",X.B,"漲 ≥9%，不論成交值")+L("量不足後放量",X.C,"第一根量小，今天放量站回")+
 (Tb&&Tb.n?`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">${Tb.start} 起自動換股。淨值 ${g(Tb.nav)}，同期 0050 ${g(Tb.b)}；個股占 ${Math.round(Tb.stock*100)}%${Tb.hold&&Tb.hold.length?"："+Tb.hold.join("、"):""}。</p>`:`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">11/30 開盤開始，每天自動照規則換股並記錄淨值。</p>`)})();(()=>{const e=$("pkfbox");if(!e)return;const N=META.nhf,f=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
@@ -971,7 +1037,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 $("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div><p>平日下午 14:40 起，大約每1～2小時自動檢查一次到隔天早上，有缺的資料就補上。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，等全部補齊會變成「資料齊全 ✓」。</p>`})();
 
 // 12/05：追蹤、研究頁段落可收合（預設只開最重要的），追蹤頁上方跳轉、研究頁搜尋
-(()=>{const OPEN={p4:["m3calc","m3track"],p2:[0]};let ST={};try{ST=JSON.parse(localStorage.getItem("secst")||"{}")}catch(e){}
+(()=>{const OPEN={p4:["m3calc","m3track","ovn"],p2:[0]};let ST={};try{ST=JSON.parse(localStorage.getItem("secst")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("secst",JSON.stringify(ST))}catch(e){}};
 const title=h=>h.textContent.replace(/[（(].*$/,"").replace(/[：:].*$/,"").trim();
 function apply(pid){const pg=$(pid);if(!pg)return;const ds=[...pg.querySelectorAll(":scope>main>.doc")];let k=0;

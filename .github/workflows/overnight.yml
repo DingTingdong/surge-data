@@ -1,0 +1,28 @@
+name: overnight
+# 12/06 隔夜微台：週一～週三中午提醒 13:40 前買（只在 12:15～13:40 之間才發；GitHub 排程常延遲，多排兩次備援）
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 4 * * 1-3"   # 台灣 12:15
+    - cron: "45 4 * * 1-3"   # 台灣 12:45
+    - cron: "10 5 * * 1-3"   # 台灣 13:10
+permissions:
+  contents: write
+concurrency: overnight
+jobs:
+  noon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - run: python tools/overnight.py noon
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add docs/overnight.json data/overnight_web.csv data/twse_holidays.json data/notify_log_live.csv 2>/dev/null || true
+          if ! git diff --cached --quiet; then git commit -q -m "隔夜微台 $(date +%F)" && for i in 1 2 3; do git pull --rebase -X theirs -q && git push && break; sleep 10; done; fi
