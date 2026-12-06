@@ -182,7 +182,7 @@ def main(mode):
             r = r[-1]; tot = sum(int(x["損益元"]) for x in T)
             nt.send(f"ovn-res-{r['進場日']}", f"【隔夜微台】{r['進場日'][5:].replace('-', '/')}（{r['星期']}）結果：收盤 {int(r['進場參考']):,} → 今天開盤 {int(r['出場參考']):,}，"
                     f"{'+' if int(r['點數']) >= 0 else '−'}{abs(int(r['點數']))} 點，扣成本約 {'+' if int(r['損益元']) >= 0 else '−'}{abs(int(r['損益元'])):,} 元（參考價）。"
-                    f"\n{START:%m/%d} 起 {len(T)} 筆累計 {'+' if tot >= 0 else '−'}{abs(tot):,} 元。實際成交請到網站追蹤頁登記。" + site)
+                    f"\n{START:%m/%d} 起 {len(T)} 筆累計 {'+' if tot >= 0 else '−'}{abs(tot):,} 元。實際成交請到網站雷達頁「隔夜」分頁登記。" + site)
 
 
 if __name__ == "__main__":
