@@ -907,9 +907,10 @@ const pre=td<J.start;let big,sub="",go=false;
 if(!c0||c0.a==="休市"){const nx=J.cal.find(c=>c.d>td&&c.a==="進場");big=`今天休市${c0&&c0.why&&c0.why!=="週末"?"（"+c0.why+"）":""}`;sub=nx?`下次進場：${md(nx.d)}（${nx.w}）`:""}
 else if(c0.a==="進場"){go=true;big=hm<1345?`今天（${c0.w}）進場：13:40 前買 1 口微台 ${c0.c}`:`今天（${c0.w}）有進場：確認預約單已掛好`;sub=`市價買進。買到後掛預約單：賣出、平倉、市價、IOC，${md(c0.x)} 開盤 08:45 賣。`}
 else{big=`今天（${c0.w}）不進場`;sub=c0.why}
+const stl=J.cal.find(c=>c.d>=td&&c.why.includes("結算日"));if(stl&&!pre){const k=J.cal.filter(c=>c.d>=td&&c.d<stl.d).length;if(stl.d===td){big=`今天（${stl.w}）結算日：不要買`;go=false;sub="近月 13:30 就到期停止交易，研究也不做這一天。"}else if(k<=2)sub+=`<br><b class="up">⚠ ${md(stl.d)}（${stl.w}）結算日不要買</b>`}
 if(held&&hm<900&&!pre)sub=`<b>08:45 開盤平倉昨天的 1 口</b>（預約單），08:46 後看成交回報。<br>`+sub;
 if(pre){big=`${md(J.start)}（一）開始`;sub=`之後的日曆在下面；開始前不用做任何事。`}
-const strip=J.cal.filter(c=>c.d>=td).slice(0,10).map((c,k)=>`<span class="${c.a==="進場"?"go":""}"${k?"":` style="grid-column:${"一二三四五".indexOf(c.w)+1}"`}>${md(c.d)}<i>${c.w} ${c.a==="進場"?"買":"—"}</i></span>`).join("");
+const strip=J.cal.filter(c=>c.d>=td).slice(0,10).map((c,k)=>`<span class="${c.a==="進場"?"go":""}"${k?"":` style="grid-column:${"一二三四五".indexOf(c.w)+1}"`}>${md(c.d)}<i>${c.w} ${c.a==="進場"?"買":c.why.includes("結算日")?"結算":"—"}</i></span>`).join("");
 const R=T.filter(r=>r.d>=J.start),n=R.length,win=R.filter(r=>pl(r)>0).length,th=R.reduce((a,r)=>a+r.pl,0),tot=R.reduce((a,r)=>a+pl(r),0);
 const FR=R.filter(r=>act(r)!=null),slip=FR.length?FR.reduce((a,r)=>a+(F[r.d].e-r.e)+(r.o-F[r.d].o),0)/FR.length:null;
 let st=0;for(const r of R){st=pl(r)<=0?st+1:0}
