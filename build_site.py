@@ -543,11 +543,12 @@ try:
                 _o3 = O.iloc[_i0][c]; _pc3 = C.iloc[_i0 - 1][c]
                 if not (_o3 == _o3 and _o3 > 0) or (_pc3 == _pc3 and _pc3 > 0 and _o3 / _pc3 - 1 >= LOCK): continue
                 _new3.append(c)
-            _sel3 = _keep3 + _new3; _rr3 = []
+            _sel3 = _keep3 + _new3; _rr3 = []; _d3 = []
             for c in _sel3:
                 _o3 = O.iloc[_i0][c]; _pc3 = C.iloc[_i0 - 1][c]
                 _x3 = O.iloc[_i1][c] if _i1 is not None and O.iloc[_i1][c] == O.iloc[_i1][c] else C[c].iloc[:(_i1 if _i1 is not None else len(days))].dropna().iloc[-1]
                 _rr3.append((float(_x3) / float(_o3 if _o3 == _o3 and _o3 > 0 else _pc3) - 1) * 100)
+                _d3.append([c, round(_rr3[-1], 1)])
             _to3 = 1.0 if not _h3 else len(_new3) / NPICK; _h3 = _sel3; _sels.append(_sel3); _pairs.append((_t0, _i0, list(_sel3)))
             _to = 1.0 if not _prev else len(set(_codes) - _prev) / 20; _prev = set(_codes)
             _bb = None
@@ -563,6 +564,7 @@ try:
                 _ur = (_ux / _uo - 1).where(_uo > 0).dropna(); _uu = round(float(_ur.mean() * 100), 1) if len(_ur) else None
             _hist.append({"f": _t0.strftime("%y/%m/%d"), "u": _uu, "r": round(float(np.mean(_rr)) - 0.6 * _to, 1) if _rr else None, "b": _bb, "done": _i1 is not None,
                           "r3": round(float(np.mean(_rr3)) - 0.6 * _to3, 1) if _rr3 else None, "s3": _sel3,
+                          "e": days[_i0].strftime("%m/%d"), "x": days[_i1].strftime("%m/%d") if _i1 is not None else None, "d3": _d3, "to3": round(_to3, 2),  # 12/07 雷達頁顯示上一期績效
                           "late": _lt, "delay": _pu})
     _s3 = None
     for h in _hist:
@@ -580,6 +582,7 @@ try:
     m20_meta["chg"] = {"sell": [_nm(c) for c in _prev3 if c not in _s3], "buy": [_nm(c) for c in _s3 if c not in _prev3], "keep": [_nm(c) for c in _s3 if c in _prev3]}
     _r3 = [m20[c]["m20r"] for c in _s3 if c in m20 and "m20r" in m20[c]]
     m20_meta["avg3"] = round(float(np.mean(_r3)), 1) if _r3 else None; m20_meta["np"] = NPICK
+    for h in _hist: h["d3"] = [[name.get(c, c), c, r] for c, r in h.get("d3", [])]
     m20_meta["hist"] = _hist
     # 70 萬基準帳戶（11/26 使用者要求）：從第一期正式紀錄（12/11 換股、12/14 開盤）起，照規則實際張數＋零股買賣。
     #   賣：賣掉的股票全部股數、進場日開盤價，扣手續費 0.0399%＋證交稅 0.3%；買：可用現金平均分給新買的股票，開盤價（含手續費 0.0399%）買到最多的股數。
