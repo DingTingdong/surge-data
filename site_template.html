@@ -292,6 +292,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .rn{color:var(--mu);font-size:13px;margin:0 0 10px}
 .sec.cl{padding-top:12px;padding-bottom:12px}
 
+.ovh{margin:0 0 10px}.ovh .ovt{margin:0 0 6px}.ovhh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mu);margin-bottom:2px}.ovhh b.up{color:var(--up)}.ovhh b.dn{color:var(--dn)}.ovh .ovs{margin:6px 0 0}.ovgo{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
 /* 12/06 隔夜微台 */
 .ovt{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf2);margin:6px 0 10px}.ovt.go{border-color:var(--sig);background:var(--sigs)}
 .ovt b.big{display:block;font-size:17px;line-height:1.45}.ovt p{margin:4px 0 0;font-size:14px;color:var(--ink)}
@@ -312,7 +313,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
 <section class="pg on" id="p1">
 <div class="bar"><input id="q" type="search" placeholder="搜尋代號、名稱或產業" aria-label="搜尋"></div>
-<div style="padding:0 16px"><div class="tabnote" id="tabnote" hidden></div></div>
+<div style="padding:0 16px"><div class="ovh" id="ovh" hidden></div><div class="tabnote" id="tabnote" hidden></div></div>
 <main><div class="nt warn" id="stale" hidden></div><div class="mkt" id="mkt"></div><div class="grp" id="grp"></div><div class="cnt n" id="cnt"></div><div id="list"></div></main></section>
 <section class="pg" id="p2"><main>
 <div class="rsb"><input id="rq" type="search" placeholder="搜尋，例如 停損、營收" aria-label="搜尋研究"><button type="button" id="rall">全部展開</button></div><p class="rn" id="rn"></p>
@@ -937,6 +938,8 @@ ${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option
 <ul class="ovs">${chk.join("")||`<li class="ok">目前沒有觸發停止或檢討條件</li>`}
 <li>權益低於 ${hard.toLocaleString()} 元（原始保證金 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆），中間不改規則</li></ul>
 <details class="nd"><summary>研究依據與合理期望</summary><p>2020/3～2026/11 共 825 晚（週一～週三、休市前一天不做、颱風照做）：扣成本每晚平均 +17 bps（t≈5），但 2020–2024 只有 +9 bps，拿掉最好的 20 晚剩 +8 bps；2010–2019 用期交所日資料是 +1.6 bps，等於沒有。比較實際的期望是<b>每晚 +5～9 bps，約每口一年 +2.4～4.5 萬</b>，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬），颱風夜 4 次全賠。週四、週五不進場是因為那兩晚歷史上沒有優勢。漲跌停鎖死時能不能成交、歷年保證金還沒驗證。</p></details>`;
+const H=$("ovh");if(H){const lr=[...R].reverse()[0];H.innerHTML=`<div class="ovt${go?" go":""}"><div class="ovhh"><span>隔夜微台</span>${n?`<span class="n">${n} 筆 累計 <b class="${cl2(tot)}">${sg(tot)}</b></span>`:""}</div><b class="big">${big}</b><p>${sub}</p>${lr?`<p class="n">最近一筆 ${md(lr.d)}（${lr.w}）：<span class="${cl2(lr.pt)}">${sg(lr.pt)} 點</span>，${act(lr)!=null?"實際":"參考"} <span class="${cl2(pl(lr))}">${sg(pl(lr))}</span> 元</p>`:""}${chk.length?`<ul class="ovs">${chk.join("")}</ul>`:""}</div><div class="ovc" aria-label="之後的進出場日曆">${strip}</div><button type="button" class="ovgo" id="ovgo">登記成交、看全部紀錄 ›</button>`;H.hidden=false;
+ $("ovgo").onclick=()=>{document.querySelector('nav button[data-p="p4"]').click();setTimeout(()=>{const d=$("ovn");d.classList.remove("cl");const h=d.querySelector("h2");h&&h.setAttribute("aria-expanded","true");scrollTo({top:d.getBoundingClientRect().top+scrollY-70,behavior:"auto"})},80)}}
 const sel=$("ovd"),fill=()=>{if(!sel)return;const f=F[sel.value]||{};$("ove").value=f.e||"";$("ovo").value=f.o||""};if(sel){sel.onchange=fill;fill()}
 $("ovsave").onclick=()=>{const c=+$("ovcap").value;if(c>0)try{localStorage.setItem("ovncap",String(c))}catch(e){}
  let m="已儲存本金。";if(sel){const e=+$("ove").value,o=+$("ovo").value;if(e||o){F[sel.value]={e:e||0,o:o||0};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};m=`已儲存 ${md(sel.value)}：買 ${e||"—"}、賣 ${o||"—"}`+(e&&!o?"（賣出成交後再補賣價）":"")}}
