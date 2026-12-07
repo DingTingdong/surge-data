@@ -304,7 +304,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .ovt b.big{display:block;font-size:17px;line-height:1.45}.ovt p{margin:4px 0 0;font-size:14px;color:var(--ink)}
 .ovc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0 6px}
 .ovc span{min-width:0;text-align:center;border:1px solid var(--ln);border-radius:10px;padding:5px 4px;font-size:12px;color:var(--mu);line-height:1.35;background:var(--sf)}
-.ovc span.go{border-color:var(--sig);color:var(--sig);font-weight:700}.ovc span i{display:block;font-style:normal;font-size:13px}
+.ovc span.past{color:var(--mu);border-style:dashed}.ovc span.now{box-shadow:inset 0 0 0 1px var(--ink)}.ovc span.go{border-color:var(--sig);color:var(--sig);font-weight:700}.ovc span i{display:block;font-style:normal;font-size:13px}
 .ovk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.ovk div{background:var(--sf2);border-radius:10px;padding:8px;min-width:0}
 .ovk small{display:block;font-size:12px;color:var(--mu)}.ovk b{font-size:16px}
 .ovs{margin:6px 0;padding-left:18px;font-size:14px}.ovs li{margin:3px 0}.ovs .stop{color:var(--up);font-weight:700}.ovs .ok{color:var(--dn)}
@@ -924,7 +924,11 @@ else if(c0.why.includes("結算日")){stw=true;big=`<span class="up">⚠ 今天�
 else{big=`今天（${c0.w}）不進場`;sub=c0.why}
 if(held&&hm<900&&!pre)sub=`<b>08:45 開盤平倉昨天的 1 口</b>（預約單），08:46 後看成交回報。<br>`+sub;
 if(pre){big=`${md(J.start)}（一）開始`;sub=`之後的日曆在下面；開始前不用做任何事。`}
-const strip=J.cal.filter(c=>c.d>=td).slice(0,10).map((c,k)=>`<span class="${c.a==="進場"?"go":""}"${k?"":` style="grid-column:${"一二三四五".indexOf(c.w)+1}"`}>${md(c.d)}<i>${c.w} ${c.a==="進場"?"買":c.why.includes("結算日")?"結算":"—"}</i></span>`).join("");
+// 12/08 使用者：日曆固定「這週一～下週五」兩排，一週一週換，過去的日子變灰，不要空格
+const wk0=(()=>{const d=new Date(td+"T00:00:00Z"),w=d.getUTCDay();d.setUTCDate(d.getUTCDate()+(w===0?1:w===6?2:1-w));return d})();
+const strip=Array.from({length:10},(_,k)=>{const d=new Date(wk0);d.setUTCDate(d.getUTCDate()+k+(k>=5?2:0));const ds=d.toISOString().slice(0,10),w="一二三四五"[k%5],c=J.cal.find(x=>x.d===ds),lg=J.log.find(x=>x.d===ds);
+ const a=c?c.a:lg?(lg.a==="進場"?"進場":"不進場"):"",st=c&&c.why.includes("結算日")||(lg&&lg.a.includes("結算日")),lab=a==="進場"?"買":st?"結算":a==="休市"?"休市":"—";
+ return `<span class="${ds<td?"past":a==="進場"?"go":""}${ds===td?" now":""}">${md(ds)}<i>${w} ${lab}</i></span>`}).join("");
 const R=T.filter(r=>r.d>=J.start),n=R.length,win=R.filter(r=>pl(r)>0).length,tot=R.reduce((a,r)=>a+pl(r),0);
 const FR=R.filter(r=>act(r)!=null),slip=FR.length?FR.reduce((a,r)=>a+(F[r.d].e-r.e)+(r.o-F[r.d].o),0)/FR.length:null;
 let st2=0;for(const r of R){st2=pl(r)<=0?st2+1:0}
