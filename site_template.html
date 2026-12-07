@@ -911,6 +911,7 @@ let OVJ=null;
 function ovn(){fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;ovnR()}).catch(()=>{const e=$("ovpage");if(e)e.innerHTML=`<p class="empty">隔夜微台資料讀不到，稍後重新整理。</p>`})}
 function ovnR(msg){const el=$("ovpage"),J=OVJ;if(!el||!J)return;
 let F={},cap=100000;try{F=JSON.parse(localStorage.getItem("ovnfill")||"{}");cap=+localStorage.getItem("ovncap")||100000}catch(e){}
+const SK=d=>!!(F[d]&&F[d].skip);  // 12/08：使用者標「這筆沒做」
 const t=new Date(Date.now()+8*3600e3),td=t.toISOString().slice(0,10),hm=t.getUTCHours()*100+t.getUTCMinutes();
 const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(Math.round(v)).toLocaleString(),pc=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+"%",md=s=>s.slice(5).replace("-","/"),cl2=v=>v>0?"up":v<0?"dn":"";
 const WD="日一二三四五六",wd=s=>WD[new Date(s+"T00:00:00Z").getUTCDay()];
@@ -929,7 +930,7 @@ const wk0=(()=>{const d=new Date(td+"T00:00:00Z"),w=d.getUTCDay();d.setUTCDate(d
 const strip=Array.from({length:10},(_,k)=>{const d=new Date(wk0);d.setUTCDate(d.getUTCDate()+k+(k>=5?2:0));const ds=d.toISOString().slice(0,10),w="一二三四五"[k%5],c=J.cal.find(x=>x.d===ds),lg=J.log.find(x=>x.d===ds);
  const a=c?c.a:lg?(lg.a==="進場"?"進場":"不進場"):"",st=c&&c.why.includes("結算日")||(lg&&lg.a.includes("結算日")),lab=a==="進場"?"買":st?"結算":a==="休市"?"休市":"—";
  return `<span class="${ds<td?"past":a==="進場"?"go":""}${ds===td?" now":""}">${md(ds)}<i>${w} ${lab}</i></span>`}).join("");
-const R=T.filter(r=>r.d>=J.start),n=R.length,win=R.filter(r=>pl(r)>0).length,tot=R.reduce((a,r)=>a+pl(r),0);
+const R=T.filter(r=>r.d>=J.start&&!SK(r.d)),n=R.length,win=R.filter(r=>pl(r)>0).length,tot=R.reduce((a,r)=>a+pl(r),0);
 const FR=R.filter(r=>act(r)!=null),slip=FR.length?FR.reduce((a,r)=>a+(F[r.d].e-r.e)+(r.o-F[r.d].o),0)/FR.length:null;
 let st2=0;for(const r of R){st2=pl(r)<=0?st2+1:0}
 const eq=cap+tot,hard=J.om*1.5;
@@ -939,21 +940,21 @@ if(st2>=7)chk.push(`⚠ 連續 ${st2} 筆虧損（7 筆以上）→ 先停下來
 if(cap<80000)chk.push(`本金低於 8 萬：回測一年內常跌破維持保證金（${J.mm.toLocaleString()}）`);
 // 每天：損益元、％＝損益 ÷ 進場前權益
 let run=cap;const day=R.map(r=>{const p=pl(r),b=run;run+=p;return {r,p,pct:p/b*100,a:act(r)!=null}});
-const pend=go&&!pre&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天 13:40 前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
-const NX=J.log.filter(r=>r.a!=="進場"&&r.d>=J.start),allR=[...day.map(x=>({...x,k:1})),...NX.map(r=>({r,p:r.pl,pct:r.pl/cap*100,a:false,k:0}))].sort((x,y)=>x.r.d<y.r.d?1:-1);
-const days=allR.map(({r,p,pct,a,k})=>!k?`<li class="ovr skip"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）<em>沒買</em></b><small class="n">${r.a.replace(/^不進場（?|）$/g,"")||"不進場"}　${r.e.toLocaleString()} → ${r.o.toLocaleString()}　${sg(r.pt)} 點</small></div><div class="ovv n"><b>${sg(p)}</b><small>假如有做</small></div></li>`:`<li class="ovr"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）</b><small class="n">${(a?F[r.d].e:r.e).toLocaleString()} → ${(a?F[r.d].o:r.o).toLocaleString()}　${sg(a?F[r.d].o-F[r.d].e:r.pt)} 點${a?"　實際成交":"　參考價"}${r.ty?"　臨時休市":""}</small></div><div class="ovv n"><b class="${cl2(p)}">${sg(p)}</b><small class="${cl2(p)}">${pc(pct)}</small></div></li>`).join("");
+const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天 13:40 前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
+const NX=J.log.filter(r=>(r.a!=="進場"||SK(r.d))&&r.d>=J.start),allR=[...day.map(x=>({...x,k:1})),...NX.map(r=>({r,p:r.pl,pct:r.pl/cap*100,a:false,k:0}))].sort((x,y)=>x.r.d<y.r.d?1:-1);
+const days=allR.map(({r,p,pct,a,k})=>!k?`<li class="ovr skip"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）<em>沒買</em></b><small class="n">${r.a==="進場"?"你沒下單":r.a.replace(/^不進場（?|）$/g,"")||"不進場"}　${r.e.toLocaleString()} → ${r.o.toLocaleString()}　${sg(r.pt)} 點</small></div><div class="ovv n"><b>${sg(p)}</b><small>假如有做</small></div></li>`:`<li class="ovr"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）</b><small class="n">${(a?F[r.d].e:r.e).toLocaleString()} → ${(a?F[r.d].o:r.o).toLocaleString()}　${sg(a?F[r.d].o-F[r.d].e:r.pt)} 點${a?"　實際成交":"　參考價"}${r.ty?"　臨時休市":""}</small></div><div class="ovv n"><b class="${cl2(p)}">${sg(p)}</b><small class="${cl2(p)}">${pc(pct)}</small></div></li>`).join("");
 const nxs=NX.reduce((a,r)=>a+r.pl,0);
 // 每月
 const M={};let rb=cap;for(const x of day){const k=x.r.d.slice(0,7);M[k]=M[k]||{n:0,w:0,p:0,b:rb};M[k].n++;if(x.p>0)M[k].w++;M[k].p+=x.p;rb+=x.p}
 const mon=Object.keys(M).sort().reverse().map(k=>{const m=M[k];return `<tr><td>${k.replace("-","/")}</td><td>${m.n}</td><td>${m.w}</td><td class="${cl2(m.p)}">${sg(m.p)}</td><td class="${cl2(m.p)}">${pc(m.p/m.b*100)}</td></tr>`}).join("");
-const opts=[...(go&&!pre&&!J.log.some(r=>r.d===td)?[td]:[]),...[...R].reverse().map(r=>r.d)];
+const opts=[...(go&&!pre&&!J.log.some(r=>r.d===td)?[td]:[]),...T.filter(r=>r.d>=J.start).reverse().map(r=>r.d)];
 el.innerHTML=`<div class="ovt${go?" go":""}${stw?" stw":""}"><div class="ovhh"><span>隔夜微台</span>${n?`<span class="n">權益 ${Math.round(eq).toLocaleString()}</span>`:""}</div><b class="big">${big}</b><p>${sub}</p>${chk.length?`<ul class="ovs">${chk.map(x=>`<li class="stop">${x}</li>`).join("")}</ul>`:""}</div>
 <div class="ovc" aria-label="之後的進出場日曆">${strip}</div>
 <details class="ovd"><summary>登記實際成交${FR.length?`（已登記 ${FR.length} 筆）`:""}</summary><div class="ovf">
 <label class="w">本金（元）<input id="ovcap" type="number" inputmode="numeric" value="${cap}" min="0" step="1000"></label>
-${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option value="${d}">${md(d)}（${wd(d)}）${F[d]?" ✓":""}</option>`).join("")}</select></label>
+${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option value="${d}">${md(d)}（${wd(d)}）${SK(d)?"（沒做）":F[d]?" ✓":""}</option>`).join("")}</select></label>
 <label>買進成交價<input id="ove" type="number" inputmode="numeric" step="1"></label><label>賣出成交價<input id="ovo" type="number" inputmode="numeric" step="1"></label>`:""}
-<div class="ovb"><button type="button" id="ovsave">儲存</button>${opts.length?`<button type="button" id="ovclr" class="sec2">清除這筆</button>`:""}</div>
+<div class="ovb"><button type="button" id="ovsave">儲存</button>${opts.length?`<button type="button" id="ovskip" class="sec2">這筆沒做</button><button type="button" id="ovclr" class="sec2">清除</button>`:""}</div>
 </div><p class="ovmsg" role="status">${msg||"只存在這支手機。沒登記的用參考價（期交所 13:45 收盤 → 隔天 08:45 開盤，扣稅、手續費、滑價 1 點）。"}${slip!=null?`<br>你的成交平均比參考價差 <span class="n">${(slip>=0?"":"−")+Math.abs(slip).toFixed(1)}</span> 點。`:""}</p></details>
 <h3 class="ovh3">每天輸贏</h3><p class="ovsm">左邊日期收盤買 → 隔天開盤賣；灰色「沒買」是規則不做的晚上，只記錄假如有做的結果。％＝當天損益 ÷ 進場前權益（本金 ${cap.toLocaleString()} 起算）</p>
 ${days||pend?`<ul class="ovl">${pend}${days}</ul>`:`<p class="empty">還沒有紀錄。第一筆是 ${md(J.start)} 收盤買、隔天開盤賣，隔天開盤後出現。</p>`}
@@ -964,6 +965,7 @@ const sel=$("ovd"),fill=()=>{if(!sel)return;const f=F[sel.value]||{};$("ove").va
 $("ovsave").onclick=()=>{const c=+$("ovcap").value;if(c>0)try{localStorage.setItem("ovncap",String(c))}catch(e){}
  let m="已儲存本金。";if(sel){const e=+$("ove").value,o=+$("ovo").value;if(e||o){F[sel.value]={e:e||0,o:o||0};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};m=`已儲存 ${md(sel.value)}：買 ${e||"—"}、賣 ${o||"—"}`+(e&&!o?"（賣出成交後再補賣價）":"")}}
  const keep=sel&&sel.value;ovnR(m);const d2=el.querySelector(".ovd");if(d2)d2.open=true;if(keep&&$("ovd")){$("ovd").value=keep;$("ovd").onchange()}};
+if($("ovskip"))$("ovskip").onclick=()=>{F[sel.value]={skip:true};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};ovnR(`${md(sel.value)} 標成沒做：不算進權益和績效（按「清除」可以改回來）`);const d2=el.querySelector(".ovd");if(d2)d2.open=true};
 if($("ovclr"))$("ovclr").onclick=()=>{delete F[sel.value];try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};ovnR(`已清除 ${md(sel.value)}`);const d2=el.querySelector(".ovd");if(d2)d2.open=true}}
 // 11/26：我的持股（只存在這支手機）。買進日算第 1 天，用交易日算第幾天與第 N 個交易日到期（超出資料的部分用平日估，遇假日會晚一天）。
 function myhold(){const el=$("myhold");if(!el)return;let L=[];try{L=JSON.parse(localStorage.getItem("myhold")||"[]")}catch(e){}
