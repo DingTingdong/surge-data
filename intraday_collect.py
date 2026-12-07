@@ -48,6 +48,26 @@ def publish(day, latest):
         if sh("git", "pull", "--rebase", "--autostash", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0: return
         time.sleep(15)
 
+def ovn_remind(nt, day, stage):
+    """12/07 隔夜微台提醒搭在盤中流程（GitHub 新排程沒跑、週一早上原本沒有通知）。
+    am：09:01 今天要不要買（早上 05:20 流程已發過就不重發）；noon：進場日 12:15～13:35 提醒 13:40 前買。"""
+    try:
+        J = json.load(open("docs/overnight.json", encoding="utf-8"))
+        if day < J["start"]: return
+        c0 = next((c for c in J["cal"] if c["d"] == day), None)
+        if not c0 or not nt: return
+        site = "\nhttps://dingtingdong.github.io/surge-data/"
+        if stage == "am":
+            if f"ovn-am-{day}" in nt._sent("data/notify_log.csv"): return
+            if c0["a"] == "進場":
+                nt.send(f"ovn-am-{day}", f"【隔夜微台】今天（{c0['w']}）要做：13:40 前買 1 口微台 {c0['c']}（市價），買到後掛預約單（賣出、平倉、市價、IOC），{c0['x'][5:].replace('-', '/')} 開盤賣。" + site, log="data/notify_log_live.csv")
+            elif "結算日" in c0.get("why", ""):
+                nt.send(f"ovn-am-{day}", f"【隔夜微台】⚠ 今天（{c0['w']}）是結算日：不要買。" + site, log="data/notify_log_live.csv")
+        elif stage == "noon" and c0["a"] == "進場":
+            nt.send(f"ovn-noon-{day}", f"【隔夜微台】13:40 前買 1 口微台 {c0['c']}（市價），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
+    except Exception as e:
+        print("ovn remind failed", type(e).__name__)
+
 def main():
     s = requests.Session()
     try: s.get("https://mis.twse.com.tw/stock/index.jsp", headers=H, timeout=20)
@@ -66,6 +86,7 @@ def main():
     except Exception:
         nt, FL, HOLD = None, {}, {}
     last_save = time.time(); last_pub = 0
+    ovn_remind(nt, day, "am"); ovn_noon = False
     while now().strftime("%H%M") <= "1333":
         t0 = time.time()
         for i in range(0, len(all_codes), 150):
@@ -90,6 +111,7 @@ def main():
                         nt.send(f"live-pk-{day}-{c}", f"【盤中今日發動】{FL[c] or a.get('n', '')}（{c}）{now().strftime('%H:%M')} 碰到漲停 {u}\n營收強＋分數高、前 10 天沒漲停過（回測參考，還沒達標）\nhttps://dingtingdong.github.io/surge-data/", log="data/notify_log_live.csv")
                     rows[(c, k)] = [day, c, a.get("n", ""), a.get("ex", ""), y, opens.get(c, ""), k, now().strftime("%H:%M"), z if z is not None else "", v]
             time.sleep(0.5)
+        if not ovn_noon and "1215" <= now().strftime("%H%M") <= "1335": ovn_remind(nt, day, "noon"); ovn_noon = True
         if time.time() - last_save > 1800: save(day, rows); last_save = time.time()
         if time.time() - last_pub > 900: publish(day, latest); last_pub = time.time()
         time.sleep(max(5, 180 - (time.time() - t0)))

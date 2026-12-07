@@ -1,5 +1,5 @@
 name: intraday-collect
-# 盤中背景收集（不發提醒）。主要由 Claude 排程任務每個交易日 08:50 觸發；GitHub 排程只是備援（常延遲）。
+# 盤中背景收集。主要由 Claude 排程任務每個交易日 08:50 觸發；GitHub 排程只是備援（常延遲）。
 on:
   workflow_dispatch:
   schedule:
