@@ -159,7 +159,7 @@ def main(mode):
     site = "\nhttps://dingtingdong.github.io/surge-data/"
     t0 = cal[0] if cal and cal[0]["d"] == today.isoformat() else None
     hm = now.hour * 100 + now.minute
-    if mode == "morning" and hm < 845:
+    if mode == "morning" and False:   # 12/08 使用者：提醒太多，早上不發；只在盤中 13:10 後提醒一次（intraday_collect.py）
         msg = []
         prev = [r for r in rows if r["出場日"] == today.isoformat() and r["動作"] == "進場"]
         y = today - dt.timedelta(days=1)
