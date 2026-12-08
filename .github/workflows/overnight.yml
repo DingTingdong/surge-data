@@ -2,6 +2,8 @@ name: overnight
 # 12/07 起中午提醒改由盤中流程（intraday_collect.py）發；這裡只留手動執行
 on:
   workflow_dispatch:
+    inputs:
+      mode: { description: "noon / probe", default: "noon" }
 permissions:
   contents: write
 concurrency: overnight
@@ -14,11 +16,11 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install requests pandas
-      - run: python tools/overnight.py noon
+      - run: if [ "${{ inputs.mode }}" = probe ]; then python tools/taifex_live.py probe; else python tools/overnight.py noon; fi
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add docs/overnight.json data/overnight_web.csv data/twse_holidays.json data/notify_log_live.csv 2>/dev/null || true
+          git add docs/overnight.json data/overnight_web.csv data/twse_holidays.json data/notify_log_live.csv data/taifex_live_probe.json 2>/dev/null || true
           if ! git diff --cached --quiet; then git commit -q -m "隔夜微台 $(date +%F)" && for i in 1 2 3; do git pull --rebase -X theirs -q && git push && break; sleep 10; done; fi
