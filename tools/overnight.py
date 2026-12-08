@@ -78,20 +78,31 @@ def contract(d, hol):
     return f"{y}{m:02d}"
 
 
-def fetch(start, end):
-    for k in range(4):
+def fetch1(start, end):
+    for k in range(3):
         try:
             r = requests.post("https://www.taifex.com.tw/cht/3/futDataDown",
-                              data={"down_type": "1", "commodity_id": "TMF", "queryStartDate": start.strftime("%Y/%m/%d"), "queryEndDate": end.strftime("%Y/%m/%d")},
+                              data={"down_type": "1", "commodity_id": "TMF", "commodity_id2": "", "queryStartDate": start.strftime("%Y/%m/%d"), "queryEndDate": end.strftime("%Y/%m/%d")},
                               headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
             txt = r.content.decode("cp950", errors="replace")
-            if "交易日期" in txt.split("\n", 1)[0]:
+            if "交易日期" in txt[:200]:
                 return pd.read_csv(io.StringIO(txt), dtype=str, index_col=False)
-            print(f"第 {k+1} 次：期交所回應不是 CSV（HTTP {r.status_code}）")
+            print(f"第 {k+1} 次：期交所回應不是 CSV（HTTP {r.status_code}）", txt[:160].replace("\n", " "))
         except Exception as e:
             print(f"第 {k+1} 次失敗", type(e).__name__)
-        time.sleep(30)
+        time.sleep(20)
     return None
+
+
+def fetch(start, end):
+    """12/09 修正：期交所一次只能查同一個月，跨月會回錯誤頁 → 逐月抓再合併。"""
+    out, s = [], start
+    while s <= end:
+        e = min(dt.date(s.year + (s.month == 12), s.month % 12 + 1, 1) - dt.timedelta(days=1), end)
+        x = fetch1(s, e)
+        if x is not None: out.append(x)
+        s = e + dt.timedelta(days=1)
+    return pd.concat(out, ignore_index=True) if out else None
 
 
 def daily(df):
