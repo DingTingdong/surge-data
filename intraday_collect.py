@@ -42,6 +42,7 @@ def publish(day, latest):
         json.dump({"d": day, "t": now().strftime("%H:%M"), "q": latest}, f, ensure_ascii=False, separators=(",", ":"))
     sh = lambda *a: subprocess.run(list(a), capture_output=True, text=True)
     sh("git", "add", "docs/live.json")
+    if os.path.exists("docs/overnight.json"): sh("git", "add", "docs/overnight.json")   # 12/08 隔夜微台暫估
     if sh("git", "diff", "--cached", "--quiet").returncode == 0: return
     sh("git", "commit", "-q", "-m", f"live {day} {now().strftime('%H:%M')}")
     for k in range(4):
@@ -89,6 +90,8 @@ def main():
         nt, FL, HOLD = None, {}, {}
     last_save = time.time(); last_pub = 0
     ovn_noon = False
+    try: subprocess.run(["python", "tools/overnight.py", "est"], timeout=240)   # 12/08 開盤後暫估昨晚隔夜結果（不發通知）
+    except Exception as e: print("overnight est failed", type(e).__name__)
     while now().strftime("%H%M") <= "1333":
         t0 = time.time()
         for i in range(0, len(all_codes), 150):

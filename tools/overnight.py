@@ -150,8 +150,24 @@ def main(mode):
         dd = max(k[0] for k in px); c = contract(dd, hol)
         if (dd, c) in px: last_close = {"d": dd.isoformat(), "c": c, "px": int(px[(dd, c)][1])}
     T = [r for r in rows if r["動作"] == "進場"]
+    # 12/08 使用者：開盤後先用期交所即時行情的開盤價「暫估」昨晚結果，下午正式資料出來後由上面的紀錄取代
+    est = None
+    hm0 = now.hour * 100 + now.minute
+    if today.weekday() < 5 and today not in hol and 846 <= hm0 < 1600 and px and not any(r["出場日"] == today.isoformat() for r in rows):
+        days = sorted({d for d, _ in px}); prev = [d for d in days if d < today]
+        if prev:
+            d = prev[-1]; c = contract(d, hol); a, why = plan(d, hol)
+            if d >= START and (d, c) in px:
+                try:
+                    import taifex_live as tl
+                    q = tl.day_open("TMF", c)
+                except Exception: q = None
+                if q and q.get("date") == today.strftime("%Y%m%d") and q.get("open"):
+                    e, o = float(px[(d, c)][1]), float(q["open"])
+                    est = {"d": d.isoformat(), "w": WD[d.weekday()], "a": a if a == "進場" else f"不進場（{why.split('（')[0]}）", "c": c, "x": today.isoformat(),
+                           "e": int(e), "o": int(o), "pt": int(o - e), "pl": round((o - e) * MULT - cost(e))}
     js = {"upd": now.strftime("%Y-%m-%d %H:%M"), "start": START.isoformat(), "om": OM, "mm": MM, "mult": MULT, "fee": FEE, "slip": SLIP, "tax": TAX,
-          "cal": cal, "last": last_close,
+          "cal": cal, "last": last_close, "est": est,
           "log": [{"d": r["進場日"], "w": r["星期"], "a": r["動作"], "c": r["契約"], "x": r["出場日"], "ty": r["臨時休市"], "e": int(r["進場參考"]), "o": int(r["出場參考"]), "pt": int(r["點數"]), "pl": int(r["損益元"])} for r in rows]}
     json.dump(js, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"隔夜微台：紀錄 {len(rows)} 筆（進場 {len(T)}）；今天 {cal[0] if cal and cal[0]['d'] == today.isoformat() else '週末'}")

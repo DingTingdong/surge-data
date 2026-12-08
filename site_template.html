@@ -943,11 +943,13 @@ let run=cap;const day=R.map(r=>{const p=pl(r),b=run;run+=p;return {r,p,pct:p/b*1
 const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天 13:40 前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
 const NX=J.log.filter(r=>(r.a!=="進場"||SK(r.d))&&r.d>=J.start),allR=[...day.map(x=>({...x,k:1})),...NX.map(r=>({r,p:r.pl,pct:r.pl/cap*100,a:false,k:0}))].sort((x,y)=>x.r.d<y.r.d?1:-1);
 const days=allR.map(({r,p,pct,a,k})=>!k?`<li class="ovr skip"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）<em>沒買</em></b><small class="n">${r.a==="進場"?"你沒下單":r.a.replace(/^不進場（?|）$/g,"")||"不進場"}　${r.e.toLocaleString()} → ${r.o.toLocaleString()}　${sg(r.pt)} 點</small></div><div class="ovv n"><b>${sg(p)}</b><small>假如有做</small></div></li>`:`<li class="ovr"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）</b><small class="n">${(a?F[r.d].e:r.e).toLocaleString()} → ${(a?F[r.d].o:r.o).toLocaleString()}　${sg(a?F[r.d].o-F[r.d].e:r.pt)} 點${a?"　實際成交":"　參考價"}${r.ty?"　臨時休市":""}</small></div><div class="ovv n"><b class="${cl2(p)}">${sg(p)}</b><small class="${cl2(p)}">${pc(pct)}</small></div></li>`).join("");
+const E=J.est&&!J.log.some(r=>r.d===J.est.d)?J.est:null,eSk=E&&(E.a!=="進場"||SK(E.d));  // 12/08 開盤後暫估，下午正式資料出來後取代
+const estR=E?`<li class="ovr${eSk?" skip":""}"><div><b>${md(E.d)}（${E.w}）→ ${md(E.x)}（${wd(E.x)}）<em>暫估</em></b><small class="n">${E.e.toLocaleString()} → ${E.o.toLocaleString()}　${sg(E.pt)} 點　${eSk?(E.a==="進場"?"你沒下單":"規則不做")+"，":""}開盤價來自期交所即時行情，下午正式更新</small></div><div class="ovv n"><b class="${eSk?"":cl2(E.pl)}">${sg(E.pl)}</b><small${eSk?"":` class="${cl2(E.pl)}"`}>${eSk?"假如有做":pc(E.pl/eq*100)}</small></div></li>`:"";
 const nxs=NX.reduce((a,r)=>a+r.pl,0);
 // 每月
 const M={};let rb=cap;for(const x of day){const k=x.r.d.slice(0,7);M[k]=M[k]||{n:0,w:0,p:0,b:rb};M[k].n++;if(x.p>0)M[k].w++;M[k].p+=x.p;rb+=x.p}
 const mon=Object.keys(M).sort().reverse().map(k=>{const m=M[k];return `<tr><td>${k.replace("-","/")}</td><td>${m.n}</td><td>${m.w}</td><td class="${cl2(m.p)}">${sg(m.p)}</td><td class="${cl2(m.p)}">${pc(m.p/m.b*100)}</td></tr>`}).join("");
-const opts=[...(go&&!pre&&!J.log.some(r=>r.d===td)?[td]:[]),...T.filter(r=>r.d>=J.start).reverse().map(r=>r.d)];
+const opts=[...(go&&!pre&&!J.log.some(r=>r.d===td)?[td]:[]),...(E&&E.a==="進場"?[E.d]:[]),...T.filter(r=>r.d>=J.start).reverse().map(r=>r.d)];
 el.innerHTML=`<div class="ovt${go?" go":""}${stw?" stw":""}"><div class="ovhh"><span>隔夜微台</span>${n?`<span class="n">權益 ${Math.round(eq).toLocaleString()}</span>`:""}</div><b class="big">${big}</b><p>${sub}</p>${chk.length?`<ul class="ovs">${chk.map(x=>`<li class="stop">${x}</li>`).join("")}</ul>`:""}</div>
 <div class="ovc" aria-label="之後的進出場日曆">${strip}</div>
 <details class="ovd"><summary>登記實際成交${FR.length?`（已登記 ${FR.length} 筆）`:""}</summary><div class="ovf">
@@ -957,7 +959,7 @@ ${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option
 <div class="ovb"><button type="button" id="ovsave">儲存</button>${opts.length?`<button type="button" id="ovskip" class="sec2">這筆沒做</button><button type="button" id="ovclr" class="sec2">清除</button>`:""}</div>
 </div><p class="ovmsg" role="status">${msg||"只存在這支手機。沒登記的用參考價（期交所 13:45 收盤 → 隔天 08:45 開盤，扣稅、手續費、滑價 1 點）。"}${slip!=null?`<br>你的成交平均比參考價差 <span class="n">${(slip>=0?"":"−")+Math.abs(slip).toFixed(1)}</span> 點。`:""}</p></details>
 <h3 class="ovh3">每天輸贏</h3><p class="ovsm">左邊日期收盤買 → 隔天開盤賣；灰色「沒買」是規則不做的晚上，只記錄假如有做的結果。％＝當天損益 ÷ 進場前權益（本金 ${cap.toLocaleString()} 起算）</p>
-${days||pend?`<ul class="ovl">${pend}${days}</ul>`:`<p class="empty">還沒有紀錄。第一筆是 ${md(J.start)} 收盤買、隔天開盤賣，隔天開盤後出現。</p>`}
+${days||pend||estR?`<ul class="ovl">${pend}${estR}${days}</ul>`:`<p class="empty">還沒有紀錄。第一筆是 ${md(J.start)} 收盤買、隔天開盤賣，隔天開盤後出現。</p>`}
 <h3 class="ovh3">每月績效</h3>
 ${n?`<table class="ovm n"><tr><th>月份</th><th>筆數</th><th>賺</th><th>損益（元）</th><th>報酬</th></tr>${mon}<tr class="ovtot"><td>合計</td><td>${n}</td><td>${win}</td><td class="${cl2(tot)}">${sg(tot)}</td><td class="${cl2(tot)}">${pc(tot/cap*100)}</td></tr></table>`:`<p class="empty">還沒有紀錄。</p>`}${NX.length?`<p class="ovsm">沒買的晚上（週四、週五、結算日、休市前）${NX.length} 晚，假如有做合計 <span class="n">${sg(nxs)}</span> 元。只是記錄，不算進上面的績效。</p>`:""}
 <details class="ovd"><summary>規則、停止條件、研究依據</summary><ul class="ovs"><li>週一～週三 13:40 前買 1 口微台近月，隔天 08:45 開盤賣；週四、週五、結算日、休市前一天不買；颱風照做。</li><li>權益低於 ${hard.toLocaleString()} 元（原始保證金 ${J.om.toLocaleString()} 的 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆）</li></ul><p>2020/3～2026/11 共 825 晚，扣成本每晚平均 +17 bps，但 2020–2024 只有 +9 bps，2010–2019 幾乎是 0。比較實際的期望是每晚 +5～9 bps，約每口一年 +2.4～4.5 萬，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬）。</p></details>`;

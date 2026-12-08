@@ -25,10 +25,13 @@ def num(x):
         return None
 
 
-def day_open(cid="TMF"):
-    """近月（成交量最大的月份契約）今天日盤開盤價與時間。抓不到回傳 None。"""
+def day_open(cid="TMF", month=None):
+    """指定月份（如 "202612"）契約今天日盤開盤價；沒指定就用成交量最大的月份。抓不到回傳 None。"""
     try:
-        q = [x for x in quotes(cid) if num(x.get("COpenPrice")) and "/" not in str(x.get("DispCName", ""))]
+        q = [x for x in quotes(cid) if num(x.get("COpenPrice")) and str(x.get("SymbolID", "")).endswith("-F") and "/" not in str(x.get("DispCName", ""))]
+        if month:
+            sym = f"{cid}{'ABCDEFGHIJKL'[int(month[4:]) - 1]}{int(month[3])}-F"   # 例：202612 → TMFL6-F
+            q = [x for x in q if x.get("SymbolID") == sym]
         if not q: return None
         q.sort(key=lambda x: -(num(x.get("CTotalVolume")) or 0))
         x = q[0]
