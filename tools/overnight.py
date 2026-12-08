@@ -134,7 +134,8 @@ def update(px, hol):
 def main(mode):
     hol = holidays()
     px = {}
-    df = fetch(today - dt.timedelta(days=35), today)
+    hmf = now.hour * 100 + now.minute
+    df = None if (today.weekday() < 5 and 845 <= hmf < 1400) else fetch(today - dt.timedelta(days=35), today)   # 交易時間期交所不給下載，省掉 2 分鐘重試
     if df is not None: px = daily(df)
     else: print("期交所資料沒抓到，只更新日曆")
     rows = update(px, hol) if px else (list(csv.DictReader(open(LOG, encoding="utf-8"))) if os.path.exists(LOG) else [])
