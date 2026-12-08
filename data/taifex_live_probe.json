@@ -1,0 +1,117 @@
+{
+ "t": "2026-12-08 10:06",
+ "n": 7,
+ "keys": [
+  "CAmpRate",
+  "CAskPrice1",
+  "CAskSize1",
+  "CBestAskPrice",
+  "CBestAskSize",
+  "CBestBidPrice",
+  "CBestBidSize",
+  "CBidPrice1",
+  "CBidSize1",
+  "CCeilPrice",
+  "CDate",
+  "CDiff",
+  "CDiffRate",
+  "CFloorPrice",
+  "CHighPrice",
+  "CLastPrice",
+  "CLowPrice",
+  "COpenPrice",
+  "CRefPrice",
+  "CTestPrice",
+  "CTestTime",
+  "CTestVolume",
+  "CTime",
+  "CTotalVolume",
+  "DispCName",
+  "DispEName",
+  "OpenInterest",
+  "SettlementPrice",
+  "SpotID",
+  "Status",
+  "SymbolID"
+ ],
+ "rows": [
+  {
+   "SymbolID": "TMF-S",
+   "DispCName": "微臺指現貨",
+   "CDate": "20261208",
+   "CTime": "100600",
+   "COpenPrice": "38663.35",
+   "CLastPrice": "38927.68",
+   "CTotalVolume": "",
+   "CRefPrice": "38886.28"
+  },
+  {
+   "SymbolID": "TMFL6-F",
+   "DispCName": "微臺指期126",
+   "CDate": "20261208",
+   "CTime": "100602",
+   "COpenPrice": "38773.00",
+   "CLastPrice": "38875.00",
+   "CTotalVolume": "132238",
+   "CRefPrice": "38911.00"
+  },
+  {
+   "SymbolID": "TMFA7-F",
+   "DispCName": "微臺指期017",
+   "CDate": "20261208",
+   "CTime": "100601",
+   "COpenPrice": "38875.00",
+   "CLastPrice": "39000.00",
+   "CTotalVolume": "5803",
+   "CRefPrice": "39015.00"
+  },
+  {
+   "SymbolID": "TMFB7-F",
+   "DispCName": "微臺指期027",
+   "CDate": "20261208",
+   "CTime": "100530",
+   "COpenPrice": "39020.00",
+   "CLastPrice": "39161.00",
+   "CTotalVolume": "389",
+   "CRefPrice": "39133.00"
+  },
+  {
+   "SymbolID": "TMFC7-F",
+   "DispCName": "微臺指期037",
+   "CDate": "20261208",
+   "CTime": "100216",
+   "COpenPrice": "39165.00",
+   "CLastPrice": "39427.00",
+   "CTotalVolume": "142",
+   "CRefPrice": "39248.00"
+  },
+  {
+   "SymbolID": "TMFF7-F",
+   "DispCName": "微臺指期067",
+   "CDate": "20261208",
+   "CTime": "100319",
+   "COpenPrice": "39474.00",
+   "CLastPrice": "39668.00",
+   "CTotalVolume": "141",
+   "CRefPrice": "39513.00"
+  },
+  {
+   "SymbolID": "TMFI7-F",
+   "DispCName": "微臺指期097",
+   "CDate": "20261208",
+   "CTime": "100320",
+   "COpenPrice": "39331.00",
+   "CLastPrice": "39581.00",
+   "CTotalVolume": "68",
+   "CRefPrice": "39473.00"
+  }
+ ],
+ "pick": {
+  "open": 38773.0,
+  "last": 38875.0,
+  "name": "微臺指期126",
+  "sym": "TMFL6-F",
+  "date": "20261208",
+  "time": "100602"
+ }
+}
