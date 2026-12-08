@@ -36,7 +36,7 @@ def day_open(cid="TMF", month=None):
         q.sort(key=lambda x: -(num(x.get("CTotalVolume")) or 0))
         x = q[0]
         return {"open": num(x["COpenPrice"]), "last": num(x.get("CLastPrice")), "name": x.get("DispCName"), "sym": x.get("SymbolID"),
-                "date": x.get("CDate"), "time": x.get("CTime")}
+                "date": x.get("CDate"), "time": x.get("CTime"), "ref": num(x.get("CRefPrice"))}
     except Exception as e:
         print("taifex live failed", type(e).__name__)
         return None

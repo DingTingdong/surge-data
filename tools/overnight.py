@@ -146,6 +146,9 @@ def main(mode):
             cal.append({"d": d.isoformat(), "w": WD[d.weekday()], "a": a, "why": why, "c": contract(d, hol) if a == "進場" else "", "x": next_open(d, hol).isoformat() if a == "進場" else ""})
         d += dt.timedelta(days=1)
     last_close = None
+    if not px and os.path.exists(OUT):
+        try: last_close = json.load(open(OUT, encoding="utf-8")).get("last")
+        except Exception: pass
     if px:
         dd = max(k[0] for k in px); c = contract(dd, hol)
         if (dd, c) in px: last_close = {"d": dd.isoformat(), "c": c, "px": int(px[(dd, c)][1])}
@@ -153,19 +156,35 @@ def main(mode):
     # 12/08 使用者：開盤後先用期交所即時行情的開盤價「暫估」昨晚結果，下午正式資料出來後由上面的紀錄取代
     est = None
     hm0 = now.hour * 100 + now.minute
-    if today.weekday() < 5 and today not in hol and 846 <= hm0 < 1600 and px and not any(r["出場日"] == today.isoformat() for r in rows):
-        days = sorted({d for d, _ in px}); prev = [d for d in days if d < today]
-        if prev:
-            d = prev[-1]; c = contract(d, hol); a, why = plan(d, hol)
-            if d >= START and (d, c) in px:
-                try:
-                    import taifex_live as tl
-                    q = tl.day_open("TMF", c)
-                except Exception: q = None
-                if q and q.get("date") == today.strftime("%Y%m%d") and q.get("open"):
-                    e, o = float(px[(d, c)][1]), float(q["open"])
-                    est = {"d": d.isoformat(), "w": WD[d.weekday()], "a": a if a == "進場" else f"不進場（{why.split('（')[0]}）", "c": c, "x": today.isoformat(),
-                           "e": int(e), "o": int(o), "pt": int(o - e), "pl": round((o - e) * MULT - cost(e))}
+    # 期交所每日行情在交易時間不給下載 → 昨天收盤價改用上次（下午）存的 docs/overnight.json 的 last
+    ref = None
+    if px:
+        dd = max(d for d, _ in px if d < today) if any(d < today for d, _ in px) else None
+        if dd and (dd, contract(dd, hol)) in px: ref = (dd, contract(dd, hol), float(px[(dd, contract(dd, hol))][1]))
+    if ref is None and os.path.exists(OUT):
+        try:
+            L = json.load(open(OUT, encoding="utf-8")).get("last")
+            if L and L["d"] < today.isoformat(): ref = (dt.date.fromisoformat(L["d"]), L["c"], float(L["px"]))
+        except Exception: pass
+    if ref is None and today.weekday() < 5:   # 都沒有時：用即時行情的參考價（昨天結算價，和收盤價差幾點），只是暫估
+        y = today - dt.timedelta(days=1)
+        while y.weekday() >= 5 or y in hol: y -= dt.timedelta(days=1)
+        try:
+            import taifex_live as tl
+            q0 = tl.day_open("TMF", contract(y, hol))
+            if q0 and q0.get("ref"): ref = (y, contract(y, hol), float(q0["ref"]))
+        except Exception: pass
+    if today.weekday() < 5 and today not in hol and 846 <= hm0 < 1600 and ref and not any(r["出場日"] == today.isoformat() for r in rows):
+        d, c, e = ref; a, why = plan(d, hol)
+        if d >= START and contract(d, hol) == c:
+            try:
+                import taifex_live as tl
+                q = tl.day_open("TMF", c)
+            except Exception: q = None
+            if q and q.get("date") == today.strftime("%Y%m%d") and q.get("open"):
+                o = float(q["open"])
+                est = {"d": d.isoformat(), "w": WD[d.weekday()], "a": a if a == "進場" else f"不進場（{why.split('（')[0]}）", "c": c, "x": today.isoformat(),
+                       "e": int(e), "o": int(o), "pt": int(o - e), "pl": round((o - e) * MULT - cost(e))}
     js = {"upd": now.strftime("%Y-%m-%d %H:%M"), "start": START.isoformat(), "om": OM, "mm": MM, "mult": MULT, "fee": FEE, "slip": SLIP, "tax": TAX,
           "cal": cal, "last": last_close, "est": est,
           "log": [{"d": r["進場日"], "w": r["星期"], "a": r["動作"], "c": r["契約"], "x": r["出場日"], "ty": r["臨時休市"], "e": int(r["進場參考"]), "o": int(r["出場參考"]), "pt": int(r["點數"]), "pl": int(r["損益元"])} for r in rows]}
