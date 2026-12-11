@@ -68,7 +68,9 @@ if rec["date"] not in seen:
         w = csv.DictWriter(f, fieldnames=COLS, restval="", extrasaction="ignore")
         if not rows: w.writeheader()
         w.writerow(rec)
-flag = "⚠️ 大於 2%｜" if abs(pct) >= 2 else ""
+_ps = f"{'+' if pct >= 0 else '−'}{abs(pct):.2f}%"
+# 12/11：標題直接看出漲跌（台股紅漲綠跌）；超過 2% 才加「大」
+flag = (f"🔴 大漲 {_ps}｜" if pct >= 2 else f"🟢 大跌 {_ps}｜" if pct <= -2 else f"漲 {_ps}｜" if pct > 0 else f"跌 {_ps}｜" if pct < 0 else "平盤｜")
 # 12/01：只在當天早上 08:45（日盤開盤）前、而且是「今天早上收的那一盤」才通知；舊資料或太晚就只存檔不通知，免得誤導
 _now2 = dt.datetime.utcnow() + dt.timedelta(hours=8)
 _s0 = prev["交易日期"].iloc[-1] if len(prev) else d - pd.Timedelta(days=1)   # 夜盤開始那天（前一個日盤）
@@ -76,4 +78,4 @@ _wd = "一二三四五六日"
 _win = f"{_s0:%m/%d}（{_wd[_s0.weekday()]}）15:00～{(_s0 + pd.Timedelta(days=1)):%m/%d}（{_wd[(_s0 + pd.Timedelta(days=1)).weekday()]}）05:00"
 if d.date() < _now2.date() or (_now2.hour, _now2.minute) >= (8, 45):
     print(f"不通知：這盤是 {_win}，現在 {_now2:%m/%d %H:%M}（舊資料或已過日盤開盤）"); sys.exit(0)
-nt.send(f"night-{rec['date']}", f"【夜盤】{flag}{_win}\n台指期（{rec['month']}）收 {close:,.0f}，比 {_s0:%m/%d} 日盤收盤 {base:,.0f} {'+' if chg >= 0 else ''}{chg:,.0f} 點（{'+' if pct >= 0 else ''}{pct:.2f}%）。\nhttps://dingtingdong.github.io/surge-data/")
+nt.send(f"night-{rec['date']}", f"【夜盤】{flag}{_win}\n台指期（{rec['month']}）收 {close:,.0f}，比 {_s0:%m/%d} 日盤收盤 {base:,.0f} {'+' if chg >= 0 else '−'}{abs(chg):,.0f} 點（{_ps}）。\nhttps://dingtingdong.github.io/surge-data/")
