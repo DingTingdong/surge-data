@@ -1015,7 +1015,9 @@ try:
     except Exception as _e: print("checkpoints skipped:", _e)
     if m20_meta and m20_meta.get("chg") and m20_meta.get("form") == _tds and not m20_meta.get("entry") and not m20_meta.get("prov"):   # 11/27：融資到齊、名單寫入後才通知
         _c = m20_meta["chg"]
-        _msg = f"【月選換股】{_tds} 收盤選出，明天開盤：" + "".join(f"\n{k} " + "、".join(v) for k, v in (("賣", _c["sell"]), ("買", _c["buy"]), ("續抱", _c["keep"])) if v)
+        _hol = set(open("data/holidays.txt").read().split()); _nx = _td + pd.Timedelta(days=1)
+        while _nx.weekday() >= 5 or _nx.strftime("%Y-%m-%d") in _hol: _nx += pd.Timedelta(days=1)
+        _msg = f"【月選換股】{_tds} 收盤選出，{_nx:%m/%d}（{'一二三四五六日'[_nx.weekday()]}）開盤：" + "".join(f"\n{k} " + "、".join(v) for k, v in (("賣", _c["sell"]), ("買", _c["buy"]), ("續抱", _c["keep"])) if v)
         _ac = m20_meta.get("acct"); _fmt = lambda k: (f"{k // 1000} 張" if k >= 1000 else "") + (f"{'＋' if k >= 1000 and k % 1000 else ''}{k % 1000} 股" if k % 1000 else "")
         if _ac and _ac.get("trades") and _ac["trades"][-1].get("est"):
             _tr = _ac["trades"][-1]
