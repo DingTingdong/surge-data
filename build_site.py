@@ -498,7 +498,9 @@ try:
     while _nx.weekday() >= 5 or (_nx.month == 10 and _nx.day == 10): _nx += pd.Timedelta(days=1)
     _nx += pd.Timedelta(days=1)
     while _nx.weekday() >= 5 or (_nx.month == 10 and _nx.day == 10): _nx += pd.Timedelta(days=1)
-    m20_meta = {"form": _form.strftime("%m/%d"), "entry": days[_ie].strftime("%m/%d") if _ie < len(days) else None, "n": len(_rets), "nx": int(sum(1 for v in m20.values() if v.get("m20x"))),
+    _hol2 = set(open("data/holidays.txt").read().split()); _nd = _form + pd.Timedelta(days=1)
+    while _nd.weekday() >= 5 or _nd.strftime("%Y-%m-%d") in _hol2: _nd += pd.Timedelta(days=1)
+    m20_meta = {"nxd": f"{_nd:%m/%d}（{'一二三四五六日'[_nd.weekday()]}）", "form": _form.strftime("%m/%d"), "entry": days[_ie].strftime("%m/%d") if _ie < len(days) else None, "n": len(_rets), "nx": int(sum(1 for v in m20.values() if v.get("m20x"))),
                 "avg": round(float(np.mean(_rets)), 1) if _rets else None, "b": _b, "next": _nx.strftime("%m/%d"), "logged": _logged, "late": _late(_logged, _fs, days[_ie].strftime("%Y-%m-%d") if _ie < len(days) else None), "prov": _prov}
     # 歷次名單（data/top20_log.csv）：每期 換股日隔天開盤 → 下次換股日隔天開盤（進行中的到最新收盤），扣 0.6% × 換股比例（11/25 改，與研究同）；0050 同段含息
     _hist = []; _h3 = []; _sels = []; _pairs = []
