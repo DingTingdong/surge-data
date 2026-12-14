@@ -455,7 +455,17 @@ def _late(logged, fdate, entry):
 try:
     import composite_score as _cs2
     # 第 58 輪（11/25）：月營收期限＝每月 10 日起第一個交易日（遇假日順延）；換股日＝期限日的下一個交易日（10 日是交易日時＝11 日起第一個交易日，與舊規則相同）
-    _dsr = pd.Series(days); _dlm = _dsr[_dsr.dt.day >= 10].groupby(_dsr.dt.to_period("M")).first(); _dpi = np.searchsorted(_dsr.values, _dlm.values) + 1
+    _dsr = pd.Series(days); _dlm = _dsr[_dsr.dt.day >= 10].groupby(_dsr.dt.to_period("M")).first()
+    # 12/14：金管會特別延長期限（春節等），期限改成延長日當天或之後第一個交易日（data/rev_deadline_override.json）
+    try: _ovr = {k: v for k, v in json.load(open("data/rev_deadline_override.json", encoding="utf-8")).items() if not k.startswith("_")}
+    except Exception: _ovr = {}
+    for _pm, _dd in _ovr.items():
+        _per = pd.Period(_pm, "M")
+        if _per in _dlm.index:
+            _after = _dsr[_dsr >= pd.Timestamp(_dd)]
+            if len(_after): _dlm[_per] = _after.iloc[0]
+            else: _dlm = _dlm.drop(_per)   # 延長後的期限還沒到：這個月還不能換股
+    _dpi = np.searchsorted(_dsr.values, _dlm.values) + 1
     _fdm = pd.Series([_dsr.iloc[k] for k in _dpi if k < len(_dsr)])
     _form = _fdm.iloc[-1]; _fs = _form.strftime("%Y-%m-%d")
     _t20 = pd.read_csv(T20_LOG, dtype={"code": str}) if os.path.exists(T20_LOG) else None
@@ -494,10 +504,15 @@ try:
         if _d0 in _e.index and _e.open.get(_d0, np.nan) > 0:
             _div = float(_aj[(_aj.date > _d0) & (_aj.date <= days[-1])].ratio.prod()) if len(_aj) else 1.0
             _b = round((float(_e.close.loc[:days[-1]].iloc[-1]) / float(_e.open[_d0]) / _div - 1) * 100, 1)
-    _nx = (_form + pd.offsets.MonthBegin(1)).replace(day=10)   # 下次換股日（預估）：期限日（10 日，遇週末／國慶順延）的下一個工作日；農曆年等連假無法預知
-    while _nx.weekday() >= 5 or (_nx.month == 10 and _nx.day == 10): _nx += pd.Timedelta(days=1)
+    # 下次換股日（預估）：期限日（10 日或金管會特別延長日，遇休市順延）的下一個交易日；休市日用 data/holidays.txt＋twse_holidays.json（12/14 起含春節）
+    _holx = set(open("data/holidays.txt").read().split())
+    try: _holx |= set(json.load(open("data/twse_holidays.json", encoding="utf-8")).keys())
+    except Exception: pass
+    _isx = lambda d: d.weekday() < 5 and d.strftime("%Y-%m-%d") not in _holx and not (d.month == 10 and d.day == 10)
+    _nm1 = _form + pd.offsets.MonthBegin(1); _nx = pd.Timestamp(_ovr.get(_nm1.strftime("%Y-%m"), _nm1.replace(day=10).strftime("%Y-%m-%d")))
+    while not _isx(_nx): _nx += pd.Timedelta(days=1)
     _nx += pd.Timedelta(days=1)
-    while _nx.weekday() >= 5 or (_nx.month == 10 and _nx.day == 10): _nx += pd.Timedelta(days=1)
+    while not _isx(_nx): _nx += pd.Timedelta(days=1)
     _hol2 = set(open("data/holidays.txt").read().split()); _nd = _form + pd.Timedelta(days=1)
     while _nd.weekday() >= 5 or _nd.strftime("%Y-%m-%d") in _hol2: _nd += pd.Timedelta(days=1)
     m20_meta = {"nxd": f"{_nd:%m/%d}（{'一二三四五六日'[_nd.weekday()]}）", "form": _form.strftime("%m/%d"), "entry": days[_ie].strftime("%m/%d") if _ie < len(days) else None, "n": len(_rets), "nx": int(sum(1 for v in m20.values() if v.get("m20x"))),
