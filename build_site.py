@@ -581,6 +581,17 @@ try:
     _prev3 = (_sels[-2] if len(_sels) >= 2 else []) if _incur else (_sels[-1] if _sels else [])
     if _form == OFFICIAL: _prev3 = []   # 正式第一期：空手，全部是「買」
     _nm = lambda c: f"{name.get(c, c)}（{c}）"
+    try:  # 12/14：換股日開盤前試撮提醒用（intraday_collect.py 08:56 讀 data/notify_flags.json 的 pre）
+        _pre = None
+        _hol3 = set(open("data/holidays.txt").read().split()); _nd3 = _form + pd.Timedelta(days=1)
+        while _nd3.weekday() >= 5 or _nd3.strftime("%Y-%m-%d") in _hol3: _nd3 += pd.Timedelta(days=1)
+        if days[-1] == _form and not m20_meta.get("prov"):
+            _cand = [c for c in _calm(_cur.code.tolist(), days.get_loc(_form) + 1) if c not in _s3 and not str(c).startswith("91")]
+            _pre = {"date": _nd3.strftime("%Y-%m-%d"), "buy": [c for c in _s3 if c not in _prev3], "keep": [c for c in _s3 if c in _prev3],
+                    "cand": _cand, "name": {c: name.get(c, "") for c in list(_s3) + _cand}}
+        PRE_OPEN = _pre
+    except Exception as _e:
+        PRE_OPEN = None; print("pre-open list skipped:", type(_e).__name__, _e)
     m20_meta["chg"] = {"sell": [_nm(c) for c in _prev3 if c not in _s3], "buy": [_nm(c) for c in _s3 if c not in _prev3], "keep": [_nm(c) for c in _s3 if c in _prev3]}
     _r3 = [m20[c]["m20r"] for c in _s3 if c in m20 and "m20r" in m20[c]]
     m20_meta["avg3"] = round(float(np.mean(_r3)), 1) if _r3 else None; m20_meta["np"] = NPICK
@@ -766,7 +777,11 @@ try:  # 盤中通知名單（data/notify_flags.json）：分數 ≥ 0.8、營收
     _base3 = S[(S.date == days[-1]) & S.base].code.tolist(); _all3 = _cs3.scores(P, f, S, days[-1], _base3)
     _fl = {c: name.get(c, "") for c, v in _all3.items() if v >= 0.8 and c in rev_last.index and float(rev_last.at[c, "yoy"]) >= 20 and c in rev_hi and sbr.get(c, 0) < 80 and int(_u10.get(c, 0)) == 0}
     _hold3 = {c: name.get(c, "") for c, v in m20.items() if v.get("m3")}  # 月選本期買：盤中碰跌停就提醒（資訊，不是賣出訊號）
-    json.dump({"date": days[-1].strftime("%Y-%m-%d"), "codes": _fl, "hold": _hold3}, open("data/notify_flags.json", "w", encoding="utf-8"), ensure_ascii=False)
+    _pre_old = {}
+    try: _pre_old = json.load(open("data/notify_flags.json", encoding="utf-8")).get("pre") or {}
+    except Exception: pass
+    _pre_new = globals().get("PRE_OPEN") or (_pre_old if _pre_old.get("date", "") >= days[-1].strftime("%Y-%m-%d") else None)
+    json.dump({"date": days[-1].strftime("%Y-%m-%d"), "codes": _fl, "hold": _hold3, "pre": _pre_new}, open("data/notify_flags.json", "w", encoding="utf-8"), ensure_ascii=False)
 except Exception as _e:
     print("notify flags skipped:", _e)  # 盤中：今天 ≥9% 且這個是 0 ＝第一根漲停（第一根大漲）
 data = []
@@ -831,6 +846,18 @@ for code, _v in m20.items():  # 12/10：候補也要補（競國 12/10 沒有成
     if code in disp: x["dp"] = disp[code]
     x["sp"] = [round(float(v), 2) for v in C[code].iloc[-30:].tolist() if v == v]
     data.append(x); print("top-20 stock added outside universe:", code, "" if _lv == last else f"stale {_lv:%m/%d}")
+# 12/14 資料缺漏：昨天在分析範圍、今天沒有收盤資料的股票（暫停交易或資料源漏抓），網站列出、月選前 20 名缺資料發 Telegram
+try:
+    _yb = S[(S.date == days[-2]) & S.base].code.tolist() if len(days) > 1 else []
+    MISS = [c for c in _yb if c in C.columns and not (C[c].iloc[-1] == C[c].iloc[-1])]
+    _mh = [c for c in MISS if c in m20]
+    if _mh:
+        import sys; sys.path.insert(0, "tools"); import notify as _ntm
+        _ntm.send(f"miss-{last:%Y%m%d}", f"【資料缺漏】{last:%m/%d} 這些月選前 20 名的股票沒有收盤資料：" + "、".join(f"{name.get(c, c)}（{c}）{'【本期買】' if m20[c].get('m3') else ''}" for c in _mh)
+                  + "\n可能是暫停交易或資料源漏抓；網站會用最後一筆資料顯示並標註。請在券商軟體確認是否正常交易。\nhttps://dingtingdong.github.io/surge-data/")
+    print("missing today:", len(MISS), MISS[:10])
+except Exception as _e:
+    MISS = []; print("missing check skipped:", type(_e).__name__, _e)
 allc = pd.DataFrame({"r5": f["r5"].loc[last], "a": (C.loc[last] > f["ma20"].loc[last])}).dropna()
 # ---- 撿跌深真實紀錄（data/panic_log.csv）vs 正2：每個名單日，隔天開盤等權買進前20名（top=1；11/19 只有舊定義全名單 ts=1），看至今／5日／20日 ----
 def _etf(code):
@@ -998,7 +1025,7 @@ except Exception as _e:
     print("cb forward skipped:", _e)
 
 meta = {"date": last.strftime("%Y/%m/%d"), "m5": round(float(allc.r5.median()), 2),
-        "above": int(round(allc.a.mean() * 100)), "fwd": FORWARD_START, "ver": RULE_VERSION, "hold": HOLD,
+        "above": int(round(allc.a.mean() * 100)), "miss": [[c, name.get(c, "")] for c in MISS], "fwd": FORWARD_START, "ver": RULE_VERSION, "hold": HOLD,
         "hv": round(float(d[d.rc >= 0.9].v.median()), 1), "hrg": round(float(d[d.rc >= 0.9].rg.median()), 1), "sum": summary, "holds": holds, "weak": bool(weak.iloc[-1]), "chip": chip_meta, "grp": grp[:8], "drop": drop_meta, "bear": bear_meta, "rvm": rev_ym, "ptrack": ptrack, "bounce": bounce_meta, "wave": wave_start, "pwave": pwave, "pday": pday, "nhf": nhf, "detect": detect, "t1b": t1b_meta, "tdays": [x.strftime("%Y-%m-%d") for x in days[-80:]], "pkf": pkf, "cbf": cbf, "m20": m20_meta,
         "built": (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=8)).strftime("%m/%d %H:%M")}
 html = open("site_template.html", encoding="utf-8").read()

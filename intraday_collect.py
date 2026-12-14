@@ -4,7 +4,7 @@
 之後用來研究：盤中提早買，會不會比隔天開盤買好。
 由 .github/workflows/intraday.yml 每個交易日早上啟動，13:35 左右自己結束；非交易日（報價日期不是今天）直接結束。
 """
-import csv, json, os, subprocess, time, datetime as dt, requests
+import csv, json, os, subprocess, sys, time, datetime as dt, requests
 
 TZ = dt.timezone(dt.timedelta(hours=8))
 H = {"User-Agent": "Mozilla/5.0", "Referer": "https://mis.twse.com.tw/stock/index.jsp"}
@@ -71,11 +71,64 @@ def ovn_remind(nt, day, stage):
     except Exception as e:
         print("ovn remind failed", type(e).__name__)
 
+def preopen(s, nt, day):
+    """12/14：換股日 08:56 抓本期要買的股票和候補的試撮價，比前收漲 ≥ 9.5% 的就換下一個候補，用 Telegram 告訴使用者。
+    每個交易日都把本期持股的原始報價欄位存到 data/preopen/日期.json（確認試撮價在哪個欄位用）。"""
+    try:
+        F = json.load(open("data/notify_flags.json", encoding="utf-8")); pre = F.get("pre") or {}
+        ex = {}
+        with open("data/industry.csv", encoding="utf-8") as f:
+            for r in csv.DictReader(f): ex[r["code"]] = ("tse" if r["market"] == "TWSE" else "otc") + f"_{r['code']}.tw"
+        entry = pre.get("date") == day
+        cs = (pre.get("buy", []) + pre.get("keep", []) + pre.get("cand", [])[:10]) if entry else list((F.get("hold") or {}).keys())
+        cs = [c for c in cs if c in ex]
+        if not cs: return
+        while now().strftime("%H%M") < "0856": time.sleep(10)
+        raw = fetch(s, [ex[c] for c in cs]); Q = {a.get("c"): a for a in raw}
+        os.makedirs("data/preopen", exist_ok=True)
+        json.dump({"t": now().strftime("%H:%M:%S"), "q": raw}, open(f"data/preopen/{day}.json", "w", encoding="utf-8"), ensure_ascii=False)
+        sh = lambda *a: subprocess.run(list(a), capture_output=True, text=True)
+        sh("git", "add", f"data/preopen/{day}.json")
+        if sh("git", "diff", "--cached", "--quiet").returncode != 0:
+            sh("git", "commit", "-q", "-m", f"preopen {day}")
+            for k in range(3):
+                if sh("git", "pull", "--rebase", "--autostash", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0: break
+                time.sleep(10)
+        if not entry or not nt: return
+        def tp(c):
+            a = Q.get(c) or {}; y = num(a.get("y"))
+            px = next((v for v in (num(a.get("pz")), num(a.get("z")), num(str(a.get("b", "")).split("_")[0]), num(str(a.get("a", "")).split("_")[0])) if v), None)
+            return px, y, (round((px / y - 1) * 100, 2) if px and y else None)
+        def lim(y):  # 昨收 ×1.094，往下取到合法升降單位
+            v = y * 1.094; t = 0.01 if v < 10 else 0.05 if v < 50 else 0.1 if v < 100 else 0.5 if v < 500 else 1 if v < 1000 else 5
+            return round(int(v / t + 1e-9) * t, 2)
+        nm = pre.get("name", {}); lines, bad, cand = [], [], list(pre.get("cand", []))
+        for c in pre.get("buy", []):
+            px, y, pc = tp(c)
+            if pc is None: lines.append(f"・{nm.get(c, c)}（{c}）抓不到試撮價，請自己看"); continue
+            if pc >= 9.5: bad.append(c); lines.append(f"・{nm.get(c, c)}（{c}）試撮 {px}（+{pc:.1f}%）✗ 漲 9.5% 以上，不買")
+            else: lines.append(f"・{nm.get(c, c)}（{c}）試撮 {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%）✓ 照買，限價 {lim(y)}")
+        rep = []
+        for c in bad:
+            while cand:
+                k = cand.pop(0); px, y, pc = tp(k)
+                if pc is not None and pc < 9.5: rep.append(f"・改買 {nm.get(k, k)}（{k}）試撮 {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%），限價 {lim(y)}"); break
+        keep = [f"{nm.get(c, c)}" for c in pre.get("keep", [])]
+        msg = f"【月選開盤前】{now().strftime('%H:%M')} 試撮價\n" + "\n".join(lines) + ("\n" + "\n".join(rep) if rep else "") + (f"\n續抱不動：{'、'.join(keep)}" if keep else "")
+        msg += "\n試撮價 08:59 前還會變，下單前請在券商軟體再看一次。\nhttps://dingtingdong.github.io/surge-data/"
+        nt.send(f"preopen-{day}", msg, log="data/notify_log_live.csv")
+    except Exception as e:
+        print("preopen failed", type(e).__name__, e)
+
 def main():
     s = requests.Session()
     try: s.get("https://mis.twse.com.tw/stock/index.jsp", headers=H, timeout=20)
     except Exception: pass
     all_codes = codes(); today = now().strftime("%Y%m%d"); day = now().strftime("%Y-%m-%d")
+    try:
+        sys.path.insert(0, "tools"); import notify as _nt0
+    except Exception: _nt0 = None
+    if now().strftime("%H%M") < "0858": preopen(s, _nt0, day)
     while now().strftime("%H%M") < "0901": time.sleep(20)
     probe = fetch(s, ["tse_2330.tw"])
     if not probe or probe[0].get("d") != today:

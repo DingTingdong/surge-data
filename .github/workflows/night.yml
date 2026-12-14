@@ -1,5 +1,5 @@
 name: night
-# 每天早上抓台指期夜盤收盤（由 Claude 排程在 05:10 觸發；GitHub 自己的排程只當備援）
+# 每天早上抓台指期夜盤收盤（12/12 起由 cron-job.org 05:13 觸發；GitHub 自己的排程只當備援）
 on:
   workflow_dispatch:
   schedule:
@@ -19,6 +19,11 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests pandas
       - run: python tools/fetch_night.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: python tools/watchdog.py night || echo 'watchdog failed, continuing'   # 12/14：檢查前一個交易日的更新與融資
+        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

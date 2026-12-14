@@ -1,5 +1,5 @@
 name: intraday-collect
-# 盤中背景收集。主要由 Claude 排程任務每個交易日 08:50 觸發；GitHub 排程只是備援（常延遲）。
+# 盤中背景收集。12/12 起由 cron-job.org 每個交易日 08:47 觸發；GitHub 排程只是備援（常延遲 8 小時以上）。
 on:
   workflow_dispatch:
   schedule:
@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.11" }
       - run: pip install requests pandas
+      - run: pip install numpy && python tools/watchdog.py morning || echo 'watchdog failed, continuing'   # 12/14：檢查昨天更新、今天夜盤有沒有漏跑
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           python intraday_collect.py
@@ -27,7 +32,7 @@ jobs:
       - name: commit
         run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/intraday || true; git add data/notify_log_live.csv 2>/dev/null || true
+          git add data/intraday data/preopen 2>/dev/null || true; git add data/notify_log_live.csv 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "intraday events $(date -u +%F)"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
