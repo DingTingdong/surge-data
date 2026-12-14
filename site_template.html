@@ -794,17 +794,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <div class="jn" id="jn4" aria-label="跳到"></div>
 <div class="doc" id="m3calc"></div><div class="doc" id="m3track"></div><div class="doc" id="detbox"></div><div class="doc" id="myhold"></div><div class="doc" id="pkfbox"></div>
 <div class="doc" id="ptrack" hidden></div>
-<div class="doc"><h2>持有追蹤（近20個交易日的第一根大漲）</h2>
-<p>假設每檔都在訊號隔天開盤買進，照移動停損規則：收盤比買進後最高收盤低10%就隔天開盤賣，最多抱20個交易日。價格已依除權息調整。</p>
-<div id="holds"></div></div>
-<div class="doc"><h2>名單之後表現如何</h2>
-<p>每天收盤後，「第一根大漲」和「仍在動」的完整名單都會存檔，之後不再修改；規則改版就另開新紀錄（v1 的紀錄保留在 data/archive/）。報酬算法：隔天開盤買、第5個交易日收盤賣，扣約1.1%成本。開盤一價漲停視為買不到、不計入；出場日跌停鎖死順延；持有中停牌用最後收盤。</p>
-<p>比較三組：<b>第一根大漲</b>、<b>仍在動</b>（不含第一根大漲）、<b>全體</b>，都用「抱5天」算。第一根大漲另外用<b>移動停損</b>算：收盤比買進後的最高收盤低10%就隔天開盤賣，最多抱20天。</p>
-<div id="tsum"></div>
-<div id="tlist"></div>
-<p>「實際」是 <span class="n" id="fwd"></span> 起的名單，才算真正的驗證；「回測」是規則制定期間的名單，只供參考。</p></div>
-<div class="doc"><h2>事先定好的停止條件</h2>
-<p>在看到實際結果之前先寫下，避免邊看邊改：累積約26週（130個交易日）實際結果後，如果<b>第一根大漲的5日報酬中位數不高於「仍在動的其他股票」</b>，或<b>第一根大漲賠10%以上的比例超過35%</b>，就停用第一根大漲分級，只保留「仍在動」當觀察名單。在那之前不調整門檻。</p></div>
+<div hidden><div id="holds"></div><div id="tsum"></div><div id="tlist"></div><span id="fwd"></span></div><!-- 12/14 使用者要求拿掉：第一根大漲 v2 前瞻紀錄（已由剛起漲名單紀錄取代；資料檔仍保留） -->
 </main></section>
 <section class="pg" id="p3"><main><div class="doc" id="stat"></div><div class="doc"><h2>產業分布</h2><p>雷達頁大盤下方，把目前分頁裡的股票按產業分組：每格是產業名稱、檔數、這些股票今天漲跌的中位數。預設只列檔數最多的6類，按「其他 N 類」展開。</p><p>大盤卡片只在「撿跌深」分頁完整顯示，其他分頁縮成一行，按右邊的 ▾ 可以展開。切到「全部」就是全市場各產業今天的強弱。</p><p>產業用證交所／櫃買中心的官方分類，比較粗，例如「半導體」「電子零組件」裡包含很多不同題材。我用2020–2026的資料檢驗過，同產業有沒有一起動，對第一根大漲之後的表現沒有穩定差別，所以這只是看資金在哪裡，不是選股條件。</p></div><div class="doc"><h2>加到手機主畫面</h2><ul><li>iPhone（Safari）：按下方分享鈕 → 加入主畫面。</li><li>Android（Chrome）：按右上角 ⋮ → 加到主畫面（或「安裝應用程式」）。</li></ul><p>之後從主畫面圖示打開，就像App一樣全螢幕顯示。自選股存在這支手機的瀏覽器裡，換手機或清除瀏覽資料會消失。</p></div>
 <div class="doc"><h2>資料與更新</h2>
