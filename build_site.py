@@ -178,7 +178,7 @@ summary = {k: {"pk": stats(v["pk"]), "hot": stats(v["hot"]), "all": stats(v["all
 # ---- 持有追蹤：近20個交易日的第一根大漲，照移動停損規則算現在的狀態 ----
 def hold_state(i, code):
     k = C.columns.get_loc(code); e = i + 1
-    if e >= len(days): return {"s": "明天開盤買"}
+    if e >= len(days): return {"s": "下次開盤買"}
     o = O.iat[e, k]
     if not o == o or o <= 0: return None
     if locked(o, H.iat[e, k], L.iat[e, k], C.iat[i, k], True): return {"s": "漲停買不到"}
@@ -189,7 +189,7 @@ def hold_state(i, code):
         peak, lastc = max(peak, c), c
         if c <= peak * (1 - TRAIL) and t < end:
             if t == len(days) - 1:
-                return {"s": "明天開盤賣", "e": o, "c": c, "pk": peak, "st": peak * (1 - TRAIL), "dd": t - e + 1}
+                return {"s": "下次開盤賣", "e": o, "c": c, "pk": peak, "st": peak * (1 - TRAIL), "dd": t - e + 1}
             return {"s": "已賣出", "e": o, "c": c, "pk": peak, "st": peak * (1 - TRAIL), "dd": t - e + 2, "sd": days[t + 1].strftime("%m/%d")}
     if end <= len(days) - 1:
         return {"s": "到期賣出", "e": o, "c": lastc, "pk": peak, "st": peak * (1 - TRAIL), "dd": CAP}
@@ -205,9 +205,9 @@ for r in sig[(sig.tier == "第一根大漲") & sig.date.isin(recent)].itertuples
         if kk in h: h[kk] = round(float(h[kk]), 2)
     if "e" in h and "c" in h: h["r"] = round((h["c"] / h["e"] - 1) * 100, 2)
     holds.append(h)
-order = {"明天開盤賣": 0, "持有中": 1, "明天開盤買": 2, "已賣出": 3, "到期賣出": 4, "漲停買不到": 5}
+order = {"下次開盤賣": 0, "持有中": 1, "下次開盤買": 2, "已賣出": 3, "到期賣出": 4, "漲停買不到": 5}
 holds.sort(key=lambda h: (order.get(h["s"], 9), h["d"]), reverse=False)
-active_stop = {h["t"]: h["st"] for h in holds if h["s"] in ("持有中", "明天開盤賣")}
+active_stop = {h["t"]: h["st"] for h in holds if h["s"] in ("持有中", "下次開盤賣")}
 
 # ---- 籌碼：今天的法人買賣超；融資用最近有資料的一天（融資約晚上才公布）----
 import glob
@@ -1076,7 +1076,7 @@ try:
     if _t0w is not None and pwave and os.environ.get("NOTIFY_PANIC", "1") == "1":   # 11/26 使用者：撿跌深分頁只在恐慌第 1～5 天出現；第 1、5、19 天照常通知（設 NOTIFY_PANIC=0 關閉）
         if _t0w == len(days) - 1:
             _nm = "、".join(f"{n_}（{c_}）" for c_, n_ in pwave[0]["s"])
-            _nt.send(f"pick3-buy-{_td:%Y-%m-%d}", f"【撿跌深】{_tds} 上市空頭家數第一次到 {int(bear.iloc[-1])}（≥750）。前 3：{_nm}\n明天開盤買（開盤鎖漲停買不到就換撿跌深下一名），抱 20 個交易日。\n回測 2018–2026 這個時點 10 次都贏分析範圍平均（平均多約 15%），但挑法是看過這些恐慌才定的，次數少、集中在 2020/3、2021/5 兩次；但單檔約 6 成賺錢、持有中最大回落平均 −11%，次數少，不要重壓。\n" + _url)
+            _nt.send(f"pick3-buy-{_td:%Y-%m-%d}", f"【撿跌深】{_tds} 上市空頭家數第一次到 {int(bear.iloc[-1])}（≥750）。前 3：{_nm}\n下次開盤買（開盤鎖漲停買不到就換撿跌深下一名），抱 20 個交易日。\n回測 2018–2026 這個時點 10 次都贏分析範圍平均（平均多約 15%），但挑法是看過這些恐慌才定的，次數少、集中在 2020/3、2021/5 兩次；但單檔約 6 成賺錢、持有中最大回落平均 −11%，次數少，不要重壓。\n" + _url)
         if _t0w + 4 == len(days) - 1:   # 11/26：恐慌第 5 天提醒（研究支持的最後選股日）
             _d3 = "、".join(f"{s_['n']}（{s_['t']}）" for s_ in sorted([x for x in data if x.get("ts")], key=lambda z: -(z.get("pr") if z.get("pr") is not None else -1e9))[:3])
             _nt.send(f"pick3-day5-{_td:%Y-%m-%d}", f"【撿跌深】{_tds} 恐慌第 5 天（{days[_t0w]:%m/%d} 第一次到 750）。今天收盤是研究支持的最後選股日（第 1～5 天有效、第 10 天後幾乎沒效果）；明天起名單只供觀察。\n今天的前 3：{_d3}\n" + _url)

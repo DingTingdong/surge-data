@@ -801,16 +801,17 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <p>每天收盤後，「第一根大漲」和「仍在動」的完整名單都會存檔，之後不再修改；規則改版就另開新紀錄（v1 的紀錄保留在 data/archive/）。報酬算法：隔天開盤買、第5個交易日收盤賣，扣約1.1%成本。開盤一價漲停視為買不到、不計入；出場日跌停鎖死順延；持有中停牌用最後收盤。</p>
 <p>比較三組：<b>第一根大漲</b>、<b>仍在動</b>（不含第一根大漲）、<b>全體</b>，都用「抱5天」算。第一根大漲另外用<b>移動停損</b>算：收盤比買進後的最高收盤低10%就隔天開盤賣，最多抱20天。</p>
 <div id="tsum"></div>
+<div id="tlist"></div>
 <p>「實際」是 <span class="n" id="fwd"></span> 起的名單，才算真正的驗證；「回測」是規則制定期間的名單，只供參考。</p></div>
 <div class="doc"><h2>事先定好的停止條件</h2>
 <p>在看到實際結果之前先寫下，避免邊看邊改：累積約26週（130個交易日）實際結果後，如果<b>第一根大漲的5日報酬中位數不高於「仍在動的其他股票」</b>，或<b>第一根大漲賠10%以上的比例超過35%</b>，就停用第一根大漲分級，只保留「仍在動」當觀察名單。在那之前不調整門檻。</p></div>
-<div id="tlist"></div></main></section>
+</main></section>
 <section class="pg" id="p3"><main><div class="doc" id="stat"></div><div class="doc"><h2>產業分布</h2><p>雷達頁大盤下方，把目前分頁裡的股票按產業分組：每格是產業名稱、檔數、這些股票今天漲跌的中位數。預設只列檔數最多的6類，按「其他 N 類」展開。</p><p>大盤卡片只在「撿跌深」分頁完整顯示，其他分頁縮成一行，按右邊的 ▾ 可以展開。切到「全部」就是全市場各產業今天的強弱。</p><p>產業用證交所／櫃買中心的官方分類，比較粗，例如「半導體」「電子零組件」裡包含很多不同題材。我用2020–2026的資料檢驗過，同產業有沒有一起動，對第一根大漲之後的表現沒有穩定差別，所以這只是看資金在哪裡，不是選股條件。</p></div><div class="doc"><h2>加到手機主畫面</h2><ul><li>iPhone（Safari）：按下方分享鈕 → 加入主畫面。</li><li>Android（Chrome）：按右上角 ⋮ → 加到主畫面（或「安裝應用程式」）。</li></ul><p>之後從主畫面圖示打開，就像App一樣全螢幕顯示。自選股存在這支手機的瀏覽器裡，換手機或清除瀏覽資料會消失。</p></div>
 <div class="doc"><h2>資料與更新</h2>
-<p>行情來自證交所與櫃買中心每日收盤資料，雲端排程每個平日台北18:30自動抓取並重新計算。清單包含近20日平均成交額1,000萬元以上、已有60日行情的上市櫃普通股。</p>
+<p>行情來自證交所與櫃買中心每日收盤資料。每個交易日由 cron-job.org 在 15:07、18:50、22:15 觸發 GitHub 自動抓取並重新計算（融資資料晚上才有）；05:13 夜盤、08:47 盤中收集也一樣。漏跑會自動發 Telegram 提醒。清單包含近20日平均成交額1,000萬元以上、已有60日行情的上市櫃普通股。</p>
 <h2>分頁</h2>
 <ul><li>上面一排：<b>隔夜</b>（預設，隔夜微台：每天要不要買、每天輸贏、每月績效；本金和實際成交只存在你的手機）、<b>月選</b>（每月換股的 5 檔，唯一回測長期贏 0050 的；下面接著顯示上一期的績效）、<b>自選</b>、<b>全部</b>。可轉債分頁 11/24 拿掉（突破轉換價沒有回測根據；個股詳細資料仍顯示可轉債資訊，公告回補後再檢驗）。</li>
-<li>下面「觀察」是看盤用的名單：第一根大漲、新高突破，大跌時多一個撿跌深（「仍在動」回測沒用，11/23 拿掉）。這些回測都沒有穩定贏 0050，不是買進訊號。</li><li>Telegram 通知：月選換股（每月一次）、月選週報（每週五收盤後）、上市空頭家數第一次衝上 800、撿跌深（空頭家數第一次到 750 那天通知前 3、第 19 天提醒隔天收盤賣）、月選持股盤中碰跌停／收跌停／被列處置（資訊提醒，不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）。第一根大漲、可轉債通知 11/24 停用。隔夜微台（12/07 起）：早上說今天要不要買、要不要開盤平倉；週一～週三中午提醒 13:40 前買；下午報昨晚的結果。</li></ul>
+<li>下面「觀察」是看盤用的名單：強勢排行（每天重算的前 20 名）、剛起漲（第一根大漲、量不足後放量、新進前 20），大跌時多一個撿跌深。這些回測都沒有穩定贏 0050，不是買進訊號。</li><li>Telegram 通知：月選換股（每月一次）、月選週報（每週五收盤後）、上市空頭家數第一次衝上 800、撿跌深（空頭家數第一次到 750 那天通知前 3、第 19 天提醒隔天收盤賣）、月選持股盤中碰跌停／收跌停／被列處置（資訊提醒，不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）。第一根大漲、可轉債通知 11/24 停用。隔夜微台（12/07 起）：早上說今天要不要買、要不要開盤平倉；週一～週三中午提醒 13:40 前買；下午報昨晚的結果。</li></ul>
 <h2>各欄位</h2>
 <ul><li>第一根大漲（v2）：今天漲9%以上、前10個交易日都沒有漲9%以上（第一根漲停），今天成交額至少2,000萬、前20日平均至少300萬。代表剛發動，不代表比較值得買。</li>
 <li>仍在動：活躍度前10%（上市、上櫃分開排名），且今天或前10個交易日內有漲停。「仍在動」分頁只放<b>收盤還在10日線上、今天沒跌停</b>的；已經跌破10日線或今天跌停的不放進來（在「全部」分頁看得到）。這是為了讓分頁符合「強勢股」的意思；回測中強弱兩邊之後的表現差不多，所以不代表仍強比較值得買。追蹤頁的仍在動統計兩邊都算。</li>
@@ -853,7 +854,7 @@ return `<table class="pdt n"><thead><tr><th>本期買</th><th>現價</th><th>今
 function PDM(){const M=M20;if(!M)return"";const yr=(META.date||"").slice(0,4),dt=s=>s?new Date(yr+"/"+s):null;
 const pill=v=>v==null?"—":`<b class="n ${v>0?"up":v<0?"dn":""}">${v>0?"+":v<0?"−":""}${Math.abs(v).toFixed(1)}%</b>`;
 // 12/07 使用者：月選下面直接顯示上一期的績效（換股後就顯示剛結束那一期）
-const PREV=reb=>{const H=(M.hist||[]).filter(h=>h.r3!=null&&h.d3&&h.d3.length);let h=null;if(reb)h=H[H.length-1];else{const dn=H.filter(x=>x.done);h=dn[dn.length-1]}if(!h)return"";
+const PREV=reb=>{const H=(M.hist||[]).filter(h=>h.r3!=null&&h.d3&&h.d3.length);let h=null;if(reb){h=H[H.length-1];if(h&&M.entry===TD&&h.e===M.entry){const dn=H.filter(x=>x.done);h=dn[dn.length-1]||null}}else{const dn=H.filter(x=>x.done);h=dn[dn.length-1]}if(!h)return"";
 const p1=v=>v==null?"—":`<span class="${cl(v)}">${v>0?"+":v<0?"−":""}${Math.abs(v).toFixed(1)}%</span>`,df=h.b!=null?h.r3-h.b:null;
 return `<div class="pd pprev"><div class="pdh"><span>上一期${h.done?"":"（還沒賣，算到最新收盤）"}</span><span class="n">${h.e} 買進 → ${h.x?h.x+" 賣出":"換股日隔天開盤賣"}</span></div>
 <div class="pdn">${pill(h.r3)}<span class="lb">${h.d3.length} 檔平均</span><span class="vs">0050 ${pill(h.b)}</span></div>
@@ -940,7 +941,7 @@ if(st2>=7)chk.push(`⚠ 連續 ${st2} 筆虧損（7 筆以上）→ 先停下來
 if(cap<80000)chk.push(`本金低於 8 萬：回測一年內常跌破維持保證金（${J.mm.toLocaleString()}）`);
 // 每天：損益元、％＝損益 ÷ 進場前權益
 let run=cap;const day=R.map(r=>{const p=pl(r),b=run;run+=p;return {r,p,pct:p/b*100,a:act(r)!=null}});
-const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天收盤前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
+const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天收盤前買，下次開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
 const NX=J.log.filter(r=>(r.a!=="進場"||SK(r.d))&&r.d>=J.start),allR=[...day.map(x=>({...x,k:1})),...NX.map(r=>({r,p:r.pl,pct:r.pl/cap*100,a:false,k:0}))].sort((x,y)=>x.r.d<y.r.d?1:-1);
 const days=allR.map(({r,p,pct,a,k})=>!k?`<li class="ovr skip"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）<em>沒買</em></b><small class="n">${r.a==="進場"?"你沒下單":r.a.replace(/^不進場（?|）$/g,"")||"不進場"}　${r.e.toLocaleString()} → ${r.o.toLocaleString()}　${sg(r.pt)} 點</small></div><div class="ovv n"><b>${sg(p)}</b><small>假如有做</small></div></li>`:`<li class="ovr"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）</b><small class="n">${(a?F[r.d].e:r.e).toLocaleString()} → ${(a?F[r.d].o:r.o).toLocaleString()}　${sg(a?F[r.d].o-F[r.d].e:r.pt)} 點${a?"　實際成交":"　參考價"}${r.ty?"　臨時休市":""}</small></div><div class="ovv n"><b class="${cl2(p)}">${sg(p)}</b><small class="${cl2(p)}">${pc(pct)}</small></div></li>`).join("");
 const E=J.est&&!J.log.some(r=>r.d===J.est.d)?J.est:null,eSk=E&&(E.a!=="進場"||SK(E.d));  // 12/08 開盤後暫估，下午正式資料出來後取代
@@ -989,7 +990,7 @@ const tot=rows.reduce((a,r)=>a+r.cost,0);const fm=v=>Math.round(v).toLocaleStrin
 const A=M&&M.acct,fz=k=>(k>=1000?Math.floor(k/1000)+" 張":"")+(k%1000?(k>=1000?"＋":"")+(k%1000)+" 股":"");
 const AH=A?`<h2>模擬帳戶（固定 70 萬）</h2><p>網站自己的紀錄，用來和 0050 比；跟你實際放多少錢無關。照規則買賣（整張＋零股、手續費 2.8 折、證交稅、股利入帳）。現在市值 <b>${fm(A.val)}</b> 元（${(A.val/A.budget*100-100).toFixed(1)}%）`+(A.v50!=null?`，同一天 70 萬買 0050：${fm(A.v50)} 元（${(A.v50/A.budget*100-100).toFixed(1)}%）`:"")+`；現金 ${fm(A.cash)}。</p>`+
 `<table class="tb n"><tr><th>持股</th><th>股數</th><th>收盤</th><th>市值</th></tr>${A.hold.map(x=>`<tr><td>${x.n} ${x.c}</td><td>${fz(x.sh)}</td><td>${x.px}</td><td>${fm(x.sh*x.px)}</td></tr>`).join("")}</table>`+
-(A.trades.length&&A.trades[A.trades.length-1].est?(()=>{const t=A.trades[A.trades.length-1];return `<p><b>${t.f} 換股（明天開盤，估算）</b>：`+[...t.sell.map(x=>`賣 ${x.n} ${fz(x.sh)}`),...t.buy.map(x=>`買 ${x.n} ${fz(x.sh)}`),...t.keep.map(x=>`續抱 ${x.n} ${fz(x.sh)}`),...(t.trim||[]).map(x=>`減碼 ${x.n} ${fz(x.sh)}`),...(t.add||[]).map(x=>`加碼 ${x.n} ${fz(x.sh)}`)].join("、")+`</p>`})():""):`<h2>模擬帳戶（固定 70 萬）</h2><p class="n">網站自己的紀錄，用來和 0050 比，跟你實際放多少錢無關。從 12/14 開盤那期開始照規則模擬買賣（整張＋零股），之後在這裡看市值和同期 0050。</p>`;
+(A.trades.length&&A.trades[A.trades.length-1].est?(()=>{const t=A.trades[A.trades.length-1];return `<p><b>${t.f} 換股（下次開盤，估算）</b>：`+[...t.sell.map(x=>`賣 ${x.n} ${fz(x.sh)}`),...t.buy.map(x=>`買 ${x.n} ${fz(x.sh)}`),...t.keep.map(x=>`續抱 ${x.n} ${fz(x.sh)}`),...(t.trim||[]).map(x=>`減碼 ${x.n} ${fz(x.sh)}`),...(t.add||[]).map(x=>`加碼 ${x.n} ${fz(x.sh)}`)].join("、")+`</p>`})():""):`<h2>模擬帳戶（固定 70 萬）</h2><p class="n">網站自己的紀錄，用來和 0050 比，跟你實際放多少錢無關。從 12/14 開盤那期開始照規則模擬買賣（整張＋零股），之後在這裡看市值和同期 0050。</p>`;
 el.innerHTML=`<h2>下單計算</h2><p class="n">輸入${first?"這次要投入的總金額":"這次可用的錢（賣掉的股票＋現金）"}，平均分給${first?"本期買的 "+P.length+" 檔":"這次要「買」的 "+L.length+" 檔（續抱的不動）"}。用最新收盤價加 3% 緩衝算（開盤可能跳空），整張以外的用零股補。金額只存在這支手機。</p>
 <p><label><input type="checkbox" id="m3first" ${first?"checked":""}> 第一次買（買齊全部 ${P.length} 檔）</label></p>
 <p><input id="m3amt" type="number" inputmode="numeric" placeholder="輸入你要投入的金額" value="${amt||""}"> 元</p>`+
@@ -1009,13 +1010,13 @@ const D5=done("d5"),D20=done("d20");
 const sum=[["5天",D5,"d5","e5"],["20天",D20,"d20","e20"]].map(([l,a,k,e])=>a.length?`${l}：撿跌深 ${f(avg(a,k))}，正2 ${f(avg(a,e))}，${a.filter(r=>r[k]>r[e]).length}/${a.length} 次贏`:`${l}：還沒有結果`).join("<br>");
 $("ptrack").hidden=false;$("ptrack").innerHTML=`<h2>撿跌深真實紀錄（和正2比）</h2><p>每天撿跌深名單上的前20名，假設隔天開盤各買一樣的金額；正2是同一天開盤買元大台灣50正2（00631L）。從 11/19 開始記錄，只增不改。</p>
 <p class="n">${sum}</p><table class="tb n"><tr><th>名單日</th><th>至今</th><th>5天</th><th>20天</th></tr>
-${P.slice().reverse().map(r=>{const c=(a,b)=>a==null?"—":f(a)+"<br><small>正2 "+f(b)+"</small>";return `<tr><td>${r.d.slice(5).replace("-","/")}${r.old?"*":""}<br><small>${r.n}檔</small></td><td>${r.held?c(r.now,r.e_now):"明天開盤買"}</td><td>${c(r.d5,r.e5)}</td><td>${c(r.d20,r.e20)}</td></tr>`}).join("")}</table>
+${P.slice().reverse().map(r=>{const c=(a,b)=>a==null?"—":f(a)+"<br><small>正2 "+f(b)+"</small>";return `<tr><td>${r.d.slice(5).replace("-","/")}${r.old?"*":""}<br><small>${r.n}檔</small></td><td>${r.held?c(r.now,r.e_now):"下次開盤買"}</td><td>${c(r.d5,r.e5)}</td><td>${c(r.d20,r.e20)}</td></tr>`}).join("")}</table>
 ${P.some(r=>r.old)?'<p><small>* 11/19 是舊定義（市值100億以下）的全部名單，還沒縮成前20名。</small></p>':""}`}
-function holds(){const H=META.holds||[];const act=H.filter(h=>["明天開盤賣","持有中","明天開盤買"].includes(h.s));
-const cnt=s=>H.filter(h=>h.s===s).length;const line=h=>`<div class="ti"><span>${h.n} <small>${h.t}・${h.d}發動</small></span><span>${h.r==null?"":rs(h.r)} <small>${h.s==="已賣出"?"已賣出 "+h.sd:h.s}${h.s==="持有中"?"・停損 "+h.st+"・剩"+h.left+"天":""}${h.s==="明天開盤賣"?"・收盤 "+h.c+" 跌破 "+h.st:""}</small></span></div>`;
+function holds(){const H=META.holds||[];const act=H.filter(h=>["下次開盤賣","持有中","下次開盤買"].includes(h.s));
+const cnt=s=>H.filter(h=>h.s===s).length;const line=h=>`<div class="ti"><span>${h.n} <small>${h.t}・${h.d}發動</small></span><span>${h.r==null?"":rs(h.r)} <small>${h.s==="已賣出"?"已賣出 "+h.sd:h.s}${h.s==="持有中"?"・停損 "+h.st+"・剩"+h.left+"天":""}${h.s==="下次開盤賣"?"・收盤 "+h.c+" 跌破 "+h.st:""}</small></span></div>`;
 const grp=(title,arr,open)=>arr.length?`<div class="row${open?" o":""}"><button aria-expanded="${open}"><div class="l1"><span class="nm">${title}</span><span class="n">${arr.length} 檔</span></div></button><div class="dt n">${arr.map(line).join("")}</div></div>`:"";
-$("holds").innerHTML=H.length?`<p class="cnt">持有中 ${cnt("持有中")}・明天開盤賣 ${cnt("明天開盤賣")}・已賣出 ${cnt("已賣出")}・到期 ${cnt("到期賣出")}・漲停買不到 ${cnt("漲停買不到")}</p>`
-+grp("明天開盤要賣",H.filter(h=>h.s==="明天開盤賣"),false)+grp("持有中",H.filter(h=>h.s==="持有中"),false)+grp("明天開盤買",H.filter(h=>h.s==="明天開盤買"),false)+grp("已賣出／到期",H.filter(h=>["已賣出","到期賣出"].includes(h.s)),false)
+$("holds").innerHTML=H.length?`<p class="cnt">持有中 ${cnt("持有中")}・下次開盤賣 ${cnt("下次開盤賣")}・已賣出 ${cnt("已賣出")}・到期 ${cnt("到期賣出")}・漲停買不到 ${cnt("漲停買不到")}</p>`
++grp("下次開盤要賣",H.filter(h=>h.s==="下次開盤賣"),false)+grp("持有中",H.filter(h=>h.s==="持有中"),false)+grp("下次開盤買",H.filter(h=>h.s==="下次開盤買"),false)+grp("已賣出／到期",H.filter(h=>["已賣出","到期賣出"].includes(h.s)),false)
 :"<p>近20個交易日沒有第一根大漲。</p>"}
 function track(){$("fwd").textContent=META.fwd.replaceAll("-","/");
 const G=[["pk","第一根大漲 5日"],["trail","第一根大漲 移動停損"],["hot","仍在動 5日"],["all","全體 5日"]],M=[["n","筆數"],["avg","平均"],["med","中位數"],["win","勝率"],["up","賺≥10%"],["dn","賠≥10%"],["w5","最差5%平均"]];
