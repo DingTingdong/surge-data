@@ -1058,7 +1058,23 @@ try:
         if _h3w and m20_meta.get("entry"):
             _ln = "、".join(f"{x['n']} {('+' if (x.get('m20r') or 0) >= 0 else '')}{x.get('m20r')}%" for x in _h3w)
             _f3 = m20_meta.get("fwd3"); _rec = f"\n正式紀錄 {_f3['n']} 期累計 {_f3['r']:+.1f}%，0050 {_f3['b']:+.1f}%。" if _f3 else "\n正式紀錄從 12/11 換股那期開始累計。"
-            _nt.send(f"weekly-{_td:%Y-%m-%d}", f"【月選週報】{_tds}\n本期（{m20_meta.get('entry')} 進場）：{_ln}\n{NPICK} 檔平均 {m20_meta.get('avg3'):+.1f}%，同期 0050 {m20_meta.get('b'):+.1f}%。{_rec}\n下次換股：{m20_meta.get('next')} 收盤後出名單。\n" + _url)
+            # 12/14：週報加系統健康（沒有 Claude 盯著後，每週確認自動流程都有跑）
+            _hl = ""
+            try:
+                import composite_score as _csh
+                _hol4 = set(open("data/holidays.txt").read().split()); _mon = _td - pd.Timedelta(days=_td.weekday())
+                _exp = [d for d in pd.date_range(_mon, _td) if d.weekday() < 5 and d.strftime("%Y-%m-%d") not in _hol4]
+                _have = set(days.strftime("%Y-%m-%d"))
+                _nk = set(pd.read_csv("data/notify_log.csv").key) if os.path.exists("data/notify_log.csv") else set()
+                _c_upd = sum(d.strftime("%Y-%m-%d") in _have for d in _exp)
+                _c_int = sum(os.path.exists(f"data/intraday/{d:%Y-%m-%d}.csv") for d in _exp)
+                _mexp = [d for d in _exp if d < _td]; _c_mg = sum(bool(_csh.margin_ok(d.strftime("%Y-%m-%d"))) for d in _mexp)
+                _nexp = [d for d in _exp if d.weekday() >= 1]; _c_nt = sum(f"night-{d:%Y-%m-%d}" in _nk for d in _nexp)
+                _ok = _c_upd == len(_exp) and _c_int == len(_exp) and _c_mg == len(_mexp) and _c_nt == len(_nexp)
+                _hl = (f"\n系統：{'✓ 本週都有準時跑' if _ok else '⚠ 有漏跑'}（收盤更新 {_c_upd}/{len(_exp)}、盤中收集 {_c_int}/{len(_exp)}、融資 {_c_mg}/{len(_mexp)}、夜盤通知 {_c_nt}/{len(_nexp)}）")
+                if not _ok: _hl += "，請到 cron-job.org 看執行紀錄。"
+            except Exception as _e: print("weekly health skipped:", type(_e).__name__, _e)
+            _nt.send(f"weekly-{_td:%Y-%m-%d}", f"【月選週報】{_tds}\n本期（{m20_meta.get('entry')} 進場）：{_ln}\n{NPICK} 檔平均 {m20_meta.get('avg3'):+.1f}%，同期 0050 {m20_meta.get('b'):+.1f}%。{_rec}\n下次換股：{m20_meta.get('next')} 收盤後出名單。{_hl}\n" + _url)
     # 月選本期買的「爆雷」資訊提醒（11/24 使用者要求；不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）
     _h3 = {c: v for c, v in m20.items() if v.get("m3")}
     if _h3 and os.path.exists("data/disposal.csv"):
