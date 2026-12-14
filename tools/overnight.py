@@ -214,7 +214,7 @@ def main(mode):
         if plan(y, hol)[0] == "進場" and y >= START:
             msg.append(f"今天 08:45 開盤平倉昨天（{y:%m/%d}）買的 1 口微台。預約單會在開盤送出，08:46 後看一下成交回報。")
         if t0 and t0["a"] == "進場" and today >= START:
-            msg.append(f"今天（{t0['w']}）要做：13:40 前買 1 口微台 {t0['c']}（市價）。買到後掛預約單：賣出、平倉、市價、IOC，{dt.date.fromisoformat(t0['x']):%m/%d} 開盤賣。")
+            msg.append(f"今天（{t0['w']}）要做：收盤前（13:40 前）買 1 口微台 {t0['c']}（市價）。買到後掛預約單：賣出、平倉、市價、IOC，{dt.date.fromisoformat(t0['x']):%m/%d} 開盤賣。")
         elif t0 and t0["a"] == "不進場" and today >= START:
             msg.append(f"今天（{t0['w']}）不進場：{t0['why']}。")
         if t0 and "結算日" in t0["why"] and today >= START:
@@ -222,7 +222,7 @@ def main(mode):
             msg.append(f"⚠ 今天（{t0['w']}）是結算日：不要買。近月 13:30 就到期停止交易，研究也不做這一天。")
         if msg: nt.send(f"ovn-am-{today}", "【隔夜微台】\n" + "\n".join(msg) + site)
     if mode == "noon" and t0 and t0["a"] == "進場" and today >= START and 1215 <= hm < 1340:
-        nt.send(f"ovn-noon-{today}", f"【隔夜微台】13:40 前買 1 口微台 {t0['c']}（市價），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
+        nt.send(f"ovn-noon-{today}", f"【隔夜微台】今天收盤前買 1 口微台 {t0['c']}（市價；期貨 13:45 收盤，13:40 前下單比較保險），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
     if mode == "afternoon":
         r = [x for x in rows if x["出場日"] == today.isoformat() and x["動作"] == "進場"]
         if r:

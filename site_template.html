@@ -921,7 +921,7 @@ const T=J.log.filter(r=>r.a==="進場"),act=r=>{const f=F[r.d];return f&&f.e&&f.
 const c0=J.cal.find(c=>c.d===td),held=J.cal.find(c=>c.a==="進場"&&c.x===td)||J.log.find(r=>r.a==="進場"&&r.x===td);
 const pre=td<J.start;let big,sub="",go=false,stw=false;
 if(!c0||c0.a==="休市"){const nx=J.cal.find(c=>c.d>td&&c.a==="進場");big=`今天休市${c0&&c0.why&&c0.why!=="週末"?"（"+c0.why+"）":""}`;sub=nx?`下次進場：${md(nx.d)}（${nx.w}）`:""}
-else if(c0.a==="進場"){go=true;big=hm<1345?`今天（${c0.w}）進場：13:40 前買 1 口微台 ${c0.c}`:`今天（${c0.w}）有進場：確認預約單已掛好`;sub=`市價買進。買到後掛預約單：賣出、平倉、市價、IOC，${md(c0.x)} 開盤 08:45 賣。`}
+else if(c0.a==="進場"){go=true;big=hm<1345?`今天（${c0.w}）進場：收盤前買 1 口微台 ${c0.c}`:`今天（${c0.w}）有進場：確認預約單已掛好`;sub=`期貨 13:45 收盤，13:40 前市價買進比較保險。買到後掛預約單：賣出、平倉、市價、IOC，${md(c0.x)} 開盤 08:45 賣。`}
 else if(c0.why.includes("結算日")){stw=true;big=`<span class="up">⚠ 今天（${c0.w}）結算日：不要買</span>`;sub="近月 13:30 就到期停止交易，研究也不做這一天。"}
 else{big=`今天（${c0.w}）不進場`;sub=c0.why}
 if(held&&hm<900&&!pre)sub=`<b>08:45 開盤平倉昨天的 1 口</b>（預約單），08:46 後看成交回報。<br>`+sub;
@@ -941,7 +941,7 @@ if(st2>=7)chk.push(`⚠ 連續 ${st2} 筆虧損（7 筆以上）→ 先停下來
 if(cap<80000)chk.push(`本金低於 8 萬：回測一年內常跌破維持保證金（${J.mm.toLocaleString()}）`);
 // 每天：損益元、％＝損益 ÷ 進場前權益
 let run=cap;const day=R.map(r=>{const p=pl(r),b=run;run+=p;return {r,p,pct:p/b*100,a:act(r)!=null}});
-const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天 13:40 前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
+const pend=go&&!pre&&!SK(td)&&!J.log.some(r=>r.d===td)?`<li class="ovr pend"><div><b>${md(td)}（${c0.w}）→ ${md(c0.x)}（${wd(c0.x)}）</b><small>${hm<1345?"今天收盤前買，明天開盤賣":"持有中，明天開盤後更新"}</small></div></li>`:"";
 const NX=J.log.filter(r=>(r.a!=="進場"||SK(r.d))&&r.d>=J.start),allR=[...day.map(x=>({...x,k:1})),...NX.map(r=>({r,p:r.pl,pct:r.pl/cap*100,a:false,k:0}))].sort((x,y)=>x.r.d<y.r.d?1:-1);
 const days=allR.map(({r,p,pct,a,k})=>!k?`<li class="ovr skip"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）<em>沒買</em></b><small class="n">${r.a==="進場"?"你沒下單":r.a.replace(/^不進場（?|）$/g,"")||"不進場"}　${r.e.toLocaleString()} → ${r.o.toLocaleString()}　${sg(r.pt)} 點</small></div><div class="ovv n"><b>${sg(p)}</b><small>假如有做</small></div></li>`:`<li class="ovr"><div><b>${md(r.d)}（${r.w}）→ ${md(r.x)}（${wd(r.x)}）</b><small class="n">${(a?F[r.d].e:r.e).toLocaleString()} → ${(a?F[r.d].o:r.o).toLocaleString()}　${sg(a?F[r.d].o-F[r.d].e:r.pt)} 點${a?"　實際成交":"　參考價"}${r.ty?"　臨時休市":""}</small></div><div class="ovv n"><b class="${cl2(p)}">${sg(p)}</b><small class="${cl2(p)}">${pc(pct)}</small></div></li>`).join("");
 const E=J.est&&!J.log.some(r=>r.d===J.est.d)?J.est:null,eSk=E&&(E.a!=="進場"||SK(E.d));  // 12/08 開盤後暫估，下午正式資料出來後取代
@@ -963,7 +963,7 @@ ${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option
 ${days||pend||estR?`<ul class="ovl">${pend}${estR}${days}</ul>`:`<p class="empty">還沒有紀錄。第一筆是 ${md(J.start)} 收盤買、隔天開盤賣，隔天開盤後出現。</p>`}
 <h3 class="ovh3">每月績效</h3>
 ${n?`<table class="ovm n"><tr><th>月份</th><th>筆數</th><th>賺</th><th>損益（元）</th><th>報酬</th></tr>${mon}<tr class="ovtot"><td>合計</td><td>${n}</td><td>${win}</td><td class="${cl2(tot)}">${sg(tot)}</td><td class="${cl2(tot)}">${pc(tot/cap*100)}</td></tr></table>`:`<p class="empty">還沒有紀錄。</p>`}${NX.length?`<p class="ovsm">沒買的晚上（週四、週五、結算日、休市前）${NX.length} 晚，假如有做合計 <span class="n">${sg(nxs)}</span> 元。只是記錄，不算進上面的績效。</p>`:""}
-<details class="ovd"><summary>規則、停止條件、研究依據</summary><ul class="ovs"><li>週一～週三 13:40 前買 1 口微台近月，隔天 08:45 開盤賣；週四、週五、結算日、休市前一天不買；颱風照做。</li><li>權益低於 ${hard.toLocaleString()} 元（原始保證金 ${J.om.toLocaleString()} 的 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆）</li></ul><p>2020/3～2026/11 共 825 晚，扣成本每晚平均 +17 bps，但 2020–2024 只有 +9 bps，2010–2019 幾乎是 0。比較實際的期望是每晚 +5～9 bps，約每口一年 +2.4～4.5 萬，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬）。</p></details>`;
+<details class="ovd"><summary>規則、停止條件、研究依據</summary><ul class="ovs"><li>週一～週三收盤前（期貨 13:45 收盤，13:40 前下單）買 1 口微台近月，隔天 08:45 開盤賣；週四、週五、結算日、休市前一天不買；颱風照做。</li><li>權益低於 ${hard.toLocaleString()} 元（原始保證金 ${J.om.toLocaleString()} 的 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆）</li></ul><p>2020/3～2026/11 共 825 晚，扣成本每晚平均 +17 bps，但 2020–2024 只有 +9 bps，2010–2019 幾乎是 0。比較實際的期望是每晚 +5～9 bps，約每口一年 +2.4～4.5 萬，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬）。</p></details>`;
 const sel=$("ovd"),fill=()=>{if(!sel)return;const f=F[sel.value]||{};$("ove").value=f.e||"";$("ovo").value=f.o||""};if(sel){sel.onchange=fill;fill()}
 $("ovsave").onclick=()=>{const c=+$("ovcap").value;if(c>0)try{localStorage.setItem("ovncap",String(c))}catch(e){}
  let m="已儲存本金。";if(sel){const e=+$("ove").value,o=+$("ovo").value;if(e||o){F[sel.value]={e:e||0,o:o||0};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};m=`已儲存 ${md(sel.value)}：買 ${e||"—"}、賣 ${o||"—"}`+(e&&!o?"（賣出成交後再補賣價）":"")}}

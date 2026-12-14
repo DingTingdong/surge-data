@@ -61,13 +61,13 @@ def ovn_remind(nt, day, stage):
         if stage == "am":
             if f"ovn-am-{day}" in nt._sent("data/notify_log.csv"): return
             if c0["a"] == "進場":
-                nt.send(f"ovn-am-{day}", f"【隔夜微台】今天（{c0['w']}）要做：13:40 前買 1 口微台 {c0['c']}（市價），買到後掛預約單（賣出、平倉、市價、IOC），{c0['x'][5:].replace('-', '/')} 開盤賣。" + site, log="data/notify_log_live.csv")
+                nt.send(f"ovn-am-{day}", f"【隔夜微台】今天（{c0['w']}）要做：收盤前（13:40 前）買 1 口微台 {c0['c']}（市價），買到後掛預約單（賣出、平倉、市價、IOC），{c0['x'][5:].replace('-', '/')} 開盤賣。" + site, log="data/notify_log_live.csv")
             elif "結算日" in c0.get("why", ""):
                 nt.send(f"ovn-am-{day}", f"【隔夜微台】⚠ 今天（{c0['w']}）是結算日：不要買。" + site, log="data/notify_log_live.csv")
         elif stage == "noon" and "結算日" in c0.get("why", ""):
             nt.send(f"ovn-noon-{day}", f"【隔夜微台】⚠ 今天是結算日：不要買。" + site, log="data/notify_log_live.csv")
         elif stage == "noon" and c0["a"] == "進場":
-            nt.send(f"ovn-noon-{day}", f"【隔夜微台】13:40 前買 1 口微台 {c0['c']}（市價），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
+            nt.send(f"ovn-noon-{day}", f"【隔夜微台】今天收盤前買 1 口微台 {c0['c']}（市價；期貨 13:45 收盤，13:40 前下單比較保險），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
     except Exception as e:
         print("ovn remind failed", type(e).__name__)
 
