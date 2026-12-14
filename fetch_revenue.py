@@ -73,7 +73,7 @@ def main(start=None, end=None):
         if ok and rows: by_year.setdefault(y, {})[f"{y}-{m:02d}"] = rows
     # 11/23 加：記下每家公司每月營收第一次被抓到的日期（台北時間），之後研究「營收一公布就買」用；只增不改
     if not start:
-        seen_fn = "data/revenue_seen.csv"; tw_now = dt.datetime.utcnow() + dt.timedelta(hours=8)
+        seen_fn = "data/revenue_seen.csv"; tw_now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)
         seen = {(r[0], r[1]) for r in read(seen_fn)} if os.path.exists(seen_fn) else set()
         add = [[ym, r[1], tw_now.strftime("%Y-%m-%d %H:%M")] for got in by_year.values() for ym, rs in got.items() for r in rs if (ym, r[1]) not in seen]
         if add:

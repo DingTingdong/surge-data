@@ -2,7 +2,7 @@
 import datetime as dt, os, re, time, requests, pandas as pd
 H = {"User-Agent": "Mozilla/5.0"}
 num = lambda s: (lambda x: float(x) if re.fullmatch(r"-?\d+(\.\d+)?", x) else None)(re.sub(r"<[^>]+>", "", str(s)).replace(",", "").strip())
-today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date(); fn = f"data/bidvol/{today.year}.csv.gz"
+today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).date(); fn = f"data/bidvol/{today.year}.csv.gz"
 old = pd.read_csv(fn, dtype={"code": str}) if os.path.exists(fn) else pd.DataFrame()
 have = set(old.date) if len(old) else set(); rows = []
 for k in range(6, -1, -1):

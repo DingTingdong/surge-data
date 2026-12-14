@@ -43,7 +43,7 @@ def day_open(cid="TMF", month=None):
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "probe":
-    out = {"t": (dt.datetime.utcnow() + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")}
+    out = {"t": (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")}
     try:
         q = quotes()
         out["n"] = len(q); out["keys"] = sorted(q[0].keys()) if q else []

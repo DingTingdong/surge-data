@@ -10,7 +10,7 @@ def months(a, b):
     d = a.replace(day=1)
     while d <= b:
         e = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1); yield d, min(e, b); d = e + dt.timedelta(days=1)
-today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date()
+today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).date()
 for name, url, mk, start in (("opt_inst", "https://www.taifex.com.tw/cht/3/callsAndPutsDateDown", lambda a, b: {"queryStartDate": a, "queryEndDate": b, "commodityId": "TXO"}, dt.date(2023, 11, 1)),
                              ("pcratio", "https://www.taifex.com.tw/cht/3/pcRatioDown", lambda a, b: {"queryStartDate": a, "queryEndDate": b}, dt.date(2007, 1, 1))):
     f = f"data/taifex/{name}.csv"; old = pd.read_csv(f, dtype=str) if os.path.exists(f) else None; have = set(old["日期"]) if old is not None else set(); parts = [old] if old is not None else []; miss = []

@@ -5,7 +5,7 @@ os.environ.setdefault("YEAR", "2000")
 import importlib.util
 spec = importlib.util.spec_from_file_location("fs", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_sbl.py"))
 src = open(spec.origin, encoding="utf-8").read().split("rows, failed = [], []")[0]; ns = {}; exec(src, ns)
-today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date(); fn = f"data/sbl/{today.year}.csv.gz"
+today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).date(); fn = f"data/sbl/{today.year}.csv.gz"
 old = pd.read_csv(fn, dtype={"code": str}) if os.path.exists(fn) else pd.DataFrame(columns=["date", "market", "code", "sbl_bal", "sbl_sell", "ms_bal"])
 last = pd.to_datetime(old.date).max().date() if len(old) else dt.date(today.year, 1, 1) - dt.timedelta(days=1)
 rows = []; d = last + dt.timedelta(days=1)

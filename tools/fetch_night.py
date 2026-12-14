@@ -4,7 +4,7 @@ import csv, datetime as dt, io, json, os, sys
 import requests, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import notify as nt
-now = dt.datetime.utcnow() + dt.timedelta(hours=8); end = now.date(); start = end - dt.timedelta(days=10)
+now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8); end = now.date(); start = end - dt.timedelta(days=10)
 import time
 def fetch():
     for k in range(4):  # 期交所偶爾回 HTML（忙碌／維護）而不是 CSV：等一下再試
@@ -23,7 +23,7 @@ for _try in range(14):
     df = fetch()
     if df is None: break
     _nd = df[df["交易時段"].astype(str).str.contains("盤後", na=False)]["交易日期"].astype(str).str.strip().max()
-    _now = dt.datetime.utcnow() + dt.timedelta(hours=8)
+    _now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)
     # 12/01：期交所把夜盤記在「下一個交易日」。今天早上該有的那一盤，日期一定 ≥ 今天；比今天早就是舊的那盤（還沒更新）
     if _nd and pd.Timestamp(_nd).date() < _now.date() and _now.hour < 7 and _try < 13:
         print(f"{_now:%H:%M} 期交所最新夜盤還是 {_nd}（舊的），3 分鐘後再抓"); time.sleep(180); continue
@@ -72,7 +72,7 @@ _ps = f"{'+' if pct >= 0 else '−'}{abs(pct):.2f}%"
 # 12/11：標題直接看出漲跌（台股紅漲綠跌）；超過 2% 才加「大」
 flag = (f"🔴 大漲 {_ps}｜" if pct >= 2 else f"🟢 大跌 {_ps}｜" if pct <= -2 else f"漲 {_ps}｜" if pct > 0 else f"跌 {_ps}｜" if pct < 0 else "平盤｜")
 # 12/01：只在當天早上 08:45（日盤開盤）前、而且是「今天早上收的那一盤」才通知；舊資料或太晚就只存檔不通知，免得誤導
-_now2 = dt.datetime.utcnow() + dt.timedelta(hours=8)
+_now2 = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)
 _s0 = prev["交易日期"].iloc[-1] if len(prev) else d - pd.Timedelta(days=1)   # 夜盤開始那天（前一個日盤）
 _wd = "一二三四五六日"
 _win = f"{_s0:%m/%d}（{_wd[_s0.weekday()]}）15:00～{(_s0 + pd.Timedelta(days=1)):%m/%d}（{_wd[(_s0 + pd.Timedelta(days=1)).weekday()]}）05:00"

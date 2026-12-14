@@ -18,7 +18,7 @@ OM, MM = 35_050, 26_900                         # 原始、維持保證金（期
 LOG, HOLI, OUT = "data/overnight_web.csv", "data/twse_holidays.json", "docs/overnight.json"
 COLS = ["進場日", "星期", "動作", "契約", "出場日", "臨時休市", "進場參考", "出場參考", "點數", "損益元"]
 WD = "一二三四五六日"
-now = dt.datetime.utcnow() + dt.timedelta(hours=8)
+now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)
 today = now.date()
 
 
@@ -230,6 +230,35 @@ def main(mode):
             nt.send(f"ovn-res-{r['進場日']}", f"【隔夜微台】{r['進場日'][5:].replace('-', '/')}（{r['星期']}）結果：收盤 {int(r['進場參考']):,} → 今天開盤 {int(r['出場參考']):,}，"
                     f"{'+' if int(r['點數']) >= 0 else '−'}{abs(int(r['點數']))} 點，扣成本約 {'+' if int(r['損益元']) >= 0 else '−'}{abs(int(r['損益元'])):,} 元（參考價）。"
                     f"\n{START:%m/%d} 起 {len(T)} 筆累計 {'+' if tot >= 0 else '−'}{abs(tot):,} 元。實際成交請到網站雷達頁「隔夜」分頁登記。" + site)
+
+        monthly(rows, hol, site)
+
+
+def monthly(rows, hol, site):
+    """12/14 使用者：每月月初發一則上個月的整理（觀望期用參考價）。上個月有紀錄、這個月還沒發過才發。"""
+    pm = (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    R = [r for r in rows if r["進場日"].startswith(pm)]
+    if not R: return
+    sg = lambda v: ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(round(v)):,}"
+    _b = lambda xs: sum(int(x["損益元"]) / (int(x["進場參考"]) * MULT) for x in xs) / len(xs) * 1e4
+    bps = lambda xs: (lambda v: ("+" if v >= 0 else "−") + f"{abs(v):.1f}")(_b(xs))
+    E = [r for r in R if r["動作"] == "進場"]; N = [r for r in R if r["動作"] != "進場"]
+    L = [f"【隔夜微台】{pm.replace('-', ' 年 ')} 月整理（參考價：期交所 13:45 收盤 → 隔天 08:45 開盤，1 口、扣成本）"]
+    if E:
+        w = sum(int(x["損益元"]) > 0 for x in E); t = sum(int(x["損益元"]) for x in E)
+        best = max(E, key=lambda x: int(x["損益元"])); worst = min(E, key=lambda x: int(x["損益元"]))
+        L.append(f"規則有做的晚上（週一～週三）：{len(E)} 晚，賺 {w} 晚，合計 {sg(t)} 元，平均每晚 {bps(E)} bps。")
+        L.append(f"最好 {best['進場日'][5:].replace('-', '/')}（{best['星期']}）{sg(int(best['損益元']))}；最差 {worst['進場日'][5:].replace('-', '/')}（{worst['星期']}）{sg(int(worst['損益元']))}。")
+        L.append(f"研究的合理預期是每晚 +5～9 bps；一個月約 12 晚，單月差很多是正常的，要看好幾個月的累積。")
+    for wd_, nm in (("四", "週四"), ("五", "週五")):
+        X = [r for r in N if r["星期"] == wd_]
+        if X: L.append(f"沒做的{nm}晚上：{len(X)} 晚，假如有做合計 {sg(sum(int(x['損益元']) for x in X))} 元（{bps(X)} bps）。")
+    O = [r for r in N if r["星期"] not in ("四", "五")]
+    if O: L.append(f"其他沒做的晚上（結算日、休市前）：{len(O)} 晚，假如有做合計 {sg(sum(int(x['損益元']) for x in O))} 元。")
+    A = [r for r in rows if r["動作"] == "進場"]
+    if A: L.append(f"{START:%m/%d} 起規則晚上累計：{len(A)} 晚，{sg(sum(int(x['損益元']) for x in A))} 元，平均 {bps(A)} bps。")
+    L.append("你登記的實際成交只存在手機，這裡不含；網站「隔夜」分頁會一起算。")
+    nt.send(f"ovn-month-{pm}", "\n".join(L) + site)
 
 
 if __name__ == "__main__":

@@ -158,7 +158,7 @@ def main():
                     hol.add(ds)  # 兩個市場都回空資料、且不是今天昨天 → 休市
                 for m, v in res.items():
                     if v in ("failed", "empty") and not (closed and ds in hol):
-                        issues.append([dt.datetime.utcnow().isoformat(timespec="seconds"), ds, m, v])
+                        issues.append([dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), ds, m, v])
             d += dt.timedelta(days=1)
     open(HOL, "w").write("\n".join(sorted(hol)))
     if issues:

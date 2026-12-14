@@ -19,6 +19,6 @@ def send(key, text, log="data/notify_log.csv"):
         with open(log, "a", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             if new: w.writerow(["key", "time"])
-            w.writerow([key, (dt.datetime.utcnow() + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")])
+            w.writerow([key, (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")])
     print("notify", key, "sent" if ok else "failed")
     return ok

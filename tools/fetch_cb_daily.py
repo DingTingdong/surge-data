@@ -13,7 +13,7 @@ def get(d):
         except Exception: pass
         time.sleep(15 * (k + 1))
     return None
-now = dt.datetime.utcnow() + dt.timedelta(hours=8); rows, n = [], 0
+now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=8); rows, n = [], 0
 d = now.date()
 while n < 6:
     if True:

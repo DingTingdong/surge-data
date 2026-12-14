@@ -696,7 +696,7 @@ rev_ym = _rv.ym.max() if len(_rv) else None
 
 # ---- 族群（官方產業）走勢（research/group_trend.py）：同產業其他股票等權指數，近5日漲且站上10日線＝已反彈；在10日線下＝仍弱 ----
 # 恐慌期間，族群仍弱時的第一根大漲（7次恐慌全部較好）比族群已反彈的好很多，所以恐慌期間標示出來。
-_inb = S[S.base & S.date.isin(days[-16:])].assign(v=True).pivot(index="date", columns="code", values="v").reindex(index=days[-16:], columns=C.columns).fillna(False).astype(bool)
+_inb = S[S.base & S.date.isin(days[-16:])].assign(v=True).pivot(index="date", columns="code", values="v").reindex(index=days[-16:], columns=C.columns).notna()   # 12/14：原本 fillna(False) 會有 pandas 警告；值只有 True／空，notna 結果相同
 _r1 = (C.iloc[-17:].pct_change(fill_method=None).iloc[1:]).where(_inb)
 _g = pd.Series(ind["ind_name"]).reindex(C.columns) if len(ind) else pd.Series(dtype=object)
 gstate = {}
