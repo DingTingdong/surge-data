@@ -97,22 +97,25 @@ def preopen(s, nt, day):
         if not entry or not nt: return
         def tp(c):
             a = Q.get(c) or {}; y = num(a.get("y"))
-            px = next((v for v in (num(a.get("pz")), num(a.get("z")), num(str(a.get("b", "")).split("_")[0]), num(str(a.get("a", "")).split("_")[0])) if v), None)
-            return px, y, (round((px / y - 1) * 100, 2) if px and y else None)
+            # 12/15 實測：試撮價在 pz；沒有試撮成交時 pz＝"-"，改用最佳買價判斷（買價已經在漲停附近＝開盤大概買不到），並標明不是試撮價
+            px = num(a.get("pz")); est = False
+            if not px:
+                px = num(str(a.get("b", "")).split("_")[0]); est = True
+            return px, y, (round((px / y - 1) * 100, 2) if px and y else None), est
         def lim(y):  # 昨收 ×1.094，往下取到合法升降單位
             v = y * 1.094; t = 0.01 if v < 10 else 0.05 if v < 50 else 0.1 if v < 100 else 0.5 if v < 500 else 1 if v < 1000 else 5
             return round(int(v / t + 1e-9) * t, 2)
         nm = pre.get("name", {}); lines, bad, cand = [], [], list(pre.get("cand", []))
         for c in pre.get("buy", []):
-            px, y, pc = tp(c)
+            px, y, pc, est = tp(c); lab = "最佳買價" if est else "試撮"
             if pc is None: lines.append(f"・{nm.get(c, c)}（{c}）抓不到試撮價，請自己看"); continue
-            if pc >= 9.5: bad.append(c); lines.append(f"・{nm.get(c, c)}（{c}）試撮 {px}（+{pc:.1f}%）✗ 漲 9.5% 以上，不買")
-            else: lines.append(f"・{nm.get(c, c)}（{c}）試撮 {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%）✓ 照買，限價 {lim(y)}")
+            if pc >= 9.5: bad.append(c); lines.append(f"・{nm.get(c, c)}（{c}）{lab} {px}（+{pc:.1f}%）✗ 漲 9.5% 以上，不買")
+            else: lines.append(f"・{nm.get(c, c)}（{c}）{lab} {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%）✓ 照買，限價 {lim(y)}" + ("（還沒有試撮成交）" if est else ""))
         rep = []
         for c in bad:
             while cand:
-                k = cand.pop(0); px, y, pc = tp(k)
-                if pc is not None and pc < 9.5: rep.append(f"・改買 {nm.get(k, k)}（{k}）試撮 {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%），限價 {lim(y)}"); break
+                k = cand.pop(0); px, y, pc, est = tp(k)
+                if pc is not None and pc < 9.5: rep.append(f"・改買 {nm.get(k, k)}（{k}）{'最佳買價' if est else '試撮'} {px}（{'+' if pc >= 0 else '−'}{abs(pc):.1f}%），限價 {lim(y)}"); break
         keep = [f"{nm.get(c, c)}" for c in pre.get("keep", [])]
         msg = f"【月選開盤前】{now().strftime('%H:%M')} 試撮價\n" + "\n".join(lines) + ("\n" + "\n".join(rep) if rep else "") + (f"\n續抱不動：{'、'.join(keep)}" if keep else "")
         msg += "\n試撮價 08:59 前還會變，下單前請在券商軟體再看一次。\nhttps://dingtingdong.github.io/surge-data/"
