@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import notify as nt
 
 START = dt.date(2026, 12, 7)
-MULT, FEE, SLIP, TAX = 10, 20, 1, 0.00002      # 微台 1 點 10 元；手續費每邊 20 元；滑價每邊 1 點；期交稅 10 萬分之 2
+MULT, FEE, SLIP, TAX = 10, 50, 1, 0.00002      # 微台 1 點 10 元；手續費每邊 50 元（12/15 依群益對帳單更正，原假設 20 元）；滑價每邊 1 點；期交稅 10 萬分之 2
 OM, MM = 35_050, 26_900                         # 原始、維持保證金（期交所，頁面更新 2026-08-12；會調整）
 LOG, HOLI, OUT = "data/overnight_web.csv", "data/twse_holidays.json", "docs/overnight.json"
 COLS = ["進場日", "星期", "動作", "契約", "出場日", "臨時休市", "進場參考", "出場參考", "點數", "損益元"]
