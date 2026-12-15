@@ -197,8 +197,20 @@ def main(mode):
                 o = float(q["open"])
                 est = {"d": d.isoformat(), "w": WD[d.weekday()], "a": a if a == "進場" else f"不進場（{why.split('（')[0]}）", "c": c, "x": today.isoformat(),
                        "e": int(e), "o": int(o), "pt": int(o - e), "pl": round((o - e) * MULT - cost(e))}
+    # 12/15：IV 參考條件（前一天 IV ≤ 過去 1/3 分位＝偏低，參考規則不做；實測規則不變）
+    ivf = {}
+    try:
+        import iv as IV
+        ivrows = list(csv.DictReader(open(IV.F_CSV, encoding="utf-8"))) if os.path.exists(IV.F_CSV) else []
+        if px:
+            for d in sorted({d for d, _ in px if (today - d).days <= 14}):
+                ivrows = IV.update(d, hol)
+        want = sorted({r["進場日"] for r in rows} | {c["d"] for c in cal})
+        ivf = IV.flags(ivrows, want)
+    except Exception as e:
+        print("IV 失敗", type(e).__name__, str(e)[:120])
     js = {"upd": now.strftime("%Y-%m-%d %H:%M"), "start": START.isoformat(), "om": OM, "mm": MM, "mult": MULT, "fee": FEE, "slip": SLIP, "tax": TAX,
-          "cal": cal, "last": last_close, "est": est,
+          "cal": cal, "last": last_close, "est": est, "ivf": ivf,
           "log": [{"d": r["進場日"], "w": r["星期"], "a": r["動作"], "c": r["契約"], "x": r["出場日"], "ty": r["臨時休市"], "e": int(r["進場參考"]), "o": int(r["出場參考"]), "pt": int(r["點數"]), "pl": int(r["損益元"])} for r in rows]}
     json.dump(js, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"隔夜微台：紀錄 {len(rows)} 筆（進場 {len(T)}）；今天 {cal[0] if cal and cal[0]['d'] == today.isoformat() else '週末'}")
