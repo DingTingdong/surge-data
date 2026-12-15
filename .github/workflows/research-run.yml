@@ -1,0 +1,25 @@
+name: research-run
+# 12/15 第 79 輪：需要 16GB 記憶體的研究在 GitHub 上跑（surge-data 是公開 repo，runner 有 16GB）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install pandas numpy scipy pyarrow requests
+      - run: |
+          mkdir -p /tmp/model_v2 /tmp/aside
+          for f in data/*/*.failed.txt data/*/*/*.failed.txt; do [ -e "$f" ] && mv "$f" /tmp/aside/; done; true
+          FD_RULE=deadline FD_DLOFF="-8,-6,-4,-3,-2,-1,1,2,3,4,6,8,10,12" FD_TAG=placebo python research/vs0050.py 2>&1 | tail -20
+          ls -la /tmp/model_v2
+          python research/placebo79.py 2>&1 | tee /tmp/placebo79.log | tail -30
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git checkout -- data/ 2>/dev/null || true
+          git add research/results/placebo79.json && git commit -q -m "第 79 輪：換股日營收效應 vs 運氣（GitHub 上跑）" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done || true
