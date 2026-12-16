@@ -799,7 +799,7 @@ function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div cl
 let OVJ=null;
 function ovn(){fetch("tonight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.TNJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;ovnR()}).catch(()=>{const e=$("ovpage");if(e)e.innerHTML=`<p class="empty">隔夜微台資料讀不到，稍後重新整理。</p>`})}
 function ovnR(msg){const el=$("ovpage"),J=OVJ;if(!el||!J)return;
-let F={},cap=100000;try{F=JSON.parse(localStorage.getItem("ovnfill")||"{}");cap=+localStorage.getItem("ovncap")||100000}catch(e){}
+let F={},cap=80000;try{F=JSON.parse(localStorage.getItem("ovnfill")||"{}");cap=+localStorage.getItem("ovncap")||80000}catch(e){}
 const SK=d=>!!(F[d]&&F[d].skip);  // 12/08：使用者標「這筆沒做」
 const t=new Date(Date.now()+8*3600e3),td=t.toISOString().slice(0,10),hm=t.getUTCHours()*100+t.getUTCMinutes();
 const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(Math.round(v)).toLocaleString(),pc=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+"%",md=s=>s.slice(5).replace("-","/"),cl2=v=>v>0?"up":v<0?"dn":"";
