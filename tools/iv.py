@@ -88,6 +88,6 @@ def flags(rows, dates):
     for d in dates:
         p = s[s.index < d]
         if len(p) < 60: continue
-        thr = float(p.quantile(1 / 3)); iv = float(p.iloc[-1])
-        out[d] = {"iv": round(iv, 4), "thr": round(thr, 4), "low": iv <= thr, "ivd": p.index[-1]}
+        thr = float(p.quantile(1 / 3)); hth = float(p.quantile(2 / 3)); iv = float(p.iloc[-1])   # 12/16 加 hth（2/3 分位）給「今晚恐慌程度」
+        out[d] = {"iv": round(iv, 4), "thr": round(thr, 4), "hth": round(hth, 4), "low": iv <= thr, "high": iv > hth, "ivd": p.index[-1]}
     return out

@@ -43,6 +43,7 @@ def publish(day, latest):
     sh = lambda *a: subprocess.run(list(a), capture_output=True, text=True)
     sh("git", "add", "docs/live.json")
     if os.path.exists("docs/overnight.json"): sh("git", "add", "docs/overnight.json")   # 12/08 隔夜微台暫估
+    if os.path.exists("docs/tonight.json"): sh("git", "add", "docs/tonight.json")   # 12/16 今晚恐慌程度
     if sh("git", "diff", "--cached", "--quiet").returncode == 0: return
     sh("git", "commit", "-q", "-m", f"live {day} {now().strftime('%H:%M')}")
     for k in range(4):
@@ -67,7 +68,7 @@ def ovn_remind(nt, day, stage):
         elif stage == "noon" and "結算日" in c0.get("why", ""):
             nt.send(f"ovn-noon-{day}", f"【隔夜微台】⚠ 今天是結算日：不要買。" + site, log="data/notify_log_live.csv")
         elif stage == "noon" and c0["a"] == "進場":
-            nt.send(f"ovn-noon-{day}", f"【隔夜微台】今天收盤前買 1 口微台 {c0['c']}（市價；期貨 13:45 收盤，13:40 前下單比較保險），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
+            nt.send(f"ovn-noon-{day}", f"【隔夜微台】今天收盤前買 1 口微台 {c0['c']}（市價；13:30 之後、13:40 前下單最好），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
     except Exception as e:
         print("ovn remind failed", type(e).__name__)
 
@@ -123,6 +124,32 @@ def preopen(s, nt, day):
     except Exception as e:
         print("preopen failed", type(e).__name__, e)
 
+def tonight(s, day, latest):
+    """12/16：收盤後（13:31 起）算「今晚恐慌程度」給網站隔夜頁參考：今天跌停家數、13:30 後期貨比現貨（和前 10 個交易日中位數比）。
+    研究：跌停 ≥20 家的晚上平均 +60 bps、期貨比平常便宜 15 bps 以上 +32 bps（其他 +7）；起伏也更大，只當參考、不改規則。"""
+    try:
+        J = json.load(open("docs/tonight.json", encoding="utf-8")) if os.path.exists("docs/tonight.json") else {}
+        hist = [h for h in J.get("hist", []) if h.get("d") != day]
+        ld = sum(1 for v in latest.values() if v[1] is not None and v[1] <= -9.5)
+        out = {"d": day, "t": now().strftime("%H:%M"), "ld": ld}
+        idx = fetch(s, ["tse_t00.tw"]); S = num(idx[0].get("z")) if idx else None
+        sys.path.insert(0, "tools"); import taifex_live as tl
+        q = [x for x in tl.quotes("TX") if str(x.get("SymbolID", "")).endswith("-F") and "/" not in str(x.get("DispCName", "")) and tl.num(x.get("CLastPrice"))]
+        q.sort(key=lambda x: -(tl.num(x.get("CTotalVolume")) or 0))
+        Fp = tl.num(q[0]["CLastPrice"]) if q else None
+        if S and Fp:
+            b = round((Fp / S - 1) * 1e4, 1); prev = [h["b"] for h in hist[-10:]]
+            out.update({"S": S, "F": Fp, "b": b, "pts": round(Fp - S)})
+            if len(prev) >= 5:
+                prev.sort(); m = len(prev) // 2; med = prev[m] if len(prev) % 2 else (prev[m - 1] + prev[m]) / 2
+                out["b10"] = round(b - med, 1); out["ptsx"] = round((b - med) / 1e4 * S)
+            hist.append({"d": day, "b": b})
+        out["hist"] = hist[-15:]
+        json.dump(out, open("docs/tonight.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print("tonight", {k: v for k, v in out.items() if k != "hist"})
+    except Exception as e:
+        print("tonight failed", type(e).__name__, e)
+
 def main():
     s = requests.Session()
     try: s.get("https://mis.twse.com.tw/stock/index.jsp", headers=H, timeout=20)
@@ -176,7 +203,7 @@ def main():
         if time.time() - last_save > 1800: save(day, rows); last_save = time.time()
         if time.time() - last_pub > 900: publish(day, latest); last_pub = time.time()
         time.sleep(max(5, 180 - (time.time() - t0)))
-    save(day, rows); publish(day, latest); print("saved", len(rows), "events")
+    save(day, rows); tonight(s, day, latest); publish(day, latest); print("saved", len(rows), "events")
 
 if __name__ == "__main__":
     main()
