@@ -35,26 +35,51 @@ def save(day, rows):
     with open(f"data/intraday/{day}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(COLS); w.writerows(sorted(rows.values(), key=lambda r: (r[7], r[1])))
 
+PUB = {"ovn": False}
 def publish(day, latest):
-    """盤中把最新報價寫到 docs/live.json 並推上去（網站每幾分鐘讀一次）；推不上去就算了，下次再推。"""
+    """盤中把最新報價寫到 docs/live.json 並推上去（網站每幾分鐘讀一次）。
+    12/16：當天 09:05 之後一次同步卡住（rebase 中斷、HEAD 脫離、檔案留下衝突標記），整天沒再推、中午提醒也讀不到 overnight.json。
+    改成：推不上去就放棄這次 rebase、重設到遠端最新、重寫 live.json 再推；overnight.json 只在第一次推（暫估），之後交給下午流程。"""
     os.makedirs("docs", exist_ok=True)
-    with open("docs/live.json", "w", encoding="utf-8") as f:
-        json.dump({"d": day, "t": now().strftime("%H:%M"), "q": latest}, f, ensure_ascii=False, separators=(",", ":"))
+    def write():
+        with open("docs/live.json", "w", encoding="utf-8") as f:
+            json.dump({"d": day, "t": now().strftime("%H:%M"), "q": latest}, f, ensure_ascii=False, separators=(",", ":"))
     sh = lambda *a: subprocess.run(list(a), capture_output=True, text=True)
-    sh("git", "add", "docs/live.json")
-    if os.path.exists("docs/overnight.json"): sh("git", "add", "docs/overnight.json")   # 12/08 隔夜微台暫估
-    if os.path.exists("docs/tonight.json"): sh("git", "add", "docs/tonight.json")   # 12/16 今晚恐慌程度
-    if sh("git", "diff", "--cached", "--quiet").returncode == 0: return
-    sh("git", "commit", "-q", "-m", f"live {day} {now().strftime('%H:%M')}")
+    def stage():
+        write(); sh("git", "add", "docs/live.json")
+        if os.path.exists("docs/tonight.json"): sh("git", "add", "docs/tonight.json")   # 12/16 今晚恐慌程度
+        if not PUB["ovn"] and os.path.exists("docs/overnight.json"): sh("git", "add", "docs/overnight.json")   # 12/08 隔夜微台暫估（只推第一次）
+        if sh("git", "diff", "--cached", "--quiet").returncode == 0: return False
+        sh("git", "commit", "-q", "-m", f"live {day} {now().strftime('%H:%M')}"); return True
+    if not stage(): return
     for k in range(4):
-        if sh("git", "pull", "--rebase", "--autostash", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0: return
-        time.sleep(15)
+        p = sh("git", "pull", "--rebase", "-X", "theirs", "--autostash", "-q", "origin", "main")
+        if p.returncode == 0:
+            q = sh("git", "push", "-q", "origin", "HEAD:main")
+            if q.returncode == 0: PUB["ovn"] = True; return
+            print("publish push failed", q.stderr.strip()[:200], flush=True)
+        else:
+            print("publish pull failed", (p.stderr or p.stdout).strip()[:200], flush=True)
+        sh("git", "rebase", "--abort"); sh("git", "fetch", "-q", "origin", "main")
+        keep = open("docs/tonight.json", encoding="utf-8").read() if os.path.exists("docs/tonight.json") else None
+        sh("git", "checkout", "-q", "-B", "main", "origin/main"); sh("git", "reset", "-q", "--hard", "origin/main")
+        if keep is not None and keep.find('"d":"%s"' % day) >= 0: open("docs/tonight.json", "w", encoding="utf-8").write(keep)
+        PUB["ovn"] = True
+        stage(); time.sleep(10)
+
+def ovn_json():
+    """讀 docs/overnight.json；本機檔案壞掉（例如同步衝突）就改讀遠端版本。"""
+    try: return json.load(open("docs/overnight.json", encoding="utf-8"))
+    except Exception:
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], capture_output=True)
+        r = subprocess.run(["git", "show", "origin/main:docs/overnight.json"], capture_output=True, text=True)
+        return json.loads(r.stdout)
 
 def ovn_remind(nt, day, stage):
     """12/07 隔夜微台提醒搭在盤中流程（GitHub 新排程沒跑、週一早上原本沒有通知）。
     12/08 使用者：只在快收盤時提醒一次 → 只用 noon：進場日 13:10～13:35 提醒 13:40 前買；結算日同一時間提醒不要買。"""
     try:
-        J = json.load(open("docs/overnight.json", encoding="utf-8"))
+        J = ovn_json()
         if day < J["start"]: return
         c0 = next((c for c in J["cal"] if c["d"] == day), None)
         if not c0 or not nt: return
@@ -70,7 +95,7 @@ def ovn_remind(nt, day, stage):
         elif stage == "noon" and c0["a"] == "進場":
             nt.send(f"ovn-noon-{day}", f"【隔夜微台】今天收盤前買 1 口微台 {c0['c']}（市價；13:30 之後、13:40 前下單最好），買到後掛預約單明天開盤賣（賣出、平倉、市價、IOC）。" + site, log="data/notify_log_live.csv")
     except Exception as e:
-        print("ovn remind failed", type(e).__name__)
+        print("ovn remind failed", type(e).__name__, e, flush=True)
 
 def preopen(s, nt, day):
     """12/14：換股日 08:56 抓本期要買的股票和候補的試撮價，比前收漲 ≥ 9.5% 的就換下一個候補，用 Telegram 告訴使用者。
@@ -93,7 +118,8 @@ def preopen(s, nt, day):
         if sh("git", "diff", "--cached", "--quiet").returncode != 0:
             sh("git", "commit", "-q", "-m", f"preopen {day}")
             for k in range(3):
-                if sh("git", "pull", "--rebase", "--autostash", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0: break
+                if sh("git", "pull", "--rebase", "-X", "theirs", "--autostash", "-q", "origin", "main").returncode == 0 and sh("git", "push", "-q", "origin", "HEAD:main").returncode == 0: break
+                sh("git", "rebase", "--abort")
                 time.sleep(10)
         if not entry or not nt: return
         def tp(c):

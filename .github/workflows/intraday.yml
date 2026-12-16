@@ -32,7 +32,8 @@ jobs:
       - name: commit
         run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rebase --abort 2>/dev/null || true
           git add data/intraday data/preopen 2>/dev/null || true; git add data/notify_log_live.csv 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "intraday events $(date -u +%F)"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q origin main && git push -q origin HEAD:main && break; git rebase --abort 2>/dev/null || true; sleep 10; done
