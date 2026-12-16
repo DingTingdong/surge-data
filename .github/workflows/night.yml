@@ -34,4 +34,4 @@ jobs:
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
           git add docs/night.json data/night.csv data/notify_log.csv docs/overnight.json data/overnight_web.csv data/twse_holidays.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then git commit -q -m "夜盤 $(date +%F)" && git pull --rebase -q --autostash && git push; fi
+          if ! git diff --cached --quiet; then git commit -q -m "夜盤 $(date +%F)"; for i in 1 2 3 4; do git pull --rebase -X theirs -q --autostash && git push && break; git rebase --abort 2>/dev/null; sleep 15; done; fi   # 12/16：GitHub 延遲的備援排程和其他流程同時改 overnight.json 會衝突，改成以本次結果為準並重試
