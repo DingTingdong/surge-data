@@ -49,7 +49,7 @@ JS = r"""
  // ⑨ 小組標籤排不成一排
  const rows=new Set();
  for(const e of document.querySelectorAll('body *')){const cs=getComputedStyle(e);if(!vis(e)||!/flex|grid/.test(cs.display))continue;const ch=[...e.children].filter(vis);
-   if(/\b(l2|ind|tags|tks)\b/.test(typeof e.className==='string'?e.className:''))continue;   if(ch.length<2||ch.length>4||ch.some(c=>(c.innerText||'').length>14||c.children.length>2))continue;if(cs.flexDirection&&cs.flexDirection.startsWith('column'))continue;if(cs.display.includes('grid')&&cs.gridTemplateColumns.split(' ').length<ch.length)continue;
+   if(/\b(l2|ind|tags|tks|tg)\b/.test(typeof e.className==='string'?e.className:''))continue;   if(ch.length<2||ch.length>4||ch.some(c=>(c.innerText||'').length>14||c.children.length>2))continue;if(cs.flexDirection&&cs.flexDirection.startsWith('column'))continue;if(cs.display.includes('grid')&&cs.gridTemplateColumns.split(' ').length<ch.length)continue;
    const bs=ch.map(c=>c.getBoundingClientRect());if(bs.some(r=>r.top>=bs[0].bottom-2||r.bottom<=bs[0].top+2))rows.add((e.className||e.tagName)+'：'+ch.map(c=>(c.innerText||'').trim()).join('｜').slice(0,40))}
  out.chipRows=[...rows].slice(0,6);
  // ⑪ 文字重疊：同一層的兄弟元素互相蓋到
