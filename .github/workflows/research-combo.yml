@@ -19,7 +19,8 @@ jobs:
           FD_RULE=deadline FD_TAG=combo python research/vs0050.py 2>&1 | tail -5
           ls -la /tmp/model_v2
           python research/combo80.py 2>&1 | tail -20
+          python research/combo81.py 2>&1 | tail -20
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
           git checkout -- data/ docs/ 2>/dev/null || true
-          git add research/results/combo80_monthly.csv && git commit -q -m "第 80 輪：月選每期報酬（GitHub 上跑）" && for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 10; done || true
+          git add research/results/combo80_monthly.csv research/results/combo81_timing.json && git commit -q -m "第 80 輪：月選每期報酬（GitHub 上跑）" && for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 10; done || true
