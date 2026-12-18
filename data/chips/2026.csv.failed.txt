@@ -9,3 +9,4 @@
 2026-12-01 twse_inst,twse_margin
 2026-12-04 twse_inst
 2026-12-17 tpex_margin
+2026-12-17 tpex_inst
