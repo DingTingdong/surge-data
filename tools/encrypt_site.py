@@ -21,6 +21,8 @@ def main(path="docs/index.html"):
     if not os.path.exists(sp): open(sp, "w").write(base64.b64encode(os.urandom(16)).decode())
     salt = base64.b64decode(open(sp).read().strip())
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=IT).derive(pw.encode("utf-8"))
+    from strategy_snapshot import embed
+    html = embed(html, pw)
     iv = os.urandom(12); ct = AESGCM(key).encrypt(iv, html.encode("utf-8"), None)
     b = lambda x: base64.b64encode(x).decode()
     sid = b(salt)[:8]
