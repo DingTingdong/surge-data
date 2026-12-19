@@ -757,7 +757,19 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    if(!index){
      note(data.headline,'重疊交易不可加總。展開卡片可查看成本與跨期表現。',true);
    }
-   el(body,'h2',index?'壓力測試':'微台一口');
+   if(data.night){
+     el(body,'h2','夜盤觀察');
+     el(body,'small','2026 樣本外 · 每筆平均點數 · 各情境不可加總');
+     for(const [title,unit,value,why,detail] of data.night){
+       const card=el(body,'article'), line=el(card,'div','','stLine');
+       el(line,'h2',title);el(line,'span',value,'stValue');
+       el(card,'small',unit);el(card,'p',why);
+       const box=index?card:el(card,'details');
+       if(!index)el(box,'summary','成本與對照');
+       el(box,'p',detail);
+     }
+   }
+   el(body,'h2',index?'微台壓力測試':'微台一口');
    if(index)el(body,'p','條長為各情境金額的絕對值，相對該卡最大金額。');
    el(body,'small','歷史淨額 · 新台幣　每邊 50 元、滑價 1 點、稅率 0.002%');
    for(const [name,id,why,rule,period,count,net,doubled,pre,drop] of data.cards){
@@ -788,7 +800,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
  });
  function loadSnapshot(x){
    const valid=(r,n)=>Array.isArray(r)&&r.length===n&&r.every(v=>typeof v==='string'&&v.length<=300);
-   if(!x||typeof x.headline!=="string"||x.headline.length>60||!/^\d{4}\/\d{2}\/\d{2}$/.test(x.date)||!Array.isArray(x.cards)||!x.cards.length||
+   if(!x||(x.night&&!x.night.every(r=>valid(r,5)))||typeof x.headline!=="string"||x.headline.length>60||!/^\d{4}\/\d{2}\/\d{2}$/.test(x.date)||!Array.isArray(x.cards)||!x.cards.length||
       !x.cards.every(r=>valid(r,10))||!Array.isArray(x.notes)||x.notes.length!==3||
       !x.notes.every(a=>Array.isArray(a)&&a.length&&a.every(r=>valid(r,2))))throw Error();
    data=x;msg.textContent='策略研究　'+x.date+' 快照 · 未接即時行情';draw(active);
