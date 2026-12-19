@@ -710,7 +710,104 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>活躍度：在同市場內的綜合排名，1.00是最活躍。</li>
 <li>量能比：近5日均額除以近20日均額。</li><li>波動：近20日日報酬標準差。</li></ul>
 <p>本頁是研究整理，不是買賣建議。</p></div></main></section>
-<nav><button data-p="p1" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18 6"/></svg>雷達</button><button data-p="p4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4-5 4 3 6-7"/></svg>追蹤</button><button data-p="p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>研究</button><button data-p="p3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>說明</button></nav>
+<section class="pg" id="p5"><main>
+<style>
+#p5{font-variant-numeric:tabular-nums}
+#p5 .stTabs{display:flex;border-bottom:1px solid var(--ln);margin:0 -4px 16px}
+#p5 button{cursor:pointer;background:none;border:0;color:var(--mu);font:inherit;padding:12px 0;flex:1;border-bottom:2px solid transparent}
+#p5 button[aria-pressed=true]{font-weight:700;color:var(--ink);border-color:var(--sig)}
+#p5 article{border:1px solid var(--ln);border-radius:14px;background:var(--sf);padding:15px;margin:12px 0}
+#p5 h2{font-size:17px;margin:0 0 5px;line-height:1.5}
+#p5 p{margin:6px 0 0;color:var(--mu);line-height:1.65;font-size:14px}
+#p5 small,#p5 #stMsg{font-size:12px;color:var(--mu)}
+#p5 .stLine{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 0}
+#p5 .stLabel{color:var(--sig);background:var(--sigs);border-radius:6px;font-size:12px;padding:3px 8px}
+#p5 .stHero{background:linear-gradient(120deg,var(--sf),var(--sigs));margin-top:8px}
+#p5 .stHero h2{font-size:21px;margin:6px 0}
+#p5 details{border-top:1px solid var(--ln);margin-top:12px;padding-top:10px}
+#p5 summary{cursor:pointer;color:var(--sig);font-size:13px}
+#p5 .stBar{height:6px;border-radius:4px;background:var(--sf2);overflow:hidden}
+#p5 .stBar i{display:block;height:100%;background:var(--sig);border-radius:4px}
+#p5 .stValue{font:600 21px var(--num);white-space:nowrap}
+#p5 label{display:inline-block;color:var(--sig);cursor:pointer;padding:12px 0}
+#p5 label:focus-within{outline:2px solid var(--sig)}
+#p5 input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<div class="stTabs" role="group" aria-label="策略分頁"></div>
+<div id="stMsg" role="status"></div><div id="stBody"></div>
+<label>載入研究快照<input type="file" accept=".json,application/json"></label>
+<p>僅在本頁讀取，關閉後清除。歷史模擬不代表實際成交。</p>
+<script>
+(()=>{
+ const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
+ body=root.querySelector('#stBody'), msg=root.querySelector('#stMsg');
+ const el=(parent,tag,text='',cls='')=>{
+   const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
+ };
+ let data,active=0;
+ function draw(index){
+   active=index;
+   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+   body.replaceChildren();
+   const note=(title,text,hero=false)=>{
+     const card=el(body,'article','',hero?'stHero':'');
+     el(card,'h2',title);el(card,'p',text);return card;
+   };
+   if(!data){
+     note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'請載入私人研究快照以查看資料。',true);
+     return;
+   }
+   if(index>=2){data.notes[index-2].forEach(([title,text])=>note(title,text));return}
+   if(!index){
+     note(data.headline,'重疊交易不可加總。展開卡片可查看成本與跨期表現。',true);
+   }
+   el(body,'h2',index?'壓力測試':'微台一口');
+   if(index)el(body,'p','條長為各情境金額的絕對值，相對該卡最大金額。');
+   el(body,'small','歷史淨額 · 新台幣　每邊 50 元、滑價 1 點、稅率 0.002%');
+   for(const [name,id,why,rule,period,count,net,doubled,pre,drop] of data.cards){
+     const card=el(body,'article'),line=el(card,'div','','stLine');
+     const nameBox=el(line,'div');
+     el(nameBox,'h2',name);el(nameBox,'small',id+' · '+count+' 筆');
+     el(line,'span',net,'stValue');
+     el(card,'small',period);
+     if(!index)el(card,'p',why);
+     const box=index?card:el(card,'details');
+     if(!index)el(box,'summary','規則與壓力測試');
+     el(box,'p',index?why:rule);
+     const number=v=>Number(v.replaceAll(',','').replace('−','-').split(' ').pop());
+     const scale=Math.max(1,...[net,doubled,pre,drop].map(x=>Math.abs(number(x))||0));
+     for(const [k,v] of [['雙倍成本',doubled],['排除 2026',pre],['去最佳交易',drop]]){
+       const row=el(box,'div','','stLine');
+       el(row,'small',k);el(row,'b',v);
+       if(index&&Number.isFinite(number(v))){
+         const bar=el(box,'div','','stBar'), fill=el(bar,'i');
+         fill.style.width=Math.abs(number(v))*100/scale+'%';
+         if(number(v)<0)fill.style.background='var(--dn)';
+       }
+     }
+   }
+ }
+ ['總覽','回測','組合','前瞻','進度'].forEach((title,i)=>{
+   const b=el(tabs,'button',title);b.onclick=()=>draw(i);
+ });
+ function loadSnapshot(x){
+   const valid=(r,n)=>Array.isArray(r)&&r.length===n&&r.every(v=>typeof v==='string'&&v.length<=300);
+   if(!x||typeof x.headline!=="string"||x.headline.length>60||!/^\d{4}\/\d{2}\/\d{2}$/.test(x.date)||!Array.isArray(x.cards)||!x.cards.length||
+      !x.cards.every(r=>valid(r,10))||!Array.isArray(x.notes)||x.notes.length!==3||
+      !x.notes.every(a=>Array.isArray(a)&&a.length&&a.every(r=>valid(r,2))))throw Error();
+   data=x;msg.textContent='策略研究　'+x.date+' 快照 · 未接即時行情';draw(active);
+ }
+ root.querySelector('input').onchange=async e=>{
+   const file=e.target.files[0];if(!file)return;
+   try{if(file.size>100000)throw Error();loadSnapshot(JSON.parse(await file.text()))}
+   catch{msg.textContent='快照格式錯誤。'+(data?'保留 '+data.date+' 資料。':'尚無資料。')}
+   e.target.value='';
+ };
+ draw(0);
+ /*STRATEGY_PREVIEW*/
+})();
+</script></main></section>
+<nav><button data-p="p1" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18 6"/></svg>雷達</button><button data-p="p4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4-5 4 3 6-7"/></svg>追蹤</button><button data-p="p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>研究</button><button data-p="p5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5m6 5V4m6 12V8"/></svg>策略</button><button data-p="p3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>說明</button></nav>
 <script>
 const D=/*DATA*/[];const META=/*META*/{};const T=/*TRACK*/[];
 const st={rule:"O",q:"",lim:150};
