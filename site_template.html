@@ -730,11 +730,44 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #p5 .stBar i{display:block;height:100%;background:var(--sig);border-radius:4px}
 #p5 input{width:45%;font-size:16px;background:var(--sf2);color:var(--ink);padding:8px;border:1px solid var(--ln);border-radius:6px}
 #p5 table{width:100%;margin:8px 0 16px}#p5 td,#p5 th{width:25%;padding:5px;font-size:13px;text-align:right}
-#p5 .stValue{font:600 21px var(--num);white-space:nowrap}
+#p5 .stValue{font:600 20px var(--num);white-space:nowrap}
+#p5 main{padding-bottom:40px}
+#p5 .stLine{flex-wrap:wrap}
+#p5 .stLine>*{min-width:0}
+#p5 p,#p5 h2,#p5 small,#p5 summary{overflow-wrap:anywhere;text-wrap:pretty;line-break:strict}
+#p5 p{font-size:15px;line-height:1.65}
+#p5 .stTabs{margin-bottom:8px}
+#p5 #stMsg{margin:0 2px 12px}
+#p5 article{padding:14px}
+#p5 .stHero h2{font-size:19px}
+#p5 summary{padding:11px 0;min-height:44px;font-size:15px;line-height:1.5}
+#p5 details{padding:0;margin-top:10px}
+#p5 .stGroup{padding:0 12px;background:var(--sf);border:1px solid var(--ln);border-radius:12px}
+#p5 .stGroup>summary{font-weight:bold;color:var(--ink)}
+#p5 .stGroup[open]{padding-bottom:12px}
+#p5 .stGroup article{border:0;padding:4px 0;margin:0}
+#p5 .stField{display:grid;grid-template-columns:minmax(0,1fr) minmax(94px,42%);align-items:center;gap:6px;margin:9px 0}
+#p5 .stField input{box-sizing:border-box;width:100%;min-width:0;height:44px;text-align:right}
+#p5 .stField span{font-size:14px}
+#p5 .stResult{border-left:3px solid var(--sig);background:var(--sigs);padding:9px 12px;border-radius:3px;color:var(--ink)}
+#p5 .stTitle{font-weight:700;margin:12px 0 0;color:var(--ink)}
+#p5 .stNum{white-space:nowrap}
+#p5 .stValue{font-size:20px}
+#p5 .stActions{display:flex;gap:8px;margin:10px 0}
+#p5 .stActions button{color:var(--sig);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:8px;font-size:14px}
+#p5 .stActions button[aria-pressed=true]{background:var(--sigs);border-color:var(--sig)}
+#p5 .stGroup table{display:table;table-layout:fixed;width:100%;margin:6px 0}
+#p5 .stGroup td,#p5 .stGroup th{padding:6px 1px;font-size:clamp(12px,3.3vw,15px);border-bottom:1px solid var(--ln);text-align:right}
+#p5 .stGroup td:first-child,#p5 .stGroup th:first-child{text-align:left}
+#p5 .stGroup .stTable{overflow-x:auto}
+#p5 .stGroup .stTable table{min-width:244px}
+#p5 .stTabs button{min-width:0}
+#p5 .stTabs button:focus-visible,#p5 summary:focus-visible{outline:2px solid var(--sig)}
+#p5 .stTags{margin-top:6px}#p5 .stResult{line-break:strict}#p5 [data-guide]{scroll-margin-top:90px}#p5 .stActions{flex-wrap:wrap}#p5 .stActions button{flex:1 0 42%}
 </style>
 <div class="stTabs" role="group" aria-label="策略分頁"></div>
 <div id="stMsg" role="status"></div><div id="stBody"></div>
-<p>歷史模擬不代表實際成交。研究快照與每日行情分開更新。</p>
+<p>歷史模擬，未實際下單。</p>
 <script>
 (()=>{
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
@@ -743,6 +776,54 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
  };
  let data,active=0;
+ const values={};
+ function inputRow(parent,id,title){
+   const row=el(parent,'div','','stField');
+   el(row,'span',title);
+   const input=el(row,'input');input.type='number';input.min='1';input.step='1';input.placeholder='輸入點數';
+   input.inputMode='numeric';input.setAttribute('aria-label',title);input.value=values[id]||'';
+   input.addEventListener('input',()=>values[id]=input.value);
+   return input;
+ }
+ function group(parent,title){
+   const box=el(parent,'details','','stGroup');el(box,'summary',title);return box;
+ }
+ function explain(parent,label,info){
+   el(parent,'p',label,'stTitle');el(parent,'p',info);
+ }
+ function guide(card,id){
+   const [type,first,action,skip,mode,threshold]=data.manual[id];
+   el(el(card,'div','','stTags'),'span',type,'stLabel');
+   explain(card,'先看什麼',first);explain(card,'模擬進出',action);explain(card,'何時跳過',skip);
+   if(mode==='none')return;
+   const reverse=mode==='reverse';
+   el(card,'p',reverse?'試算凌晨漲跌幅':'試算停損價','stTitle');
+   const a=inputRow(card,id+'a',reverse?'00:00 開盤':'假設進場價');
+   const b=reverse?inputRow(card,id+'b','04:59 收盤'):null;
+   const out=el(card,'p','','stResult');out.setAttribute('role','status');
+   const update=()=>{
+     const x=a.valueAsNumber,y=b?.valueAsNumber;
+     if(!Number.isSafeInteger(x)||x<=0||(reverse&&(!Number.isSafeInteger(y)||y<=0))){
+       out.textContent=reverse?'輸入兩個正整數價格，檢查漲跌方向。':'輸入整數點位。只試算風險，不判定今天能否進場。';return;
+     }
+     if(reverse){
+       const diff=y-x,ok=Math.abs(diff)*10000>=x*Math.round(threshold*10000);
+       out.textContent='漲跌 '+(100*diff/x).toFixed(4)+'% · '+(ok?(diff>0?'達放空門檻':'達做多門檻')+'。仍需確認分鐘資料完整。':'未達門檻，跳過。');
+     }else{
+       const distance=Math.ceil(x*Math.round(threshold*10000)/10000);
+       out.textContent='停損距離 '+distance+' 點，參考價 '+(mode==='long'?x-distance:x+distance)+' 點。整點進位估算，跳空可能更差。';
+     }
+   };
+   a.oninput=update;if(b)b.oninput=update;update();
+ }
+ function keepNumbers(){
+   for(const node of body.querySelectorAll('p,small,summary')){
+     if(node.children.length||node.hasAttribute('role'))continue;
+     const chunks=node.textContent.split(/([+−-]?\d[\d,:.\/]*(?:%| ?(?:元|點|筆|次|分鐘|小時|個月))?)/g);
+     if(chunks.length<2)continue;
+     node.replaceChildren();chunks.forEach((v,i)=>i%2?el(node,'span',v,'stNum'):node.append(v));
+   }
+ }
  function nightPlan(note){
    const now=new Date();
    const fmt=(d,zone,opts)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,...opts}).format(d);
@@ -751,34 +832,37 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const noon=new Date(day+'T12:00:00Z');
    const dst=fmt(noon,'America/New_York',{hour:'2-digit',hourCycle:'h23'})==='08';
    const clock=i=>fmt(new Date(+noon+((dst?90:150)+i)*60000),tw,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-   const card=note('S2 · 台灣時間 '+clock(0)+' 開盤','美東正常盤 09:30。夏令 21:30、冬令 22:30。先確認台美交易日與夜盤，休市跳過。',true);
-   el(card,'p',clock(0)+'–'+clock(30)+' 記小台開盤與前半小時高低。'+clock(35)+'–'+clock(105)+' 看第一根收在區間上方的 5 分 K。');
-   el(card,'p','突破才在下一分鐘模擬買進一口微台，60 分鐘出場。已持有原隔夜、未突破、缺價或來不及確認就跳過。券商可設價格提醒，碰到高點仍要等收盤。');
+   const card=note('S2 · 券商 App 價格試算','看小台夜盤。台灣時間 '+clock(0)+' 開始，'+clock(30)+' 記下前半小時的最高和最低價。',true);
    const [start,lo,hi,min,max]=data.bounds;
    const ok=data.session===day&&start===clock(0)&&![0,6].includes(noon.getUTCDay());
-   el(card,'p',ok?'小台開盤需落在 '+lo+'–'+hi+'，前半小時高低差需 '+min+'–'+max+' 點。':'尚無這個夜盤的門檻。最近資料適用 '+data.session+'，不沿用舊數字。');
-   el(card,'small','行情截至 '+data.asof+' · 紙上觀察，未接即時報價');
-   if(!ok)return;
-   const fields=['小台開盤','30 分高','30 分低','5 分收盤'].map(title=>{
-     const row=el(card,'div','','stLine');el(row,'span',title);
-     const input=el(row,'input');input.type='number';input.inputMode='numeric';input.setAttribute('aria-label',title);
-     return input;
-   });
-   const status=el(card,'p','輸入券商顯示的價格檢查條件。');status.setAttribute('role','status');
+   el(card,'p',ok?'開盤需在 '+lo+' 至 '+hi+' 點，半小時振幅需在 '+min+' 至 '+max+' 點。':'目前只能試算。缺本夜盤門檻，不判定進場。','stResult');
+   const fields=['美股開盤時的小台價','前半小時最高','前半小時最低','最新 5 分 K 收盤'].map((title,i)=>inputRow(card,day+i,title));
+   const status=el(card,'p','','stResult');status.setAttribute('role','status');
    const update=()=>{
-     const [o,h,l,c]=fields.map(x=>x.valueAsNumber);
-     status.textContent=!(o>0&&h>=o&&o>=l&&l>0)?'請核對開盤與區間高低。':
+     const prices=fields.map(x=>x.valueAsNumber),[o,h,l,c]=prices;
+     if(!prices.slice(0,3).every(v=>Number.isSafeInteger(v)&&v>0)){
+       status.textContent='先填前三格，算出振幅與突破門檻。';return;
+     }
+     if(h<o||o<l){status.textContent='請核對價格。開盤應介於最高與最低之間。';return}
+     const hint='振幅 '+(h-l)+' 點。'+(Number.isSafeInteger(c)&&c>0?(c>h?'收盤已高於 '+h+' 點。':'收盤尚未突破 '+h+' 點。'):'等 5 分 K 收盤高於 '+h+' 點。');
+     const stale=Date.now()-now.getTime()>600000||Date.now()<now.getTime();
+     status.textContent=hint+(!ok?'僅試算，缺當晚門檻。':stale?'請重新開啟總覽核對時間。':
        o<lo||o>hi?'開盤不符，跳過。':h-l<min||h-l>max?'振幅不符，跳過。':
-       c>h?'價格條件符合。仍需核對時段、首度突破與空手狀態。':'等待 5 分收盤高於 '+h+'。';
+       Number.isSafeInteger(c)&&c>h?'價格條件符合。需另核對時段、首度突破與空手狀態。':'');
    };
-   fields.forEach(x=>x.oninput=update);
+   fields.forEach(x=>x.oninput=update);update();
+   el(card,'small','行情截至 '+data.asof+' · 未接即時報價');
+   const help=group(card,'怎麼看券商 App？');
+   explain(help,'① 看小台，不看美股指數','用小台近月的 5 分 K。美東正常盤 09:30，台灣夏令 21:30、冬令 22:30。休市或沒有夜盤就跳過。');
+   explain(help,'② 等收盤確認',clock(35)+' 到 '+clock(105)+'，只看第一次收在半小時最高價之上的 5 分 K。盤中碰到不算。');
+   explain(help,'③ 只做模擬','條件都符合才在下一分鐘模擬買一口微台，60 分鐘後出場。已有原隔夜、缺價或來不及就跳過。');
  }
  function delayTable(note){
-   const box=note('人工延遲測試','微台每筆平均淨點。欄位依序為全部訊號、原隔夜空手、空手再去最佳兩筆。晚進仍按原定時刻出場。');
+   const box=group(body,'延遲進場 · 比較 0 到 15 分鐘');el(box,'p','微台每筆平均淨點。欄位依序為全部訊號、原隔夜沒有持倉、再扣掉最賺的兩筆。晚進仍按原定時刻出場。');
    for(const id of ['S2','S1']){
      el(box,'h2',id+(id==='S1'?' 純抱 52 筆 · 空手 24':' 60 分 24 筆 · 空手 11'));
-     const table=el(box,'table');const top=el(table,'tr');
-     for(const k of ['晚進','全樣本','空手','去二'])el(top,'th',k);
+     const table=el(el(box,'div','','stTable'),'table');const top=el(table,'tr');
+     for(const k of ['晚進','全樣本','空手','去兩筆'])el(top,'th',k);
      for(const j of [0,1,3,5,10,15]){
        const a=data.delays[id+' '+j],tr=el(table,'tr');el(tr,'td',j+' 分');
        for(const n of [1,3,4])el(tr,'td',a[n].toFixed(2));
@@ -786,7 +870,8 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    }
    el(box,'p','2026 舊訊號重播，每邊 2 點滑價、50 元手續費及稅。空手只按進場時間排除原單。回落另測只剩 4 筆空手事件，暫不採用。');
  }
- function draw(index){
+ function draw(index){renderTab(index);keepNumbers();if(root.classList.contains('on'))window.scrollTo(0,0)}
+ function renderTab(index){
    active=index;
    [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
    body.replaceChildren();
@@ -799,20 +884,32 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      return;
    }
    if(data.bounds && index===0)nightPlan(note);
-   if(data.delays && index===1)delayTable(note);
+   if(index===1){
+     const actions=el(body,'div','','stActions');
+     for(const [title,open] of [['全部展開',true],['全部收合',false]]){
+       el(actions,'button',title).onclick=()=>body.querySelectorAll('details').forEach(box=>box.open=open);
+     }
+     if(data.delays)delayTable(note);
+   }
    if(data.newRows && index===4){
      const b=note('新增行情重播','2026/12/19 05:00 以後 · 截至 '+data.asof+'。只計已完成時窗，未核對持倉，與紙上觀察分開。');
      for(const [name,n,v] of data.newRows)el(b,'p',name+' · '+n+' 筆'+(v===null?'，尚無結果':'，平均淨 '+v.toFixed(2)+(name==='B15'?' 元':' 點')));
    }
-   if(index>=2){data.notes[index-2].forEach(([title,text])=>note(title,text));return}
+   if(index>=2){(index===2&&data.plainCombo?data.plainCombo:index===3&&data.plainForward?data.plainForward:data.notes[index-2]).forEach(([title,text])=>note(title,text));return}
    if(!index){
-     note(data.headline,'重疊交易不可加總。展開卡片可查看成本與跨期表現。',true);
+     el(body,'h2','其他策略怎麼操作？');
+     el(body,'p','只做紙上試算。點選下方策略看進出場條件。');
+     const picks=el(body,'div','','stActions');
+     for(const [name,id] of data.cards){
+       const btn=el(picks,'button',name);
+       btn.onclick=()=>{const target=root.querySelector('[data-guide="'+id+'"]');if(!target)return;target.scrollIntoView({block:'start'});};
+     }
    }
    if(data.night){
      el(body,'h2','夜盤觀察');
-     el(body,'small','2026 樣本外 · 每筆平均點數 · 各情境不可加總');
+     el(body,'small','2026 歷史觀察 · 看清毛點與扣費後淨點');
      for(const [title,unit,value,why,detail] of data.night){
-       const card=el(body,'article'), line=el(card,'div','','stLine');
+       const card=index?group(body,title+' · '+(unit.includes('淨')?'淨 ':'毛 ')+value):el(body,'article'), line=el(card,'div','','stLine');
        el(line,'h2',title);el(line,'span',value,'stValue');
        el(card,'small',unit);el(card,'p',why);
        const box=index?card:el(card,'details');
@@ -820,15 +917,16 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
        el(box,'p',detail);
      }
    }
-   el(body,'h2',index?'微台壓力測試':'微台一口');
-   if(index)el(body,'p','條長為各情境金額的絕對值，相對該卡最大金額。');
+   el(body,'h2',index?'微台一口 · 成本與跨期比較':'微台一口');
+   if(index)el(body,'p','展開看扣掉最佳幾筆、排除 2026 或加倍成本後，還剩多少。');
    el(body,'small','歷史淨額 · 新台幣　每邊 50 元、滑價 1 點、稅率 0.002%');
    for(const [name,id,why,rule,period,count,net,doubled,pre,drop] of data.cards){
-     const card=el(body,'article'),line=el(card,'div','','stLine');
+     const card=index?group(body,name+' · '+net+' 元'):el(body,'article'),line=el(card,'div','','stLine');
      const nameBox=el(line,'div');
      el(nameBox,'h2',name);el(nameBox,'small',id+' · '+count+' 筆');
      el(line,'span',net,'stValue');
-     el(card,'small',period);
+     el(card,'small',period.replace(/(\d{4}-\d{2}-\d{2})–/,'$1 至 '));
+     if(!index&&data.manual?.[id]){card.dataset.guide=id;guide(card,id);continue}
      if(!index)el(card,'p',why);
      const box=index?card:el(card,'details');
      if(!index)el(box,'summary','怎麼操作與何時跳過');
