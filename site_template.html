@@ -728,6 +728,8 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #p5 summary{cursor:pointer;color:var(--sig);font-size:13px}
 #p5 .stBar{height:6px;border-radius:4px;background:var(--sf2);overflow:hidden}
 #p5 .stBar i{display:block;height:100%;background:var(--sig);border-radius:4px}
+#p5 input{width:45%;font-size:16px;background:var(--sf2);color:var(--ink);padding:8px;border:1px solid var(--ln);border-radius:6px}
+#p5 table{width:100%;margin:8px 0 16px}#p5 td,#p5 th{width:25%;padding:5px;font-size:13px;text-align:right}
 #p5 .stValue{font:600 21px var(--num);white-space:nowrap}
 </style>
 <div class="stTabs" role="group" aria-label="策略分頁"></div>
@@ -741,6 +743,49 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
  };
  let data,active=0;
+ function nightPlan(note){
+   const now=new Date();
+   const fmt=(d,zone,opts)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,...opts}).format(d);
+   const tw='Asia/Taipei';
+   const day=fmt(new Date(+now-5*3600000),tw,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
+   const noon=new Date(day+'T12:00:00Z');
+   const dst=fmt(noon,'America/New_York',{hour:'2-digit',hourCycle:'h23'})==='08';
+   const clock=i=>fmt(new Date(+noon+((dst?90:150)+i)*60000),tw,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+   const card=note('S2 · 台灣時間 '+clock(0)+' 開盤','美東正常盤 09:30。夏令 21:30、冬令 22:30。先確認台美交易日與夜盤，休市跳過。',true);
+   el(card,'p',clock(0)+'–'+clock(30)+' 記小台開盤與前半小時高低。'+clock(35)+'–'+clock(105)+' 看第一根收在區間上方的 5 分 K。');
+   el(card,'p','突破才在下一分鐘模擬買進一口微台，60 分鐘出場。已持有原隔夜、未突破、缺價或來不及確認就跳過。券商可設價格提醒，碰到高點仍要等收盤。');
+   const [start,lo,hi,min,max]=data.bounds;
+   const ok=data.session===day&&start===clock(0)&&![0,6].includes(noon.getUTCDay());
+   el(card,'p',ok?'小台開盤需落在 '+lo+'–'+hi+'，前半小時高低差需 '+min+'–'+max+' 點。':'尚無這個夜盤的門檻。最近資料適用 '+data.session+'，不沿用舊數字。');
+   el(card,'small','行情截至 '+data.asof+' · 紙上觀察，未接即時報價');
+   if(!ok)return;
+   const fields=['小台開盤','30 分高','30 分低','5 分收盤'].map(title=>{
+     const row=el(card,'div','','stLine');el(row,'span',title);
+     const input=el(row,'input');input.type='number';input.inputMode='numeric';input.setAttribute('aria-label',title);
+     return input;
+   });
+   const status=el(card,'p','輸入券商顯示的價格檢查條件。');status.setAttribute('role','status');
+   const update=()=>{
+     const [o,h,l,c]=fields.map(x=>x.valueAsNumber);
+     status.textContent=!(o>0&&h>=o&&o>=l&&l>0)?'請核對開盤與區間高低。':
+       o<lo||o>hi?'開盤不符，跳過。':h-l<min||h-l>max?'振幅不符，跳過。':
+       c>h?'價格條件符合。仍需核對時段、首度突破與空手狀態。':'等待 5 分收盤高於 '+h+'。';
+   };
+   fields.forEach(x=>x.oninput=update);
+ }
+ function delayTable(note){
+   const box=note('人工延遲測試','微台每筆平均淨點。欄位依序為全部訊號、原隔夜空手、空手再去最佳兩筆。晚進仍按原定時刻出場。');
+   for(const id of ['S2','S1']){
+     el(box,'h2',id+(id==='S1'?' 純抱 52 筆 · 空手 24':' 60 分 24 筆 · 空手 11'));
+     const table=el(box,'table');const top=el(table,'tr');
+     for(const k of ['晚進','全樣本','空手','去二'])el(top,'th',k);
+     for(const j of [0,1,3,5,10,15]){
+       const a=data.delays[id+' '+j],tr=el(table,'tr');el(tr,'td',j+' 分');
+       for(const n of [1,3,4])el(tr,'td',a[n].toFixed(2));
+     }
+   }
+   el(box,'p','2026 舊訊號重播，每邊 2 點滑價、50 元手續費及稅。空手只按進場時間排除原單。回落另測只剩 4 筆空手事件，暫不採用。');
+ }
  function draw(index){
    active=index;
    [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -752,6 +797,12 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    if(!data){
      note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'研究快照尚未就緒，請稍後重新整理。',true);
      return;
+   }
+   if(data.bounds && index===0)nightPlan(note);
+   if(data.delays && index===1)delayTable(note);
+   if(data.newRows && index===4){
+     const b=note('新增行情重播','2026/12/19 05:00 以後 · 截至 '+data.asof+'。只計已完成時窗，未核對持倉，與紙上觀察分開。');
+     for(const [name,n,v] of data.newRows)el(b,'p',name+' · '+n+' 筆'+(v===null?'，尚無結果':'，平均淨 '+v.toFixed(2)+(name==='B15'?' 元':' 點')));
    }
    if(index>=2){data.notes[index-2].forEach(([title,text])=>note(title,text));return}
    if(!index){
@@ -780,8 +831,8 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      el(card,'small',period);
      if(!index)el(card,'p',why);
      const box=index?card:el(card,'details');
-     if(!index)el(box,'summary','規則與壓力測試');
-     el(box,'p',index?why:rule);
+     if(!index)el(box,'summary','怎麼操作與何時跳過');
+     el(box,'p',rule);if(index)el(box,'p',why);
      const number=v=>Number(v.replaceAll(',','').replace('−','-').split(' ').pop());
      const scale=Math.max(1,...[net,doubled,pre,drop].map(x=>Math.abs(number(x))||0));
      for(const [k,v] of [['雙倍成本',doubled],['排除 2026',pre],['去最佳交易',drop]]){
