@@ -729,14 +729,10 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #p5 .stBar{height:6px;border-radius:4px;background:var(--sf2);overflow:hidden}
 #p5 .stBar i{display:block;height:100%;background:var(--sig);border-radius:4px}
 #p5 .stValue{font:600 21px var(--num);white-space:nowrap}
-#p5 label{display:inline-block;color:var(--sig);cursor:pointer;padding:12px 0}
-#p5 label:focus-within{outline:2px solid var(--sig)}
-#p5 input{position:absolute;width:1px;height:1px;opacity:0}
 </style>
 <div class="stTabs" role="group" aria-label="策略分頁"></div>
 <div id="stMsg" role="status"></div><div id="stBody"></div>
-<label>載入研究快照<input type="file" accept=".json,application/json"></label>
-<p>僅在本頁讀取，關閉後清除。歷史模擬不代表實際成交。</p>
+<p>歷史模擬不代表實際成交。研究快照與每日行情分開更新。</p>
 <script>
 (()=>{
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
@@ -754,7 +750,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      el(card,'h2',title);el(card,'p',text);return card;
    };
    if(!data){
-     note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'請載入私人研究快照以查看資料。',true);
+     note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'研究快照尚未就緒，請稍後重新整理。',true);
      return;
    }
    if(index>=2){data.notes[index-2].forEach(([title,text])=>note(title,text));return}
@@ -797,12 +793,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
       !x.notes.every(a=>Array.isArray(a)&&a.length&&a.every(r=>valid(r,2))))throw Error();
    data=x;msg.textContent='策略研究　'+x.date+' 快照 · 未接即時行情';draw(active);
  }
- root.querySelector('input').onchange=async e=>{
-   const file=e.target.files[0];if(!file)return;
-   try{if(file.size>100000)throw Error();loadSnapshot(JSON.parse(await file.text()))}
-   catch{msg.textContent='快照格式錯誤。'+(data?'保留 '+data.date+' 資料。':'尚無資料。')}
-   e.target.value='';
- };
  draw(0);
  /*STRATEGY_PREVIEW*/
 })();
