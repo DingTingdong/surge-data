@@ -385,7 +385,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
   <details class="alertResearch">
     <summary>其他策略與資料狀態</summary>
     <dl>
-      <dt>月初前三日</dt><dd>日期可先排，較早樣本表現不佳，目前只保留觀察。</dd>
+      <dt>月初前三日</dt><dd>已接入歷史回測的自動模擬紀錄。較早樣本表現不佳，維持紙上觀察。</dd>
       <dt>次晨放空</dt><dd>每個交易日開盤前，比較前一交易日上市當沖賣出總額 ÷ 買進總額 − 1，是否低於此前 60 個交易日的第 10 百分位。規則為 09:01 模擬放空，逆向 0.5% 停損、最晚 11:30 平倉。尚待接上盤前確認。</dd>
       <dt>S1 夜盤壓縮突破</dt><dd>需要持續看盤，目前保留為研究觀察。</dd>
     </dl>
@@ -778,7 +778,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>活躍度：在同市場內的綜合排名，1.00是最活躍。</li>
 <li>量能比：近5日均額除以近20日均額。</li><li>波動：近20日日報酬標準差。</li></ul>
 <p>本頁是研究整理，不是買賣建議。</p></div></main></section>
-<!-- C02 snapshot: 2026-12-19 05:00 · 逐筆回測 -->
+<!-- C02 snapshot: 2026-12-19 05:00 · 月初逐筆模擬 -->
 <section class="pg" id="p5"><main>
 <style>
 #p5{font-variant-numeric:tabular-nums}
@@ -960,19 +960,25 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    }
    const filters=el(body,'div','','stFilters');
    const select=el(el(filters,'label','策略'),'select');
+   select.setAttribute('aria-label','策略');
    el(select,'option','所有策略').value='';
    for(const [id,label] of Object.entries(strategyNames))el(select,'option',label).value=id;
-   const date=el(el(filters,'label','訊號日期'),'input');date.type='date';
+   const date=el(el(filters,'label','訊號日期'),'input');date.type='date';date.setAttribute('aria-label','訊號日期');
+   const monthLabel=el(filters,'label','月初第幾日');monthLabel.hidden=true;
+   const monthDay=el(monthLabel,'select');monthDay.setAttribute('aria-label','月初第幾日');
+   for(const [value,name] of [['','前三日'],['1','第 1 日'],['rest','第 2、3 日']])el(monthDay,'option',name).value=value;
    const totals=el(body,'p');totals.setAttribute('role','status');
    const list=el(body,'div');
    const pager=el(body,'div','','stPager stActions');
    const prev=el(pager,'button','上一頁'), counter=el(pager,'small'), next=el(pager,'button','下一頁');
    const perPage=20;
    let page=0;
-   const status={pending:'待結算',missing:'行情不足',locked:'跌停無法確認成交',unverified:'原始訊號待核'};
+   const status={pending:'待結算',missing:'行情不足',locked:'同價或鎖停待核',unverified:'原始訊號待核',calendar:'日曆異動待核'};
    const format=new Intl.NumberFormat('zh-TW',{signDisplay:'exceptZero',maximumFractionDigits:2});
    function update(){
-     const rows=history.filter(r=>(!select.value||r.strategy===select.value)&&(!date.value||r.signal.slice(0,10)===date.value));
+     monthLabel.hidden=select.value!=='R117';
+     const rows=history.filter(r=>(!select.value||r.strategy===select.value)&&(!date.value||r.signal.slice(0,10)===date.value)&&
+       (monthLabel.hidden||!monthDay.value||(monthDay.value==='1'?r.monthDay===1:[2,3].includes(r.monthDay))));
      const completed=rows.filter(r=>r.state==='done'&&Number.isFinite(r.net));
      const wins=completed.filter(r=>r.net>0).length,losses=completed.filter(r=>r.net<0).length,even=completed.length-wins-losses;
      totals.textContent=rows.length+' 筆 · '+wins+' 盈／'+losses+' 虧'+(even?'／'+even+' 平':'')+' · '+(rows.length-completed.length)+' 筆未能結算';
@@ -986,20 +992,23 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
        const summary=el(details,'summary');
        const left=el(summary,'span',strategyNames[r.strategy]||r.strategy);
        const side=r.side==='long'?'做多':r.side==='short'?'放空':'方向待核';
-       el(left,'small',r.signal+' · '+side,'stTradeDate');
+       el(left,'small',r.signal+' · '+side+(r.monthDay?' · 第 '+r.monthDay+' 日':''),'stTradeDate');
        const done=r.state==='done'&&Number.isFinite(r.net);
        const result=el(summary,'span',done?format.format(r.net)+' 元':(status[r.state]||'待核'),'stValue');
        if(done&&r.net!==0)result.style.color=r.net<0?'var(--dn)':'var(--up)';
-       const exitLabel=r.sample==='凍結回測'||r.sample==='歷史補測'?'模擬出場':'預定出場';
+       const exitLabel=done?'模擬出場':'預定出場';
        el(details,'p',r.sample+' · '+(r.exit?exitLabel+' '+r.exit:'出場時間待核'));
        if(r.seen)el(details,'p','系統首次記錄 '+r.seen+'（台北）'+(r.seen>r.signal?'，晚於預定進場時點。':''));
+       if(done&&Number.isFinite(r.entryPrice)&&Number.isFinite(r.exitPrice)){
+         el(details,'p','模擬進場 '+r.entryPrice+' 點 · 出場 '+r.exitPrice+' 點 · 停損 '+r.stopPrice+' 點');
+       }
        if(!done)el(details,'p','暫不計入盈虧。');
      }
      counter.textContent=(page+1)+'／'+pages+' 頁';
      prev.disabled=page===0;next.disabled=page+1>=pages;
    }
    const reset=()=>{page=0;update()};
-   date.onchange=reset;select.onchange=reset;
+   date.onchange=reset;select.onchange=reset;monthDay.onchange=reset;
    prev.onclick=()=>{page--;update()};next.onclick=()=>{page++;update()};
    update();
  }
