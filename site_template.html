@@ -358,6 +358,18 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #todayPane .alertResearch dt{font-weight:600;margin-top:9px}
 #todayPane .alertResearch dd{margin:3px 0;color:var(--mu);line-height:1.5}
 #todayPane .alertResearch button{padding:8px 4px;min-height:44px;background:none;border:0;color:var(--sig);font-size:14px;font-weight:600;cursor:pointer}
+#p5 .stOverview{margin:9px 0}
+#p5 .stOverview>summary{padding:10px 1px;line-height:1.35}
+#p5 .stFilters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#p5 .stFilters label{flex:1 1 130px;min-width:0;font-size:13px;color:var(--mu)}
+#p5 .stFilters :is(select,input){width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:6px 8px;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px}
+#p5 .stHistoryRow{padding:2px 10px;margin:6px 0}
+#p5 .stHistoryRow>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+#p5 .stHistoryRow .stTradeDate{display:block;color:var(--mu);font-size:12px;font-weight:500}
+#p5 .stHistoryRow .stValue{font-variant-numeric:tabular-nums;white-space:nowrap}
+#p5 .stPager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+#p5 .stPager button[disabled]{opacity:.45;cursor:default}
+#p5 .stHistoryRow>summary:focus-visible,#p5 .stFilters :is(select,input):focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
@@ -766,7 +778,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>活躍度：在同市場內的綜合排名，1.00是最活躍。</li>
 <li>量能比：近5日均額除以近20日均額。</li><li>波動：近20日日報酬標準差。</li></ul>
 <p>本頁是研究整理，不是買賣建議。</p></div></main></section>
-<!-- C02 snapshot: 2026-12-19 05:00 -->
+<!-- C02 snapshot: 2026-12-19 05:00 · 逐筆回測 -->
 <section class="pg" id="p5"><main>
 <style>
 #p5{font-variant-numeric:tabular-nums}
@@ -924,8 +936,8 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    explain(help,'② 等收盤確認',clock(35)+' 到 '+clock(105)+'，只看第一次收在半小時最高價之上的 5 分 K。盤中碰到不算。');
    explain(help,'③ 只做模擬','條件都符合才在下一分鐘模擬買一口微台，60 分鐘後出場。已有原隔夜、缺價或來不及就跳過。');
  }
- function delayTable(note){
-   const box=group(body,'延遲進場 · 比較 0 到 15 分鐘');el(box,'p','微台每筆平均淨點。欄位依序為全部訊號、原隔夜沒有持倉、再扣掉最賺的兩筆。晚進仍按原定時刻出場。');
+ function delayTable(parent){
+   const box=group(parent,'延遲進場 · 比較 0 到 15 分鐘');el(box,'p','微台每筆平均淨點。欄位依序為全部訊號、原隔夜沒有持倉、再扣掉最賺的兩筆。晚進仍按原定時刻出場。');
    for(const id of ['S2','S1']){
      el(box,'h2',id+(id==='S1'?' 純抱 52 筆 · 空手 24':' 60 分 24 筆 · 空手 11'));
      const table=el(el(box,'div','','stTable'),'table');const top=el(table,'tr');
@@ -937,6 +949,60 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    }
    el(box,'p','2026 舊訊號重播，每邊 2 點滑價、50 元手續費及稅。空手只按進場時間排除原單。回落另測只剩 4 筆空手事件，暫不採用。');
  }
+ const strategyNames={R117:'月初前三日',B15:'凌晨反向',R140:'次晨放空',S1:'S1 壓縮突破',S2:'S2 開盤突破'};
+ function displayHistory(){
+   el(body,'h2','歷史回測');
+   el(body,'p','有訊號就照原規則試算，即使沒有下單。表內都是模擬結果，未核對個人成交。');
+   const history=data.history;
+   if(!Array.isArray(history)||!history.length){
+     el(body,'p','目前版本尚未附上逐筆紀錄。');
+     return;
+   }
+   const filters=el(body,'div','','stFilters');
+   const select=el(el(filters,'label','策略'),'select');
+   el(select,'option','所有策略').value='';
+   for(const [id,label] of Object.entries(strategyNames))el(select,'option',label).value=id;
+   const date=el(el(filters,'label','訊號日期'),'input');date.type='date';
+   const totals=el(body,'p');totals.setAttribute('role','status');
+   const list=el(body,'div');
+   const pager=el(body,'div','','stPager stActions');
+   const prev=el(pager,'button','上一頁'), counter=el(pager,'small'), next=el(pager,'button','下一頁');
+   const perPage=20;
+   let page=0;
+   const status={pending:'待結算',missing:'行情不足',locked:'跌停無法確認成交',unverified:'原始訊號待核'};
+   const format=new Intl.NumberFormat('zh-TW',{signDisplay:'exceptZero',maximumFractionDigits:2});
+   function update(){
+     const rows=history.filter(r=>(!select.value||r.strategy===select.value)&&(!date.value||r.signal.slice(0,10)===date.value));
+     const completed=rows.filter(r=>r.state==='done'&&Number.isFinite(r.net));
+     const wins=completed.filter(r=>r.net>0).length,losses=completed.filter(r=>r.net<0).length,even=completed.length-wins-losses;
+     totals.textContent=rows.length+' 筆 · '+wins+' 盈／'+losses+' 虧'+(even?'／'+even+' 平':'')+' · '+(rows.length-completed.length)+' 筆未能結算';
+     if(select.value&&completed.length)totals.textContent+=' · '+format.format(completed.reduce((total,r)=>total+r.net,0))+' 元';
+     list.replaceChildren();
+     if(!rows.length)el(list,'p','這個篩選沒有逐筆紀錄。');
+     const pages=Math.max(1,Math.ceil(rows.length/perPage));
+     page=Math.min(page,pages-1);
+     for(const r of rows.slice(page*perPage,(page+1)*perPage)){
+       const details=el(list,'details','','stGroup stHistoryRow');
+       const summary=el(details,'summary');
+       const left=el(summary,'span',strategyNames[r.strategy]||r.strategy);
+       const side=r.side==='long'?'做多':r.side==='short'?'放空':'方向待核';
+       el(left,'small',r.signal+' · '+side,'stTradeDate');
+       const done=r.state==='done'&&Number.isFinite(r.net);
+       const result=el(summary,'span',done?format.format(r.net)+' 元':(status[r.state]||'待核'),'stValue');
+       if(done&&r.net!==0)result.style.color=r.net<0?'var(--dn)':'var(--up)';
+       const exitLabel=r.sample==='凍結回測'||r.sample==='歷史補測'?'模擬出場':'預定出場';
+       el(details,'p',r.sample+' · '+(r.exit?exitLabel+' '+r.exit:'出場時間待核'));
+       if(r.seen)el(details,'p','系統首次記錄 '+r.seen+'（台北）'+(r.seen>r.signal?'，晚於預定進場時點。':''));
+       if(!done)el(details,'p','暫不計入盈虧。');
+     }
+     counter.textContent=(page+1)+'／'+pages+' 頁';
+     prev.disabled=page===0;next.disabled=page+1>=pages;
+   }
+   const reset=()=>{page=0;update()};
+   date.onchange=reset;select.onchange=reset;
+   prev.onclick=()=>{page--;update()};next.onclick=()=>{page++;update()};
+   update();
+ }
  function draw(index){renderTab(index);keepNumbers();if(root.classList.contains('on'))window.scrollTo(0,0)}
  function renderTab(index){
    active=index;
@@ -947,74 +1013,57 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      el(card,'h2',title);el(card,'p',text);return card;
    };
    if(!data){
-     note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'研究快照尚未就緒，請稍後重新整理。',true);
+     note(['策略總覽','歷史回測','一口組合','前瞻觀察','研究進度'][index],'研究快照尚未就緒，請稍後重新整理。',true);
      return;
    }
-
    if(index===1){
-     const actions=el(body,'div','','stActions');
-     for(const [title,open] of [['全部展開',true],['全部收合',false]]){
-       el(actions,'button',title).onclick=()=>body.querySelectorAll('details').forEach(box=>box.open=open);
+     displayHistory();
+     const costs=group(body,'成本與壓力測試');
+     el(costs,'p','日盤採各策略原研究的費用設定。夜盤 S1、S2 均為微台模擬，來回滑價 4 點、手續費 100 元，另計稅。');
+     if(data.delays)delayTable(costs);
+     for(const [name,id,why,rule,period,count,net,doubled,pre,drop] of data.cards){
+       if(id==='R141')continue;
+       const box=group(costs,name+' · '+net+' 元');
+       el(box,'p',why);
+       for(const [k,v] of [['雙倍成本',doubled],['排除 2026',pre],['去最佳交易',drop]])el(box,'p',k+' '+v);
      }
-     if(data.delays)delayTable(note);
+     return;
    }
-   if(data.newRows && index===4){
-     const b=note('新增行情重播','2026/12/19 05:00 以後 · 截至 '+data.asof+'。只計已完成時窗，未核對持倉，與紙上觀察分開。');
+   if(index===4&&data.newRows){
+     const b=note('新增行情重播','截至 '+data.asof+'（台北）。可到歷史回測看每筆的資料狀態。');
      for(const [name,n,v] of data.newRows)el(b,'p',name+' · '+n+' 筆'+(v===null?'，尚無結果':'，平均淨 '+v.toFixed(2)+(name==='B15'?' 元':' 點')));
    }
-   if(index===4&&data.orb?.state==='hit'&&data.orb.event){
-     note('最近一場 S2 突破','台北時間 '+data.orb.event+' 小台 5 分鐘線收盤突破。');
+   if(index===4&&data.orb?.state==='hit'&&data.orb.event)note('最近一場 S2 突破','台北時間 '+data.orb.event+' 小台 5 分鐘線收盤突破。');
+   if(index>=2){
+     (index===2&&data.plainCombo?data.plainCombo:index===3&&data.plainForward?data.plainForward:data.notes[index-2])
+       .filter(([title])=>title!=='12/19 · 隔夜逐筆補齊')
+       .forEach(([title,text])=>note(title,text));
+     return;
    }
-   if(index>=2){(index===2&&data.plainCombo?data.plainCombo:index===3&&data.plainForward?data.plainForward:data.notes[index-2]).forEach(([title,text])=>note(title,text));return}
-   if(!index){
-     el(body,'h2','其他策略怎麼操作？');
-     el(body,'p','只做紙上試算。點選下方策略看進出場條件。');
-     const picks=el(body,'div','','stActions');
-     for(const [name,id] of data.cards){
-       const btn=el(picks,'button',name);
-       btn.onclick=()=>{const target=root.querySelector('[data-guide="'+id+'"]');if(!target)return;target.scrollIntoView({block:'start'});};
-     }
+   el(body,'h2','策略總覽');
+   el(body,'p','展開看操作規則。逐筆盈虧收在歷史回測。');
+   const actions=el(body,'div','','stActions');
+   for(const [title,open] of [['全部展開',true],['全部收合',false]]){
+     el(actions,'button',title).onclick=()=>body.querySelectorAll('.stOverview').forEach(box=>box.open=open);
    }
-   if(data.night){
-     el(body,'h2','夜盤觀察');
-     el(body,'small','2026 歷史觀察 · 看清毛點與扣費後淨點');
-     for(const [title,unit,value,why,detail] of data.night){
-       const card=index?group(body,title+' · '+(unit.includes('淨')?'淨 ':'毛 ')+value):el(body,'article'), line=el(card,'div','','stLine');
-       el(line,'h2',title);el(line,'span',value,'stValue');
-       el(card,'small',unit);el(card,'p',why);
-       const box=index?card:el(card,'details');
-       if(!index)el(box,'summary','成本與對照');
-       el(box,'p',detail);
-     }
+   for(const [name,id,why,rule,period,count,net] of data.cards){
+     if(id==='R141')continue;
+     const card=group(body,name+' · '+net+' 元');
+     card.classList.add('stOverview');
+     el(card,'small',id+' · '+count+' 筆 · '+period);
+     if(data.manual?.[id])guide(card,id);
+     else el(card,'p',rule);
+     el(card,'p',why);
+     if(id==='R117'&&data.r117Review)explain(card,'R165 同星期對照',data.r117Review);
    }
-   el(body,'h2',index?'微台一口 · 成本與跨期比較':'微台一口');
-   if(index)el(body,'p','展開看扣掉最佳幾筆、排除 2026 或加倍成本後，還剩多少。');
-   el(body,'small','歷史淨額 · 新台幣　每邊 50 元、滑價 1 點、稅率 0.002%');
-   for(const [name,id,why,rule,period,count,net,doubled,pre,drop] of data.cards){
-     const card=index?group(body,name+' · '+net+' 元'):el(body,'article'),line=el(card,'div','','stLine');
-     const nameBox=el(line,'div');
-     el(nameBox,'h2',name);el(nameBox,'small',id+' · '+count+' 筆');
-     el(line,'span',net,'stValue');
-     el(card,'small',period.replace(/(\d{4}-\d{2}-\d{2})–/,'$1 至 '));
-     if(!index&&data.manual?.[id]){card.dataset.guide=id;guide(card,id);continue}
-     if(!index)el(card,'p',why);
-     const box=index?card:el(card,'details');
-     if(!index)el(box,'summary','怎麼操作與何時跳過');
-     el(box,'p',rule);if(index)el(box,'p',why);
-     const number=v=>Number(v.replaceAll(',','').replace('−','-').split(' ').pop());
-     const scale=Math.max(1,...[net,doubled,pre,drop].map(x=>Math.abs(number(x))||0));
-     for(const [k,v] of [['雙倍成本',doubled],['排除 2026',pre],['去最佳交易',drop]]){
-       const row=el(box,'div','','stLine');
-       el(row,'small',k);el(row,'b',v);
-       if(index&&Number.isFinite(number(v))){
-         const bar=el(box,'div','','stBar'), fill=el(bar,'i');
-         fill.style.width=Math.abs(number(v))*100/scale+'%';
-         if(number(v)<0)fill.style.background='var(--dn)';
-       }
-     }
+   for(const [title,unit,value,why,detail] of data.night||[]){
+     const card=group(body,title);
+     card.classList.add('stOverview');
+     el(card,'small',unit+' · '+value);
+     el(card,'p',why);el(card,'p',detail);
    }
  }
- ['總覽','回測','組合','前瞻','進度'].forEach((title,i)=>{
+ ['總覽','歷史回測','組合','前瞻','進度'].forEach((title,i)=>{
    const b=el(tabs,'button',title);b.onclick=()=>draw(i);
  });
  function localClock(now,zone){
