@@ -387,7 +387,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
     <summary>其他策略與資料狀態</summary>
     <dl>
       <dt>月初前三日</dt><dd>已接入歷史回測的自動模擬紀錄。較早樣本表現不佳，維持紙上觀察。</dd>
-      <dt>次晨放空</dt><dd>每個交易日開盤前，比較前一交易日上市當沖賣出總額 ÷ 買進總額 − 1，是否低於此前 60 個交易日的第 10 百分位。規則為 09:01 模擬放空，逆向 0.5% 停損、最晚 11:30 平倉。尚待接上盤前確認。</dd>
+      <dt>次晨放空</dt><dd>讀取證交所當沖統計後，將前一交易日和此前 60 個交易日比較。核到的訊號和未觸發結果請看上方提醒。</dd>
       <dt>S1 夜盤壓縮突破</dt><dd>需要持續看盤，目前保留為研究觀察。</dd>
     </dl>
     <button type="button" id="openStrategyRecords">查看策略與回測 →</button>
@@ -779,7 +779,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <li>活躍度：在同市場內的綜合排名，1.00是最活躍。</li>
 <li>量能比：近5日均額除以近20日均額。</li><li>波動：近20日日報酬標準差。</li></ul>
 <p>本頁是研究整理，不是買賣建議。</p></div></main></section>
-<!-- C02 snapshot: 2026-12-19 05:00 · 月初逐筆模擬 -->
+<!-- C02 snapshot: 2026-12-19 05:00 · 2026-12-21 次晨放空核驗 -->
 <section class="pg" id="p5"><main>
 <style>
 #p5{font-variant-numeric:tabular-nums}
@@ -954,6 +954,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const help=group(card,'怎麼看券商 App？');
    explain(help,'① 看小台，不看美股指數','用小台近月的 5 分 K。美東正常盤 09:30，台灣夏令 21:30、冬令 22:30。休市或沒有夜盤就跳過。');
    explain(help,'② 等收盤確認',clock(35)+' 到 '+clock(105)+'，只看第一次收在半小時最高價之上的 5 分 K。盤中碰到不算。');
+   explain(help,'試算例子','開盤 38,450、前半小時最高 38,500、最低 38,250，振幅為 250 點。若 5 分 K 收在 38,550，價格超過上緣 50 點。還要通過當晚門檻。');
    explain(help,'③ 只做模擬','條件都符合才在下一分鐘模擬買一口微台，60 分鐘後出場。已有原隔夜、缺價或來不及就跳過。');
  }
  function delayTable(parent){
@@ -1135,6 +1136,29 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      }
    }
    card('凌晨反向 · 微台',morning,early?.through);
+   const month=data?.r117?.find(r=>r.day===day);
+   if(month&&exchangeDay==='open'){
+     const monthAction=clock<'08:59'?'日曆候選 · 08:59 紙上觀察':'進場時點已過 · 等待結算';
+     card('月初前三日 · 第 '+month.ordinal+' 日','原規則 08:59 模擬做多，逆向 0.5% 停損，最晚 11:30 平倉。盈虧到歷史回測查看。',null,monthAction);
+   }
+   if(exchangeDay==='open'){
+     const short=data?.r140?.day===day?data.r140:null;
+     const state=short?.state;
+     let action='先不進場 · 公告待核', description='前一交易日的當沖統計和此前 60 個交易日尚待核對。';
+     if(state==='no_signal'){
+       action='不進場 · 未達放空門檻';
+       const pct=v=>(100*v).toFixed(4)+'%';
+       description='來源 '+short.source+' 的當沖毛報酬 '+pct(short.value)+'，放空條件須低於 '+pct(short.threshold)+'。';
+     }else if(state==='hit'){
+       action=clock<'09:01'?'符合紙上放空條件':'進場時點已過 · 不追單';
+       description='原規則 09:01 模擬放空，逆向 0.5% 停損，最晚 11:30 平倉。盈虧會記到歷史回測。';
+     }else if(state==='settlement'){
+       action='不進場 · 結算日';description='次晨放空規則排除期貨結算日。';
+     }else if(state==='late'){
+       action='不進場 · 未能在 08:55 前確認';description='盤前缺少完整可核對的資料。';
+     }
+     card('次晨放空 · 微台',description,null,action);
+   }
    const orb=data?.orb;
    const usDay=data?.usDays?.[nyDay];
    const through=orb?.through;
