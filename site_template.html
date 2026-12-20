@@ -317,20 +317,59 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .pcl{display:flex;gap:10px;align-items:flex-start;margin:4px 0}.pcl .k{flex:none;padding-top:7px;color:var(--mu);font-size:13px}.pcs{display:flex;flex-wrap:wrap;gap:6px}.pck{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;padding:5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:15px}.pck b{font-family:var(--cjk);font-weight:600}.pck small{color:var(--mu);font-size:12px}
 .oldt{flex:none;font-size:12px;font-weight:600;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:0 6px;margin-left:auto;margin-right:8px}.oldn{color:var(--mu);font-size:13px;border-left:3px solid var(--ln);padding-left:8px}
 .oth{margin:14px 0}.oth>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px dashed var(--ln);border-radius:10px;color:var(--mu);font-size:14px;list-style:none}.oth>summary::-webkit-details-marker{display:none}.oth[open]>summary{margin-bottom:10px}
-#todayPane{display:none;padding:10px 0 16px;overflow-wrap:anywhere}
+#rules .seg{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  margin:8px 0 0;padding:3px;gap:3px;overflow:visible;
+  background:var(--sf2);border:1px solid var(--ln);border-radius:12px;
+}
+#rules .seg .chip{
+  position:relative;justify-content:center;align-items:center;
+  gap:3px;min-width:0;min-height:44px;padding:4px 1px;
+  border:0;border-radius:8px;background:transparent;
+  font-weight:600;line-height:1.15;white-space:nowrap;
+}
+#rules .seg .chip span{font-size:clamp(12px,3.4vw,14px)}
+#rules .seg .chip small{margin:0;font-size:clamp(10px,2.8vw,12px)}
+#rules .seg .chip small:empty{display:none!important}
+#rules .seg .chip[aria-pressed="true"]{background:var(--sf);color:var(--ink);box-shadow:0 0 0 1px var(--ln)!important}
+#rules .seg .chip[aria-pressed="true"]::after{
+  content:"";position:absolute;bottom:3px;left:calc(50% - 8px);
+  width:16px;height:2px;border-radius:2px;background:var(--sig);
+}
+#rules .seg .chip:focus-visible,#todayPane button:focus-visible,#todayPane summary:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+#todayPane{display:none;padding:14px 0 16px;overflow-wrap:anywhere}
 #p1.todaymode #todayPane{display:block}
 #p1.todaymode :is(#mkt,#grp,#cnt,#list,#tabnote,#stale,.bar){display:none!important}
-#todayPane h2{font-size:18px;margin:0 0 5px}#todayPane p{margin:5px 0}
-#todayPane article{padding:14px;margin:10px 0;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+#todayPane .alertIntro{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+#todayPane h2{font-size:19px;margin:0}
+#todayPane h3{font-size:16px;margin:0 0 5px}
+#todayPane p{margin:5px 0;line-height:1.55}
+#todayPane article{padding:13px 14px;margin:9px 0;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
 #todayPane time,#todayPane .through{color:var(--mu);font-size:13px}
-@media(max-width:380px){#rules .seg .chip{padding-inline:8px}}
+#todayPane .alertResearch{margin-top:12px;border-top:1px solid var(--ln)}
+#todayPane .alertResearch summary{cursor:pointer;padding:12px 4px;color:var(--ink);font-size:14px;font-weight:600}
+#todayPane .alertResearch dl{margin:0 4px 8px;font-size:14px}
+#todayPane .alertResearch dt{font-weight:600;margin-top:9px}
+#todayPane .alertResearch dd{margin:3px 0;color:var(--mu);line-height:1.5}
+#todayPane .alertResearch button{padding:8px 4px;min-height:44px;background:none;border:0;color:var(--sig);font-size:14px;font-weight:600;cursor:pointer}
 </style>
 </head><body>
 <header><div class="top"><h1><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--ln)" stroke-width="1.5"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--ln)" stroke-width="1.5"/><g class="sweep"><path d="M13 13 L13 1.5 A11.5 11.5 0 0 1 23.2 7.6 Z" fill="var(--sig)" opacity=".28"/><line x1="13" y1="13" x2="13" y2="1.5" stroke="var(--sig)" stroke-width="2" stroke-linecap="round"/></g><circle cx="17.6" cy="6.4" r="2" fill="var(--up)"/><circle cx="13" cy="13" r="1.8" fill="var(--sig)"/></svg>強勢股雷達</h1><div class="sub" id="sub"></div></div><div id="alert" hidden></div><div id="night" hidden></div><div id="rules"></div></header>
 <section class="pg on" id="p1">
 <div class="bar"><input id="q" type="search" placeholder="搜尋代號、名稱或產業" aria-label="搜尋"></div>
 <div style="padding:0 16px"><div class="tabnote" id="tabnote" hidden></div></div>
-<main><div class="nt warn" id="stale" hidden></div><div class="mkt" id="mkt"></div><div class="grp" id="grp"></div><div class="cnt n" id="cnt"></div><div id="list"></div><div id="todayPane" aria-label="今日策略"></div><div id="ovpage"><p class="empty">讀取中…</p></div></main></section>
+<main><div class="nt warn" id="stale" hidden></div><div class="mkt" id="mkt"></div><div class="grp" id="grp"></div><div class="cnt n" id="cnt"></div><div id="list"></div><section id="todayPane" aria-label="策略提醒">
+  <div id="todayStatus"></div>
+  <details class="alertResearch">
+    <summary>其他策略與資料狀態</summary>
+    <dl>
+      <dt>月初前三日</dt><dd>待核對事前交易日曆與可用行情。</dd>
+      <dt>次晨放空</dt><dd>待接入並保存前一日的當沖公告。</dd>
+      <dt>S1 夜盤壓縮突破</dt><dd>需要持續看盤，目前保留為研究觀察。</dd>
+    </dl>
+    <button type="button" id="openStrategyRecords">查看策略與回測 →</button>
+  </details>
+</section><div id="ovpage"><p class="empty">讀取中…</p></div></main></section>
 <section class="pg" id="p2"><main>
 <div class="rsb"><input id="rq" type="search" placeholder="搜尋，例如 停損、營收" aria-label="搜尋研究"><button type="button" id="rall">全部展開</button></div><p class="rn" id="rn"></p><p class="rn">上面是目前結論和還在用的撿跌深依據；其他研究收在最下面，搜尋會一起找。</p>
 <div class="doc"><h2>目前結論（到第 80 輪）</h2>
@@ -705,7 +744,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <div class="doc"><h2>資料與更新</h2>
 <p>行情來自證交所與櫃買中心每日收盤資料。每個交易日由 cron-job.org 在 15:07、18:50、22:15 觸發 GitHub 自動抓取並重新計算（融資資料晚上才有）；05:13 夜盤、08:47 盤中收集也一樣。漏跑會自動發 Telegram 提醒。清單包含近20日平均成交額1,000萬元以上、已有60日行情的上市櫃普通股。</p>
 <h2>分頁</h2>
-<ul><li>上面一排：<b>今日</b>（預設，當天策略觀察）、<b>隔夜</b>（隔夜微台：每天要不要買、每天輸贏、每月績效；本金和實際成交只存在你的手機）、<b>月選</b>（每月換股的 5 檔，唯一回測長期贏 0050 的；下面接著顯示上一期的績效）、<b>自選</b>、<b>全部</b>。可轉債分頁 11/24 拿掉（突破轉換價沒有回測根據；個股詳細資料仍顯示可轉債資訊，公告回補後再檢驗）。</li>
+<ul><li>上面一排：<b>策略提醒</b>（預設，顯示已接入資料的策略狀態）、<b>隔夜</b>（隔夜微台：每天要不要買、每天輸贏、每月績效；本金和實際成交只存在你的手機）、<b>月選</b>（每月換股的 5 檔，唯一回測長期贏 0050 的；下面接著顯示上一期的績效）、<b>自選</b>、<b>全部</b>。可轉債分頁 11/24 拿掉（突破轉換價沒有回測根據；個股詳細資料仍顯示可轉債資訊，公告回補後再檢驗）。</li>
 <li>下面「觀察」是看盤用的名單：強勢排行（每天重算的前 20 名）、剛起漲（第一根大漲、量不足後放量、新進前 20），大跌時多一個撿跌深。這些回測都沒有穩定贏 0050，不是買進訊號。</li><li>Telegram 通知：月選換股（每月一次）、月選週報（每週五收盤後）、上市空頭家數第一次衝上 800、撿跌深（空頭家數第一次到 750 那天通知前 3、第 19 天提醒隔天收盤賣）、月選持股盤中碰跌停／收跌停／被列處置（資訊提醒，不是賣出訊號：回測裡大跌時賣掉換 0050 反而較差）。第一根大漲、可轉債通知 11/24 停用。隔夜微台（12/07 起）：早上說今天要不要買、要不要開盤平倉；週一～週三中午提醒 13:40 前買；下午報昨晚的結果。</li></ul>
 <h2>各欄位</h2>
 <ul><li>第一根大漲（v2）：今天漲9%以上、前10個交易日都沒有漲9%以上（第一根漲停），今天成交額至少2,000萬、前20日平均至少300萬。代表剛發動，不代表比較值得買。</li>
@@ -778,7 +817,8 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <p>歷史模擬，未實際下單。</p>
 <script>
 (()=>{
- const todayPane=document.getElementById('todayPane');
+ const todayStatus=document.getElementById('todayStatus');
+ document.getElementById('openStrategyRecords').onclick=()=>document.querySelector('nav [data-p="p5"]').click();
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
  body=root.querySelector('#stBody'), msg=root.querySelector('#stMsg');
  const el=(parent,tag,text='',cls='')=>{
@@ -969,12 +1009,14 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const [nyDay,nyClock]=localClock(now,'America/New_York');
    const weekday=d=>new Date(d+'T12:00:00Z').getUTCDay();
    const weekend=d=>[0,6].includes(weekday(d));
-   todayPane.replaceChildren();
-   const date=el(todayPane,'time',day+'（台北時間）');
+   todayStatus.replaceChildren();
+   const intro=el(todayStatus,'div','','alertIntro');
+   el(intro,'h2','策略提醒');
+   const date=el(intro,'time',day+'（台北）');
    date.dateTime=day;
    const card=(title,status,through)=>{
-     const row=el(todayPane,'article');
-     el(row,'h2',title);
+     const row=el(todayStatus,'article');
+     el(row,'h3',title);
      el(row,'p',status);
      if(through)el(row,'p','行情截至 '+through+'（台北）','through');
    };
@@ -1015,7 +1057,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
        night=status[orb.state]||night;
      }
    }
-   card('S2 · 小台',night,through);
+   card('S2 夜盤突破 · 小台觀察',night,through);
  }
  drawToday();
  window.addEventListener('focus',drawToday);
@@ -1040,7 +1082,7 @@ const PMAX=META.bear?Math.max(...META.bear.h.slice(-10)):0,PANIC=PMAX>=750,DEEPP
 const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2),sgn=v=>(v>0?"+":v<0?"−":"")+Math.abs(v),cl=v=>v>0?"up":v<0?"dn":"";
 const HOT=s=>!!s.h,PK=s=>!!s.e,fx=(v,d)=>v==null?"—":v.toFixed(d);const DEEP=s=>s.d20!=null&&s.d20<=-20;
 const WC=k=>((META.detect||{})[k]||[]).map(x=>{const m=String(x).match(/（(\w+)）$/);return m?m[1]:x}),WSET=new Set(["BD","D","B","C"].flatMap(WC));
-const RL={TODAY:["今日",()=>false],M:["月選",s=>!!s.m20],O:["隔夜",s=>false],T:["強勢排行",s=>!!s.tdr],W:["剛起漲",s=>WSET.has(s.t)],...(META.pday&&META.pday.ok?{D:["撿跌深",s=>!!s.ts]}:{}),F:["自選",s=>FAV.has(s.t)],ALL:["全部",s=>true]};
+const RL={TODAY:["策略提醒",()=>false],M:["月選",s=>!!s.m20],O:["隔夜",s=>false],T:["強勢排行",s=>!!s.tdr],W:["剛起漲",s=>WSET.has(s.t)],...(META.pday&&META.pday.ok?{D:["撿跌深",s=>!!s.ts]}:{}),F:["自選",s=>FAV.has(s.t)],ALL:["全部",s=>true]};
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
 function saveFav(){try{localStorage.setItem("fav",JSON.stringify([...FAV]))}catch(e){}}
 const kurl=s=>"https://tw.stock.yahoo.com/quote/"+s.t+(s.mk==="櫃"?".TWO":".TW")+"/technical-analysis";
