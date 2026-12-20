@@ -784,7 +784,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
  const el=(parent,tag,text='',cls='')=>{
    const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
  };
- let data,active=0,dayCalendar=[];
+ let data,active=0;
  const values={};
  function inputRow(parent,id,title){
    const row=el(parent,'div','','stField');
@@ -979,11 +979,12 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      if(through)el(row,'p','行情截至 '+through+'（台北）','through');
    };
    const early=data?.early;
-   const exchangeDay=dayCalendar.find(entry=>entry.d===day);
+   const exchangeDay=data?.twDays?.[day];
    let morning='尚未取得今日完整的微台凌晨行情。';
    if(weekend(day))morning='週末，無日盤觀察。';
-   else if(exchangeDay?.a==='休市')morning='期交所日盤休市。';
-   else if(!exchangeDay)morning='等待核對今日的期交所交易日曆。';
+   else if(exchangeDay==='closed')morning='期交所日盤休市。';
+   else if(exchangeDay!=='open')morning='等待核對今日的期交所交易日曆。';
+   else if(weekday(day)===1)morning='週一開盤前沒有凌晨盤。';
    else if(clock<'05:00')morning='等待 05:00 凌晨資料收齊。';
    else if(clock>='09:01')morning='09:01 的觀察時間已過。';
    else if(early?.day===day && early.count===300){
@@ -1017,10 +1018,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    card('S2 · 小台',night,through);
  }
  drawToday();
- document.addEventListener('radar:exchange-calendar',event=>{
-   dayCalendar=Array.isArray(event.detail)?event.detail:[];
-   drawToday();
- });
  window.addEventListener('focus',drawToday);
  setInterval(drawToday,30_000);
  function loadSnapshot(x){
@@ -1121,7 +1118,7 @@ function rs(v){return v==null?"—":`<b class="${cl(v)}">${sg(v)}%</b>`}
 function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div class="pdh"><span>這波恐慌</span><span class="n">${P.t0} 第一次到 750　空頭 ${P.bear}</span></div><div class="pdn"><b class="n">第 ${P.n} 天</b><span class="lb">${P.ok?"可以選（第 1～5 天）":"只觀察，不買（研究：第 1～5 天選才有效）"}</span></div><div class="pdbar"><i style="width:${Math.min(100,P.n/20*100).toFixed(0)}%;background:${P.ok?"var(--sig)":"var(--mu)"}"></i></div><div class="pdf"><span>第一天選的前 3：${P.t0} 隔天開盤買，${P.exit_est?"約 ":""}${P.exit} 收盤賣（第 20 個交易日）</span></div>${(META.pwave||[])[1]?`<div class="pdx">第二次碰到 750：${META.pwave[1].d}（只有那一天選才算；歷史上 750 只發生過 1 次，證據很少）。新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`:`<div class="pdx">新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`}</div>`}
 // 12/07：隔夜微台獨立分頁（雷達頁上排「隔夜」，和月選同一層）。資料 docs/overnight.json（tools/overnight.py）。本金、實際成交只存在這支手機。
 let OVJ=null;
-function ovn(){fetch("lt.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.LTJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("tonight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.TNJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;document.dispatchEvent(new CustomEvent('radar:exchange-calendar',{detail:J.cal}));ovnR()}).catch(()=>{const e=$("ovpage");if(e)e.innerHTML=`<p class="empty">隔夜微台資料讀不到，稍後重新整理。</p>`})}
+function ovn(){fetch("lt.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.LTJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("tonight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.TNJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;ovnR()}).catch(()=>{const e=$("ovpage");if(e)e.innerHTML=`<p class="empty">隔夜微台資料讀不到，稍後重新整理。</p>`})}
 // 12/16：大戶訊號（觀察，不下單）：大戶多單少到歷史最低 20% 才出現；出現後觀察 20 個交易日的台指期表現
 function ltH(){const L=window.LTJ;if(!L)return"";const c=L.cur,md=s=>String(s).slice(5).replace("-","/"),cl=v=>v>0?"up":v<0?"dn":"",pct=v=>v==null||v===""?"—":(v>0?"+":v<0?"−":"")+Math.abs(+v).toFixed(1)+"%";
  const st=c?(c.exit_d?`${md(c.sig_d)} 出現，觀察到 ${md(c.exit_d)}${c.now!=null?`，目前 ${pct(c.now)}`:""}`:`${md(c.sig_d)} 出現，${c.entry_d?md(c.entry_d)+" 起":"明天起"}觀察 20 個交易日`):"目前沒有出現";
