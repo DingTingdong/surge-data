@@ -348,6 +348,12 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #todayPane time,#todayPane .through{color:var(--mu);font-size:13px}
 #todayPane .alertResearch{margin-top:12px;border-top:1px solid var(--ln)}
 #todayPane .alertResearch summary{cursor:pointer;padding:12px 4px;color:var(--ink);font-size:14px;font-weight:600}
+#todayPane #s2ManualBody{padding:4px 12px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+#todayPane #s2ManualBody .stField{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,38%);gap:8px;align-items:center;margin:8px 0;font-size:14px}
+#todayPane #s2ManualBody input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:6px 8px;text-align:right;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px}
+#todayPane #s2ManualBody input:focus-visible{outline:2px solid var(--sig);outline-offset:1px}
+#todayPane #s2ManualBody .stResult{padding:8px 9px;border-radius:6px;background:var(--sf2);font-size:14px}
+#todayPane #s2ManualBody .stTitle{font-weight:700}
 #todayPane .alertResearch dl{margin:0 4px 8px;font-size:14px}
 #todayPane .alertResearch dt{font-weight:600;margin-top:9px}
 #todayPane .alertResearch dd{margin:3px 0;color:var(--mu);line-height:1.5}
@@ -360,11 +366,15 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <div style="padding:0 16px"><div class="tabnote" id="tabnote" hidden></div></div>
 <main><div class="nt warn" id="stale" hidden></div><div class="mkt" id="mkt"></div><div class="grp" id="grp"></div><div class="cnt n" id="cnt"></div><div id="list"></div><section id="todayPane" aria-label="策略提醒">
   <div id="todayStatus"></div>
+  <details class="alertResearch" id="s2Manual">
+    <summary>S2 · 券商 App 價格試算</summary>
+    <div id="s2ManualBody"></div>
+  </details>
   <details class="alertResearch">
     <summary>其他策略與資料狀態</summary>
     <dl>
-      <dt>月初前三日</dt><dd>待核對事前交易日曆與可用行情。</dd>
-      <dt>次晨放空</dt><dd>待接入並保存前一日的當沖公告。</dd>
+      <dt>月初前三日</dt><dd>日期可先排，較早樣本表現不佳，目前只保留觀察。</dd>
+      <dt>次晨放空</dt><dd>每個交易日開盤前，比較前一交易日上市當沖賣出總額 ÷ 買進總額 − 1，是否低於此前 60 個交易日的第 10 百分位。規則為 09:01 模擬放空，逆向 0.5% 停損、最晚 11:30 平倉。尚待接上盤前確認。</dd>
       <dt>S1 夜盤壓縮突破</dt><dd>需要持續看盤，目前保留為研究觀察。</dd>
     </dl>
     <button type="button" id="openStrategyRecords">查看策略與回測 →</button>
@@ -818,6 +828,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 <script>
 (()=>{
  const todayStatus=document.getElementById('todayStatus');
+ const s2Manual=document.getElementById('s2ManualBody');
  document.getElementById('openStrategyRecords').onclick=()=>document.querySelector('nav [data-p="p5"]').click();
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
  body=root.querySelector('#stBody'), msg=root.querySelector('#stMsg');
@@ -841,29 +852,9 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    el(parent,'p',label,'stTitle');el(parent,'p',info);
  }
  function guide(card,id){
-   const [type,first,action,skip,mode,threshold]=data.manual[id];
+   const [type,first,action,skip]=data.manual[id];
    el(el(card,'div','','stTags'),'span',type,'stLabel');
    explain(card,'先看什麼',first);explain(card,'模擬進出',action);explain(card,'何時跳過',skip);
-   if(mode==='none')return;
-   const reverse=mode==='reverse';
-   el(card,'p',reverse?'試算凌晨漲跌幅':'試算停損價','stTitle');
-   const a=inputRow(card,id+'a',reverse?'00:00 開盤':'假設進場價');
-   const b=reverse?inputRow(card,id+'b','04:59 收盤'):null;
-   const out=el(card,'p','','stResult');out.setAttribute('role','status');
-   const update=()=>{
-     const x=a.valueAsNumber,y=b?.valueAsNumber;
-     if(!Number.isSafeInteger(x)||x<=0||(reverse&&(!Number.isSafeInteger(y)||y<=0))){
-       out.textContent=reverse?'輸入兩個正整數價格，檢查漲跌方向。':'輸入整數點位。只試算風險，不判定今天能否進場。';return;
-     }
-     if(reverse){
-       const diff=y-x,ok=Math.abs(diff)*10000>=x*Math.round(threshold*10000);
-       out.textContent='漲跌 '+(100*diff/x).toFixed(4)+'% · '+(ok?(diff>0?'達放空門檻':'達做多門檻')+'。仍需確認分鐘資料完整。':'未達門檻，跳過。');
-     }else{
-       const distance=Math.ceil(x*Math.round(threshold*10000)/10000);
-       out.textContent='停損距離 '+distance+' 點，參考價 '+(mode==='long'?x-distance:x+distance)+' 點。整點進位估算，跳空可能更差。';
-     }
-   };
-   a.oninput=update;if(b)b.oninput=update;update();
  }
  function keepNumbers(){
    for(const node of body.querySelectorAll('p,small,summary')){
@@ -873,7 +864,16 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      node.replaceChildren();chunks.forEach((v,i)=>i%2?el(node,'span',v,'stNum'):node.append(v));
    }
  }
- function nightPlan(note){
+ function taipeiStamp(text){
+   if(typeof text!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(text))return NaN;
+   return Date.parse(text.replace(' ','T')+':00+08:00');
+ }
+ function s2Exit(stamp){
+   return localClock(new Date(stamp+60*60000),'Asia/Taipei').join(' ');
+ }
+ function drawS2Manual(){
+   const card=s2Manual;
+   card.replaceChildren();
    const now=new Date();
    const fmt=(d,zone,opts)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,...opts}).format(d);
    const tw='Asia/Taipei';
@@ -881,11 +881,16 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    const noon=new Date(day+'T12:00:00Z');
    const dst=fmt(noon,'America/New_York',{hour:'2-digit',hourCycle:'h23'})==='08';
    const clock=i=>fmt(new Date(+noon+((dst?90:150)+i)*60000),tw,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-   const card=note('S2 · 券商 App 價格試算','看小台夜盤。台灣時間 '+clock(0)+' 開始，'+clock(30)+' 記下前半小時的最高和最低價。',true);
-   const [start,lo,hi,min,max]=data.bounds;
-   const ok=data.session===day&&start===clock(0)&&![0,6].includes(noon.getUTCDay());
-   el(card,'p',ok?'開盤需在 '+lo+' 至 '+hi+' 點，半小時振幅需在 '+min+' 至 '+max+' 點。':'目前只能試算。缺本夜盤門檻，不判定進場。','stResult');
-   const fields=['美股開盤時的小台價','前半小時最高','前半小時最低','最新 5 分 K 收盤'].map((title,i)=>inputRow(card,day+i,title));
+   el(card,'p','看小台夜盤，台灣時間 '+clock(0)+' 開始，'+clock(30)+' 記下前半小時的最高和最低價。');
+   const [start,lo,hi,min,max]=data?.bounds||[];
+   const ok=data?.session===day&&start===clock(0)&&data.usDays?.[day]==='open'&&data.twDays?.[day]==='open';
+   el(card,'p',ok?'開盤需在 '+lo+' 至 '+hi+' 點，半小時振幅需在 '+min+' 至 '+max+' 點。':'當晚門檻或交易日尚未核對，目前可試算振幅與突破價。','stResult');
+   const fields=['美股開盤時的小台價','前半小時最高','前半小時最低','首根突破的 5 分 K 收盤價'].map((title,i)=>inputRow(card,day+i,title));
+   const timeRow=el(card,'label','','stField');
+   el(timeRow,'span','這根 K 的台北收盤時間');
+   const barTime=el(timeRow,'input');
+   barTime.type='time';barTime.step=300;barTime.value=values[day+'bar']||'';
+   barTime.addEventListener('input',()=>{values[day+'bar']=barTime.value;update()});
    const status=el(card,'p','','stResult');status.setAttribute('role','status');
    const update=()=>{
      const prices=fields.map(x=>x.valueAsNumber),[o,h,l,c]=prices;
@@ -894,13 +899,26 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      }
      if(h<o||o<l){status.textContent='請核對價格。開盤應介於最高與最低之間。';return}
      const hint='振幅 '+(h-l)+' 點。'+(Number.isSafeInteger(c)&&c>0?(c>h?'收盤已高於 '+h+' 點。':'收盤尚未突破 '+h+' 點。'):'等 5 分 K 收盤高於 '+h+' 點。');
-     const stale=Date.now()-now.getTime()>600000||Date.now()<now.getTime();
-     status.textContent=hint+(!ok?'僅試算，缺當晚門檻。':stale?'請重新開啟總覽核對時間。':
+     const [nyDate,nyTime]=localClock(new Date(),'America/New_York');
+     const within=nyDate===day&&nyTime>='10:05'&&nyTime<='11:15';
+     status.textContent=hint+(!ok?'僅試算，缺已核對的當晚門檻。':!within?'目前在觀察時段外。':
        o<lo||o>hi?'開盤不符，跳過。':h-l<min||h-l>max?'振幅不符，跳過。':
-       Number.isSafeInteger(c)&&c>h?'價格條件符合。需另核對時段、首度突破與空手狀態。':'');
+       Number.isSafeInteger(c)&&c>h?'價格條件符合。需核對這是首次突破及當時的部位。':'');
+     if(ok&&Number.isSafeInteger(c)&&c>h&&o>=lo&&o<=hi&&h-l>=min&&h-l<=max){
+       const opened=taipeiStamp(day+' '+clock(0));
+       if(!barTime.value){status.textContent+=' 填入這根 K 的收盤時間可算預定出場。';return}
+       const raw=taipeiStamp(day+' '+barTime.value);
+       const bar=raw<opened?raw+86400000:raw;
+       const elapsed=(bar-opened)/60000;
+       if(!Number.isFinite(elapsed)||elapsed<35||elapsed>105||elapsed%5!==0){
+         status.textContent+=' 請填觀察時段內的 5 分 K 收盤時間。';return;
+       }
+       if(bar>Date.now()){status.textContent+=' 這根 K 尚未收盤。';return}
+       status.textContent+=' 若當時依規則模擬進場，預定出場 '+s2Exit(bar)+'（台北），晚進仍照原時間。';
+     }
    };
    fields.forEach(x=>x.oninput=update);update();
-   el(card,'small','行情截至 '+data.asof+' · 未接即時報價');
+   if(data?.asof)el(card,'small','網站行情截至 '+data.asof+'，手填價格只用於這次試算。');
    const help=group(card,'怎麼看券商 App？');
    explain(help,'① 看小台，不看美股指數','用小台近月的 5 分 K。美東正常盤 09:30，台灣夏令 21:30、冬令 22:30。休市或沒有夜盤就跳過。');
    explain(help,'② 等收盤確認',clock(35)+' 到 '+clock(105)+'，只看第一次收在半小時最高價之上的 5 分 K。盤中碰到不算。');
@@ -932,7 +950,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
      note(['策略總覽','回測結果','一口組合','前瞻觀察','研究進度'][index],'研究快照尚未就緒，請稍後重新整理。',true);
      return;
    }
-   if(data.bounds && index===0)nightPlan(note);
+
    if(index===1){
      const actions=el(body,'div','','stActions');
      for(const [title,open] of [['全部展開',true],['全部收合',false]]){
@@ -1022,29 +1040,34 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    };
    const early=data?.early;
    const exchangeDay=data?.twDays?.[day];
+   const earlyDirection=early?.day===day&&early.count===300?{short:'空方',long:'多方'}[early.state]:null;
    let morning='尚未取得今日完整的微台凌晨行情。';
    if(weekend(day))morning='週末，無日盤觀察。';
    else if(exchangeDay==='closed')morning='期交所日盤休市。';
    else if(exchangeDay!=='open')morning='等待核對今日的期交所交易日曆。';
    else if(weekday(day)===1)morning='週一開盤前沒有凌晨盤。';
    else if(clock<'05:00')morning='等待 05:00 凌晨資料收齊。';
-   else if(clock>='09:01')morning='09:01 的觀察時間已過。';
+   else if(clock>='10:01')morning='日盤策略時段已結束。';
+   else if(clock>='09:01')morning=earlyDirection?'09:01 進場時點已過。若當時已依規則進場，10:01 預定平倉。':'09:01 的觀察時間已過。';
    else if(early?.day===day && early.count===300){
      if(early.state==='flat')morning='凌晨漲跌未達 1%，今日無訊號。';
-     if(early.state==='short'||early.state==='long'){
-       morning='凌晨漲跌達門檻，09:01 觀察'+(early.state==='short'?'空方':'多方')+'，10:01 為研究出場時間。';
+     if(earlyDirection){
+       morning='凌晨漲跌達門檻，09:01 觀察'+earlyDirection+'，10:01 預定平倉。';
      }
    }
    card('凌晨反向 · 微台',morning,early?.through);
    const orb=data?.orb;
    const usDay=data?.usDays?.[nyDay];
    const through=orb?.through;
-   const age=typeof through==='string'?(now-Date.parse(through.replace(' ','T')+':00+08:00'))/60000:NaN;
+   const age=(now-taipeiStamp(through))/60000;
+   const signal=taipeiStamp(orb?.event);
+   const activeS2=orb?.day===nyDay&&orb.state==='hit'&&signal<=now&&now<signal+60*60000;
    let night='等待美股開盤後的小台行情。美東 10:05–11:15 觀察。';
    if(weekend(nyDay))night='美東週末，無正常盤觀察。';
    else if(usDay==='closed')night='美股正常盤休市。';
    else if(usDay==='special')night='美股交易時段異動，暫停觀察。';
    else if(usDay!=='open')night='等待核對美股交易日曆。';
+   else if(activeS2)night='小台已確認突破。若當時依規則做微台，預定出場 '+s2Exit(signal)+'（台北）。';
    else if(nyClock>'11:15')night='美東 11:15 的觀察時間已過。';
    else if(nyClock>='10:00'){
      night='尚未取得足夠且最新的小台行情。';
@@ -1057,9 +1080,13 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
        night=status[orb.state]||night;
      }
    }
-   card('S2 夜盤突破 · 小台觀察',night,through);
+   card('S2 夜盤突破 · 小台判斷、微台模擬',night,through);
  }
  drawToday();
+ drawS2Manual();
+ document.getElementById('s2Manual').addEventListener('toggle',event=>{
+   if(event.currentTarget.open)drawS2Manual();
+ });
  window.addEventListener('focus',drawToday);
  setInterval(drawToday,30_000);
  function loadSnapshot(x){
@@ -1067,7 +1094,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    if(!x||(x.night&&!x.night.every(r=>valid(r,5)))||typeof x.headline!=="string"||x.headline.length>60||!/^\d{4}\/\d{2}\/\d{2}$/.test(x.date)||!Array.isArray(x.cards)||!x.cards.length||
       !x.cards.every(r=>valid(r,10))||!Array.isArray(x.notes)||x.notes.length!==3||
       !x.notes.every(a=>Array.isArray(a)&&a.length&&a.every(r=>valid(r,2))))throw Error();
-   data=x;drawToday();msg.textContent='策略研究　'+x.date+' 快照 · 未接即時行情';draw(active);
+   data=x;drawToday();drawS2Manual();msg.textContent='策略研究　'+x.date+' 快照 · 未接即時行情';draw(active);
  }
  draw(0);
  /*STRATEGY_PREVIEW*/
