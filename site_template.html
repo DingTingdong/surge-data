@@ -367,7 +367,9 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #todayPane .alertResearch dl{margin:0 4px 8px;font-size:14px}
 #todayPane .alertResearch dt{font-weight:600;margin-top:9px}
 #todayPane .alertResearch dd{margin:3px 0;color:var(--mu);line-height:1.5}
-#todayPane .alertResearch button{padding:8px 4px;min-height:44px;background:none;border:0;color:var(--sig);font-size:14px;font-weight:600;cursor:pointer}
+#todayPane .historyLink{width:100%;min-height:44px;margin:8px 0 0;padding:9px 12px;text-align:left;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:9px;font-size:14px;font-weight:650;cursor:pointer}
+#todayPane .historyLink:hover,#todayPane .historyLink:focus-visible{border-color:var(--sig)}
+#todayPane .alertVerdict{display:block;font-weight:700;line-height:1.4}
 #p5 .stOverview{margin:9px 0}
 #p5 .stOverview>summary{padding:10px 1px;line-height:1.35}
 #p5 .stFilters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -392,6 +394,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
     <summary>S2 手動試算 · 用券商 App 的小台價格</summary>
     <div id="s2ManualBody"></div>
   </details>
+  <button type="button" class="historyLink" id="openStrategyRecords">查看逐筆歷史回測 →</button>
   <details class="alertResearch">
     <summary>其他策略與資料狀態</summary>
     <dl>
@@ -399,7 +402,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
       <dt>次晨放空</dt><dd>讀取證交所當沖統計後，將前一交易日和此前 60 個交易日比較。核到的訊號和未觸發結果請看上方提醒。</dd>
       <dt>S1 夜盤壓縮突破</dt><dd>需要持續看盤，目前保留為研究觀察。</dd>
     </dl>
-    <button type="button" id="openStrategyRecords">查看策略與回測 →</button>
   </details>
 </section><div id="ovpage"><p class="empty">讀取中…</p></div></main></section>
 <section class="pg" id="p2"><main>
@@ -851,7 +853,11 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 (()=>{
  const todayStatus=document.getElementById('todayStatus');
  const s2Manual=document.getElementById('s2ManualBody');
- document.getElementById('openStrategyRecords').onclick=()=>document.querySelector('nav [data-p="p5"]').click();
+ const openHistory=document.getElementById('openStrategyRecords');
+ openHistory.onclick=()=>{
+   document.querySelector('nav [data-p="p5"]').click();
+   draw(1);
+ };
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
  body=root.querySelector('#stBody'), msg=root.querySelector('#stMsg');
  const el=(parent,tag,text='',cls='')=>{
@@ -1132,53 +1138,74 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    el(intro,'h2','策略提醒');
    const date=el(intro,'time',day+'（台北）');
    date.dateTime=day;
-   const card=(title,status,through,verdict)=>{
+   const card=(title,verdict,detail,evidence)=>{
      const row=el(todayStatus,'article');
      el(row,'h3',title);
-     if(verdict)el(el(row,'p'),'strong',verdict);
-     el(row,'p',status);
-     if(through)el(row,'p','行情截至 '+through+'（台北）','through');
+     el(row,'strong',verdict,'alertVerdict');
+     el(row,'p',detail);
+     if(evidence)el(row,'p',evidence,'through');
    };
+   const records=Array.isArray(data?.history)?data.history:[];
+   const sameDayRecord=id=>records.find(row=>row.strategy===id&&row.signal?.slice(0,10)===day);
+   function dayResult(id,fallback,exit){
+     if(clock<exit)return fallback;
+     const row=sameDayRecord(id);
+     if(row?.state==='done'&&Number.isFinite(row.net)){
+       const amount=new Intl.NumberFormat('zh-TW',{signDisplay:'exceptZero',maximumFractionDigits:2});
+       return '模擬已結算 · '+amount.format(row.net)+' 元';
+     }
+     if(row?.state==='locked')return '同價或鎖停 · 待核';
+     if(row?.state==='missing')return '行情不足 · 待核';
+     if(row?.state==='calendar')return '交易日曆異動 · 待核';
+     return '出場時段已過 · 待結算';
+   }
    const early=data?.early;
    const exchangeDay=data?.twDays?.[day];
-   const earlyDirection=early?.day===day&&early.count===300?{short:'空方',long:'多方'}[early.state]:null;
-   let morning='尚未取得今日完整的微台凌晨行情。';
-   if(weekend(day))morning='週末，無日盤觀察。';
-   else if(exchangeDay==='closed')morning='期交所日盤休市。';
-   else if(exchangeDay!=='open')morning='等待核對今日的期交所交易日曆。';
-   else if(weekday(day)===1)morning='週一開盤前沒有凌晨盤。';
-   else if(clock<'05:00')morning='等待 05:00 凌晨資料收齊。';
-   else if(clock>='10:01')morning='日盤策略時段已結束。';
-   else if(clock>='09:01')morning=earlyDirection?'09:01 進場時點已過。若當時已依規則進場，10:01 預定平倉。':'09:01 的觀察時間已過。';
-   else if(early?.day===day && early.count===300){
-     if(early.state==='flat')morning='凌晨漲跌未達 1%，今日無訊號。';
-     if(earlyDirection){
-       morning='凌晨漲跌達門檻，09:01 觀察'+earlyDirection+'，10:01 預定平倉。';
-     }
+   const complete=early?.day===day&&early.count===300&&
+     taipeiStamp(early.through)>=taipeiStamp(day+' 04:59')&&taipeiStamp(early.through)<=now;
+   const direction=complete?{short:'放空',long:'做多'}[early.state]:null;
+   let morning='凌晨行情待齊', morningDetail='需要 00:00–05:00 的完整微台分鐘線。';
+   if(weekend(day)||exchangeDay==='closed'){
+     morning='休市 · 跳過';morningDetail='今天沒有日盤觀察時段。';
+   }else if(exchangeDay!=='open'){
+     morning='交易日曆待核';morningDetail='等待核對今天的期交所日曆。';
+   }else if(weekday(day)===1){
+     morning='週一 · 跳過';morningDetail='週一開盤前沒有凌晨盤。';
+   }else if(clock<'05:00'){
+     morning='等待 05:00';morningDetail='凌晨行情收齊後才判斷。';
+   }else if(direction){
+     morning=dayResult('B15',clock<'09:01'?'09:01 模擬'+direction:'進場時點已過','10:01');
+     morningDetail='凌晨漲跌達門檻。原定 09:01 '+direction+'，10:01 出場。';
+   }else if(complete&&early.state==='flat'){
+     morning='今天無訊號';morningDetail='微台凌晨漲跌未達 1%。';
+   }else if(clock>='09:01'){
+     morning='進場時點已過 · 行情待核';morningDetail='09:01 前所需的凌晨分鐘線未確認完整。';
    }
-   card('凌晨反向 · 微台',morning,early?.through);
+   card('凌晨反向 · 微台',morning,morningDetail,complete&&clock>='05:00'&&exchangeDay==='open'&&weekday(day)>1?'已核對 00:00–05:00 微台行情':null);
    const month=data?.r117?.find(r=>r.day===day);
    if(month&&exchangeDay==='open'){
-     const monthAction=clock<'08:59'?'日曆候選 · 08:59 紙上觀察':'進場時點已過 · 等待結算';
-     card('月初前三日 · 第 '+month.ordinal+' 日','原規則 08:59 模擬做多，逆向 0.5% 停損，最晚 11:30 平倉。盈虧到歷史回測查看。',null,monthAction);
+     const action=dayResult('R117',clock<'08:59'?'08:59 模擬做多':'進場時點已過','11:30');
+     card('月初前三日 · 第 '+month.ordinal+' 日',action,'原定 08:59 做多，逆向 0.5% 停損，最晚 11:30 出場。');
    }
    if(exchangeDay==='open'){
      const short=data?.r140?.day===day?data.r140:null;
      const state=short?.state;
-     let action='先不進場 · 公告待核', description='前一交易日的當沖統計和此前 60 個交易日尚待核對。';
+     let action='公告待核', detail='等待前一交易日的當沖統計和過去 60 個交易日資料。';
      if(state==='no_signal'){
-       action='不進場 · 未達放空門檻';
+       action='今天無放空訊號';
        const pct=v=>(100*v).toFixed(4)+'%';
-       description='來源 '+short.source+' 的當沖毛報酬 '+pct(short.value)+'，放空條件須低於 '+pct(short.threshold)+'。';
+       detail=short.source+' 的當沖毛報酬為 '+pct(short.value)+'；須低於 '+pct(short.threshold)+' 才觸發。';
      }else if(state==='hit'){
-       action=clock<'09:01'?'符合紙上放空條件':'進場時點已過 · 不追單';
-       description='原規則 09:01 模擬放空，逆向 0.5% 停損，最晚 11:30 平倉。盈虧會記到歷史回測。';
+       action=dayResult('R140',clock<'09:01'?'09:01 模擬放空':'進場時點已過','11:30');
+       detail='原定 09:01 放空，逆向 0.5% 停損，最晚 11:30 出場。';
      }else if(state==='settlement'){
-       action='不進場 · 結算日';description='次晨放空規則排除期貨結算日。';
-     }else if(state==='late'){
-       action='不進場 · 未能在 08:55 前確認';description='盤前缺少完整可核對的資料。';
+       action='結算日 · 跳過';detail='次晨放空排除期貨結算日。';
+     }else if(state==='late'||clock>='08:55'){
+       action='超過盤前核對時間 · 跳過';detail='需在 08:55 前確認完整資料。';
      }
-     card('次晨放空 · 微台',description,null,action);
+     const checked=taipeiStamp(short?.checkedAt?.slice(0,16).replace('T',' '));
+     const evidence=checked<=now?'統計核對時間 '+short.checkedAt.slice(11,16)+'（台北）':null;
+     card('次晨放空 · 微台',action,detail,evidence);
    }
    drawS2Status(now);
  }
