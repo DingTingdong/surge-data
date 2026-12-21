@@ -367,8 +367,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #todayPane .alertResearch dl{margin:0 4px 8px;font-size:14px}
 #todayPane .alertResearch dt{font-weight:600;margin-top:9px}
 #todayPane .alertResearch dd{margin:3px 0;color:var(--mu);line-height:1.5}
-#todayPane .historyLink{width:100%;min-height:44px;margin:8px 0 0;padding:9px 12px;text-align:left;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:9px;font-size:14px;font-weight:650;cursor:pointer}
-#todayPane .historyLink:hover,#todayPane .historyLink:focus-visible{border-color:var(--sig)}
 #todayPane .alertVerdict{display:block;font-weight:700;line-height:1.4}
 #p5 .stOverview{margin:9px 0}
 #p5 .stOverview>summary{padding:10px 1px;line-height:1.35}
@@ -394,7 +392,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
     <summary>S2 手動試算 · 用券商 App 的小台價格</summary>
     <div id="s2ManualBody"></div>
   </details>
-  <button type="button" class="historyLink" id="openStrategyRecords">查看逐筆歷史回測 →</button>
   <details class="alertResearch">
     <summary>其他策略與資料狀態</summary>
     <dl>
@@ -853,11 +850,6 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 (()=>{
  const todayStatus=document.getElementById('todayStatus');
  const s2Manual=document.getElementById('s2ManualBody');
- const openHistory=document.getElementById('openStrategyRecords');
- openHistory.onclick=()=>{
-   document.querySelector('nav [data-p="p5"]').click();
-   draw(1);
- };
  const root=document.getElementById('p5'), tabs=root.querySelector('.stTabs'),
  body=root.querySelector('#stBody'), msg=root.querySelector('#stMsg');
  const el=(parent,tag,text='',cls='')=>{
