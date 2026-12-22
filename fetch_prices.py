@@ -8,6 +8,8 @@ OUT, HOL = "data/prices.csv", "data/holidays.txt"
 # 用它算漲跌幅就不會把除息當成下跌。舊資料沒有這欄時留空。
 COLS = ["date", "market", "code", "name", "open", "high", "low", "close", "volume", "amount", "chg"]
 H = {"User-Agent": "Mozilla/5.0 (compatible; personal-research)"}
+NO_TRADE_OUT = "data/no_trade.csv"
+NO_TRADE_COLS = ["date", "market", "code"]
 
 def num(x):
     try:
@@ -47,7 +49,12 @@ def keep(market, d, code, name, o, h, l, c, v, a, chg=None):
     if re.fullmatch(r"\d{4}", code) and num(c) is not None:
         return [d.isoformat(), market, code, str(name).strip(), num(o), num(h), num(l), num(c), num(v), num(a), chg]
 
-def twse(d):
+def record_no_trade(rows, market, d, code, close, volume):
+    code = str(code).strip()
+    if rows is not None and re.fullmatch(r"\d{4}", code) and str(close).strip() in {"--", "---", "----"} and num(volume) == 0:
+        rows.add((d.isoformat(), market, code))
+
+def twse(d, no_trade=None):
     j = get(f"https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={d:%Y%m%d}&type=ALLBUT0999")
     if j is None:
         return None
@@ -63,6 +70,8 @@ def twse(d):
         k = [idx(f, x) for x in ["證券代號", "證券名稱", "開盤價", "最高價", "最低價", "收盤價", "成交股數", "成交金額"]]
         ks, kv = idx(f, "漲跌(+/-)", True), idx(f, "漲跌價差", True)
         for r in data:
+            if k[0] is not None and k[5] is not None and k[6] is not None:
+                record_no_trade(no_trade, "TWSE", d, r[k[0]], r[k[5]], r[k[6]])
             chg = signed(r[ks], r[kv]) if ks is not None and kv is not None else None
             row = keep("TWSE", d, r[k[0]], r[k[1]], r[k[2]], r[k[3]], r[k[4]], r[k[5]], r[k[6]], r[k[7]], chg)
             if row:
@@ -73,7 +82,7 @@ def tpex_chg(x):
     s = str(x).replace(",", "").strip()
     return num(s) if re.fullmatch(r"[+-]?\d+(\.\d+)?", s) else None  # 「除息」等文字 → 無法判定
 
-def tpex(d):
+def tpex(d, no_trade=None):
     j = get(f"https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={d:%Y/%m/%d}&type=EW&response=json")
     out = []
     if j is not None and j.get("tables") and (j["tables"][0].get("data") or []):
@@ -81,11 +90,14 @@ def tpex(d):
         f, data = t.get("fields") or [], t.get("data") or []
         k = [idx(f, x) for x in ["代號", "名稱", "開盤", "最高", "最低", "收盤", "成交股數", "成交金額"]]
         kc = idx(f, "漲跌", True)
-        if None in k:
+        identified = None not in k
+        if not identified:
             k = [0, 1, 4, 5, 6, 2, 7, 8]
         if kc is None:
             kc = 3
         for r in data:
+            if identified:
+                record_no_trade(no_trade, "TPEX", d, r[k[0]], r[k[5]], r[k[6]])
             row = keep("TPEX", d, r[k[0]], r[k[1]], r[k[2]], r[k[3]], r[k[4]], r[k[5]], r[k[6]], r[k[7]], tpex_chg(r[kc]))
             if row:
                 out.append(row)
@@ -103,6 +115,17 @@ def tpex(d):
         if row:
             out.append(row)
     return out
+
+def write_no_trades(rows):
+    found = set()
+    if os.path.exists(NO_TRADE_OUT):
+        with open(NO_TRADE_OUT, newline="", encoding="utf-8") as src:
+            found = {tuple(row[col] for col in NO_TRADE_COLS) for row in csv.DictReader(src)}
+    with open(NO_TRADE_OUT, "a", newline="", encoding="utf-8") as dst:
+        writer = csv.writer(dst)
+        if dst.tell() == 0:
+            writer.writerow(NO_TRADE_COLS)
+        writer.writerows(sorted(rows - found))
 
 def migrate():
     """舊的 prices.csv 沒有 chg 欄 → 補一個空欄。"""
@@ -144,9 +167,12 @@ def main():
                     if (ds, m) in have:
                         res[m] = "have"
                         continue
-                    rows = fn(d)
+                    no_trade = set()
+                    rows = fn(d, no_trade)
                     time.sleep(3.5)
                     if rows:
+                        if no_trade:
+                            write_no_trades(no_trade)
                         w.writerows(rows); fo.flush(); res[m] = "ok"
                         print(d, m, len(rows), flush=True)
                     else:

@@ -863,8 +863,17 @@ for code, _v in m20.items():  # 12/10：候補也要補（競國 12/10 沒有成
     data.append(x); print("top-20 stock added outside universe:", code, "" if _lv == last else f"stale {_lv:%m/%d}")
 # 12/14 資料缺漏：昨天在分析範圍、今天沒有收盤資料的股票（暫停交易或資料源漏抓），網站列出、月選前 20 名缺資料發 Telegram
 try:
+    official_no_trade = pd.read_csv("data/no_trade.csv", dtype={"code": str})
+    no_trade_today = official_no_trade[official_no_trade.date == last.strftime("%Y-%m-%d")]
+    no_trade_keys = set(zip(no_trade_today.market, no_trade_today.code))
+except (OSError, ValueError, KeyError, AttributeError):
+    no_trade_keys = set()
+NO_TRADE = []
+try:
     _yb = S[(S.date == days[-2]) & S.base].code.tolist() if len(days) > 1 else []
     MISS = [c for c in _yb if c in C.columns and not (C[c].iloc[-1] == C[c].iloc[-1])]
+    NO_TRADE = [c for c in MISS if (_mk.get(c), c) in no_trade_keys]
+    MISS = [c for c in MISS if c not in NO_TRADE]
     _mh = [c for c in MISS if c in m20]
     if _mh:
         import sys; sys.path.insert(0, "tools"); import notify as _ntm
@@ -1040,7 +1049,7 @@ except Exception as _e:
     print("cb forward skipped:", _e)
 
 meta = {"date": last.strftime("%Y/%m/%d"), "m5": round(float(allc.r5.median()), 2),
-        "above": int(round(allc.a.mean() * 100)), "miss": [[c, name.get(c, "")] for c in MISS], "fwd": FORWARD_START, "ver": RULE_VERSION, "hold": HOLD,
+        "above": int(round(allc.a.mean() * 100)), "miss": [[c, name.get(c, "")] for c in MISS], "noTrade": [[c, name.get(c, "")] for c in NO_TRADE], "fwd": FORWARD_START, "ver": RULE_VERSION, "hold": HOLD,
         "hv": round(float(d[d.rc >= 0.9].v.median()), 1), "hrg": round(float(d[d.rc >= 0.9].rg.median()), 1), "sum": summary, "holds": holds, "weak": bool(weak.iloc[-1]), "chip": chip_meta, "grp": grp[:8], "drop": drop_meta, "bear": bear_meta, "rvm": rev_ym, "ptrack": ptrack, "bounce": bounce_meta, "wave": wave_start, "pwave": pwave, "pday": pday, "nhf": nhf, "detect": detect, "t1b": t1b_meta, "tdays": [x.strftime("%Y-%m-%d") for x in days[-80:]], "pkf": pkf, "cbf": cbf, "m20": m20_meta,
         "built": (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=8)).strftime("%m/%d %H:%M")}
 html = open("site_template.html", encoding="utf-8").read()

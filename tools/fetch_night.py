@@ -1,6 +1,6 @@
 """每天早上抓期交所台指期（TX）夜盤收盤：寫 docs/night.json（網站上方顯示）、data/night.csv（只增不改），並用 Telegram 通知。
 夜盤 15:00～隔天 05:00；期交所把夜盤算在「下一個交易日」。漲跌是相對前一個一般交易時段的收盤。|漲跌| ≥ 2% 特別標出。"""
-import csv, datetime as dt, io, json, os, sys
+import csv, datetime as dt, io, json, math, os, sys
 import requests, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import notify as nt
@@ -31,7 +31,11 @@ for _try in range(14):
 if df is None: print("沒有夜盤資料（期交所回應異常，重試 4 次都失敗）"); sys.exit(0)
 print("筆數", len(df), "交易時段", df["交易時段"].astype(str).str.strip().unique()[:5].tolist(), "契約", df["契約"].astype(str).str.strip().unique()[:5].tolist()); print(df.tail(4).to_string())
 df = df[(df["契約"].str.strip() == "TX") & ~df["到期月份(週別)"].str.contains("/", na=False)].copy()
-for c in ("收盤價", "漲跌價", "成交量"): df[c] = pd.to_numeric(df[c].str.replace(",", "").str.strip(), errors="coerce")
+for c in ("收盤價", "漲跌價", "成交量"):
+    values = df[c].str.replace(",", "").str.strip()
+    if c == "漲跌價":
+        values = values.str.replace("▲", "", regex=False).str.replace(r"^▼\s*-?", "-", regex=True)
+    df[c] = pd.to_numeric(values, errors="coerce")
 df["交易日期"] = pd.to_datetime(df["交易日期"].str.strip()); df["月"] = df["到期月份(週別)"].str.strip()
 night = df[df["交易時段"].str.contains("盤後", na=False)].dropna(subset=["收盤價"])
 day = df[df["交易時段"].str.contains("一般", na=False)].dropna(subset=["收盤價"])
@@ -42,6 +46,11 @@ prev = day[(day["交易日期"] < d) & (day["月"] == n["月"])].sort_values("�
 base = float(prev["收盤價"].iloc[-1]) if len(prev) else float(n["收盤價"]) - float(n["漲跌價"])
 close = float(n["收盤價"]); chg = close - base; pct = chg / base * 100
 rec = {"date": d.strftime("%Y-%m-%d"), "fetched": now.strftime("%Y-%m-%d %H:%M"), "month": n["月"], "close": close, "chg": round(chg, 1), "pct": round(pct, 2), "base": base, "vol": int(n["成交量"] or 0)}
+official_chg = float(n["漲跌價"])
+if math.isfinite(official_chg) and close - official_chg > 0:
+    settlement = close - official_chg
+    rec.update(officialChg=official_chg, officialPct=round(official_chg / settlement * 100, 2),
+               settlement=settlement)
 print(rec)
 # Put/Call 比（前一個交易日；第 53 輪：只當參考數值）
 try:

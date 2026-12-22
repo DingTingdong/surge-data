@@ -1506,7 +1506,31 @@ $("tlist").innerHTML=T.map(x=>`<div class="row"><button aria-expanded="false"><d
 // 可轉債 10 天往後記錄（第 57 輪）
 (()=>{const F=META.cbf,e=$("cbf");if(!e)return;const f=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";if(!F||!F.n){e.innerHTML="<br>往後記錄：還沒有新的代收公告。";return}e.innerHTML=`<br>往後記錄（11/25 起，主要看 10 天）：${F.n} 則公告，可買 ${F.nbuy??F.n} 筆`+(F.skip?"（"+Object.entries(F.skip).filter(([k,v])=>v).map(([k,v])=>k+" "+v).join("、")+"）":"")+[5,10,20].map(H=>{const q=F["h"+H];return q&&q.done?`；${H} 天 ${q.done} 筆比 0050 ${f(q.ex)}（贏 ${q.win}%）`:""}).join("")+"。最近："+F.last.map(z=>`${z.d} ${z.n||z.c}`+(z.st&&z.st!=="買"?`（${z.st}）`:z.x!=null?`（比 0050 ${f(z.x)}${z.done?"":"，未滿 10 天"}）`:"（隔天開盤買）")).join("、")+"。至少累積 100 筆再判斷。"})();
 // 夜盤：每天早上 05:20 抓台指期夜盤收盤（docs/night.json）；當天 13:45 前顯示，漲跌超過 2% 加粗
-fetch("night.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(N=>{if(!N)return;const t=new Date(Date.now()+8*3600e3),td=t.toISOString().slice(0,10),hm=t.getUTCHours()*100+t.getUTCMinutes();if(N.date!==td||hm>=1345)return;const e=$("night"),u=N.pct>=0;e.innerHTML=`夜盤 台指期 ${N.close.toLocaleString()}　<b class="${u?"up":"dn"}">${u?"+":"−"}${Math.abs(N.chg).toLocaleString()}（${u?"+":"−"}${Math.abs(N.pct).toFixed(2)}%）</b>`;if(N.pc!=null)e.innerHTML+=`<br><span class="pcl">選擇權 P/C 比 ${N.pc}%・一年中${N.pc_pct<34?"偏低":N.pc_pct>66?"偏高":"中間"}（${N.pc_date}）</span>`;if(Math.abs(N.pct)>=2)e.classList.add("big");e.hidden=false}).catch(()=>{});
+fetch("night.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(N=>{
+  if(!N)return;
+  const t=new Date(Date.now()+8*3600e3),td=t.toISOString().slice(0,10),hm=t.getUTCHours()*100+t.getUTCMinutes();
+  if(N.date!==td||hm>=1345||!Number.isFinite(N.close))return;
+  const fmt=new Intl.NumberFormat("zh-TW"),sign=n=>n>0?"+":n<0?"−":"";
+  const official=[N.officialChg,N.officialPct,N.settlement].every(Number.isFinite)&&N.settlement>0;
+  const [chg,pct,base]=official?[N.officialChg,N.officialPct,N.settlement]:[N.chg,N.pct,N.base];
+  const contract=/^\d{6}$/.test(N.month)?" "+N.month.slice(4)+" 月":"";
+  const e=$("night");
+  e.textContent="台指期"+contract+"夜盤收 "+fmt.format(N.close);
+  if([chg,pct,base].every(Number.isFinite)&&base>0){
+    const change=document.createElement("b");
+    change.className=chg>0?"up":chg<0?"dn":"";
+    change.textContent=" "+sign(chg)+fmt.format(Math.abs(chg))+"（"+sign(pct)+Math.abs(pct).toFixed(2)+"%）";
+    e.append(change,"　較前日盤"+(official?"結算價 ":"收盤價 ")+fmt.format(base));
+    e.classList.toggle("big",Math.abs(pct)>=2);
+  }
+  if(N.pc!=null){
+    const pc=document.createElement("span");
+    pc.className="pcl";
+    pc.textContent="選擇權 P/C 比 "+N.pc+"%・一年中"+(N.pc_pct<34?"偏低":N.pc_pct>66?"偏高":"中間")+"（"+N.pc_date+"）";
+    e.append(document.createElement("br"),pc);
+  }
+  e.hidden=false;
+}).catch(()=>{});
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
 if(t.dataset.r){st.rule=t.dataset.r;st.lim=150;chips();list()}else if(t.dataset.more){st.lim+=150;list()}else if(t.dataset.gx){st.gx=!st.gx;grps()}else if(t.dataset.mx){st.mx=!st.mx;chips()}
 else if(t.dataset.p){document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===t.dataset.p));$("rules").style.display=t.dataset.p==="p1"?"":"none";document.querySelectorAll("nav button").forEach(b=>b===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0)}
@@ -1517,7 +1541,7 @@ const nm=t.closest(".row").querySelector(".nm"),sv=nm.querySelector(".star");if(
 else if(t.getAttribute("aria-expanded")!==null){const r=t.closest(".row"),o=r.classList.toggle("o");t.setAttribute("aria-expanded",o)}});
 $("q").addEventListener("input",e=>{st.q=e.target.value;st.lim=150;grps();list()});
 {const c=META.chip||{},td=META.date.slice(5),ok=!!c.inst&&c.md===td,miss=[!c.inst&&"法人",c.md!==td&&"融資"].filter(Boolean).join("、");
-$("sub").innerHTML="<b>"+td+"</b>收盤，"+D.length.toLocaleString()+" 檔"+(META.built?`<br><span class="upd">更新 ${META.built}・<i class="${ok?"ok":"lag"}">${ok?"資料齊全 ✓":miss+"待補"}</i>${(META.miss||[]).length?`・<i class="lag" title="${META.miss.map(x=>x[1]+" "+x[0]).join("、")}">${META.miss.length} 檔今天沒資料</i>`:""}</span>`:"")}
+$("sub").innerHTML="<b>"+td+"</b>收盤，"+D.length.toLocaleString()+" 檔"+(META.built?`<br><span class="upd">更新 ${META.built}・<i class="${ok?"ok":"lag"}">${ok?"法人、融資已更新 ✓":miss+"待補"}</i>${(META.miss||[]).length?`・<i class="lag" title="${META.miss.map(x=>x[1]+" "+x[0]).join("、")}">${META.miss.length} 檔收盤待核</i>`:""}</span>`:"")}
 $("mkt").innerHTML=`<div class="hd"><span class="st">大盤${META.weak?'<i class="weak">偏弱</i>':'<i class="strong">偏多</i>'}</span>${META.bear?`<span class="bn">上市空頭 <b class="n">${META.bear.n}</b></span>`:""}<span class="m5">近5日<span class="xl">中位數</span> <b class="n ${cl(META.m5)}">${sg(META.m5)}%</b></span><button class="mxb" data-mx="1" aria-label="展開大盤">▾</button></div>
 <div class="gauge" role="img" aria-label="站上20日均線的股票 ${META.above}%"><b style="left:${Math.max(1,Math.min(99,META.above))}%"></b></div><div class="gl n"><span>0%</span><span>站上20日線 ${META.above}%</span><span>100%</span></div>
 ${META.bear?bearbox(META.bear):""}<p>${META.weak?"等權指數在60日線下，今天的第一根大漲屬於<b>逆勢發動</b>。":"等權指數在60日線上。"}名單是剛發動或還在動的股票，不是買進訊號。</p>`;
@@ -1536,7 +1560,7 @@ const last=new Date(META.date.replaceAll("/","-")+"T00:00:00Z");let gap=0;for(le
 if(gap>=1){const s=$("alert");s.hidden=false;s.innerHTML="<b>資料停在 "+META.date+"，不是最新</b>（落後 "+gap+" 個交易日；國定假日可能是正常的）。月選、強勢排行先不要照這頁下單。"}})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 (()=>{const c=META.chip||{},f=x=>x?x.slice(5).replace(/-/g,"/"):"—",td=META.date.slice(5);const it=(k,v,ok)=>`<div><span>${k}</span><b class="${ok?"":"lag"}">${v}</b></div>`;
-$("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div>${(META.miss||[]).length?`<p><b>今天沒有收盤資料的股票（${META.miss.length} 檔）</b>：${META.miss.map(x=>x[1]+"（"+x[0]+"）").join("、")}。可能是暫停交易或資料源漏抓，網站用最後一筆資料顯示。</p>`:""}<p>每個交易日由 cron-job.org 在 15:07、18:50、22:15 觸發更新（12/12 起），有缺的資料就補上；如果漏跑，系統會自己發 Telegram 提醒。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，等全部補齊會變成「資料齊全 ✓」。</p>`})();
+$("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div>${(META.miss||[]).length?`<p><b>${td} 收盤資料待核（${META.miss.length} 檔）</b>：${META.miss.map(x=>x[1]+"（"+x[0]+"）").join("、")}。</p>`:""}${(META.noTrade||[]).length?`<p><b>${td} 官方日報列為無成交</b>：${META.noTrade.map(x=>x[1]+"（"+x[0]+"）").join("、")}。當日無收盤價。</p>`:""}<p>每個交易日由 cron-job.org 在 15:07、18:50、22:15 觸發更新（12/12 起），有缺的資料就補上；如果漏跑，系統會自己發 Telegram 提醒。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，公布後會顯示「法人、融資已更新 ✓」。</p>`})();
 
 // 12/05：追蹤、研究頁段落可收合（預設只開最重要的），追蹤頁上方跳轉、研究頁搜尋
 (()=>{const OPEN={p4:["m3calc","m3track"],p2:[0]};let ST={};try{ST=JSON.parse(localStorage.getItem("secst")||"{}")}catch(e){}
