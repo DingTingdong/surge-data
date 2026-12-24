@@ -1365,7 +1365,36 @@ function rs(v){return v==null?"—":`<b class="${cl(v)}">${sg(v)}%</b>`}
 function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div class="pdh"><span>這波恐慌</span><span class="n">${P.t0} 第一次到 750　空頭 ${P.bear}</span></div><div class="pdn"><b class="n">第 ${P.n} 天</b><span class="lb">${P.ok?"可以選（第 1～5 天）":"只觀察，不買（研究：第 1～5 天選才有效）"}</span></div><div class="pdbar"><i style="width:${Math.min(100,P.n/20*100).toFixed(0)}%;background:${P.ok?"var(--sig)":"var(--mu)"}"></i></div><div class="pdf"><span>第一天選的前 3：${P.t0} 隔天開盤買，${P.exit_est?"約 ":""}${P.exit} 收盤賣（第 20 個交易日）</span></div>${(META.pwave||[])[1]?`<div class="pdx">第二次碰到 750：${META.pwave[1].d}（只有那一天選才算；歷史上 750 只發生過 1 次，證據很少）。新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`:`<div class="pdx">新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`}</div>`}
 // 12/07：隔夜微台獨立分頁（雷達頁上排「隔夜」，和月選同一層）。資料 docs/overnight.json（tools/overnight.py）。本金、實際成交只存在這支手機。
 let OVJ=null;
-function ovn(){fetch("lt.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.LTJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("tonight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(T=>{window.TNJ=T;if(OVJ)ovnR()}).catch(()=>{});fetch("overnight.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(J=>{if(!J)throw 0;OVJ=J;ovnR()}).catch(()=>{const e=$("ovpage");if(e)e.innerHTML=`<p class="empty">隔夜微台資料讀不到，稍後重新整理。</p>`})}
+let ovnPending=false;
+async function ovn(){
+ const el=$("ovpage");
+ if(!el||ovnPending)return;
+ ovnPending=true;
+ el.innerHTML='<p class="empty" role="status">正在讀取隔夜資料…</p>';
+ const fetchData=async(name,priority)=>{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+   const response=await fetch(name+"?t="+Date.now(),{cache:"no-store",priority,signal:controller.signal});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   return await response.json();
+  }finally{clearTimeout(timeout)}
+ };
+ const main=fetchData("overnight.json","high");
+ fetchData("lt.json","low").then(data=>{window.LTJ=data;if(OVJ)ovnR()}).catch(()=>{});
+ fetchData("tonight.json","low").then(data=>{window.TNJ=data;if(OVJ)ovnR()}).catch(()=>{});
+ try{
+  const data=await main;
+  if(!data||!Array.isArray(data.cal)||!Array.isArray(data.log))throw new Error("Invalid overnight data");
+  OVJ=data;
+  ovnR();
+ }catch(error){
+  OVJ=null;
+  const message=error.name==="AbortError"?"隔夜資料回應逾時。":"隔夜資料暫時讀不到。";
+  el.innerHTML='<p class="empty" role="status">'+message+' <button type="button" class="pdl">重試</button></p>';
+  el.querySelector("button").addEventListener("click",ovn);
+ }finally{ovnPending=false}
+}
 // 12/16：大戶訊號（觀察，不下單）：大戶多單少到歷史最低 20% 才出現；出現後觀察 20 個交易日的台指期表現
 function ltH(){const L=window.LTJ;if(!L)return"";const c=L.cur,md=s=>String(s).slice(5).replace("-","/"),cl=v=>v>0?"up":v<0?"dn":"",pct=v=>v==null||v===""?"—":(v>0?"+":v<0?"−":"")+Math.abs(+v).toFixed(1)+"%";
  const st=c?(c.exit_d?`${md(c.sig_d)} 出現，觀察到 ${md(c.exit_d)}${c.now!=null?`，目前 ${pct(c.now)}`:""}`:`${md(c.sig_d)} 出現，${c.entry_d?md(c.entry_d)+" 起":"明天起"}觀察 20 個交易日`):"目前沒有出現";
@@ -1545,7 +1574,7 @@ $("sub").innerHTML="<b>"+td+"</b>收盤，"+D.length.toLocaleString()+" 檔"+(ME
 $("mkt").innerHTML=`<div class="hd"><span class="st">大盤${META.weak?'<i class="weak">偏弱</i>':'<i class="strong">偏多</i>'}</span>${META.bear?`<span class="bn">上市空頭 <b class="n">${META.bear.n}</b></span>`:""}<span class="m5">近5日<span class="xl">中位數</span> <b class="n ${cl(META.m5)}">${sg(META.m5)}%</b></span><button class="mxb" data-mx="1" aria-label="展開大盤">▾</button></div>
 <div class="gauge" role="img" aria-label="站上20日均線的股票 ${META.above}%"><b style="left:${Math.max(1,Math.min(99,META.above))}%"></b></div><div class="gl n"><span>0%</span><span>站上20日線 ${META.above}%</span><span>100%</span></div>
 ${META.bear?bearbox(META.bear):""}<p>${META.weak?"等權指數在60日線下，今天的第一根大漲屬於<b>逆勢發動</b>。":"等權指數在60日線上。"}名單是剛發動或還在動的股票，不是買進訊號。</p>`;
-chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();ovn();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
+ovn();chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
 const Tb=META.t1b,g=v=>(v>0?"+":v<0?"−":"")+Math.abs(v*100-100).toFixed(1)+"%";
 e.innerHTML=`<h2>剛起漲名單</h2><p class="dn">誰開始動了。只觀察，不是買進訊號。</p>`+L("高分又剛大漲",X.BD,"剛大漲＋第一次進前 20")+L("新進強勢排行前 20",X.D,"前 20 天都不在前 20")+L("第一根大漲",X.B,"漲 ≥9%，不論成交值")+L("量不足後放量",X.C,"第一根量小，今天放量站回")+
 (Tb&&Tb.n?`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">${Tb.start} 起自動換股。淨值 ${g(Tb.nav)}，同期 0050 ${g(Tb.b)}；個股占 ${Math.round(Tb.stock*100)}%${Tb.hold&&Tb.hold.length?"："+Tb.hold.join("、"):""}。</p>`:`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">11/30 開盤開始，每天自動照規則換股並記錄淨值。</p>`)})();(()=>{const e=$("pkfbox");if(!e)return;const N=META.nhf,f=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
