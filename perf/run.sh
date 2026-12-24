@@ -19,10 +19,15 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 POLARS_MAX_THR
 export NUMBA_NUM_THREADS=1 PYTHONHASHSEED=0 TZ=UTC
 unset FD_OFFSETS FD_TAG INCLUDE_OLDEST OLDEST_ONLY FD_RULE FD_DLOFF RADAR_MIN_AMT
 
-git diff --exit-code HEAD -- data research radar_core.py
-git rev-parse HEAD > "$scratch/base.txt"
-git ls-tree -r HEAD data | sha256sum > "$scratch/data-tree.sha256"
-git ls-tree -r -l HEAD data | awk '{n++; b+=$4} END{print n,b}' > "$scratch/data-size.txt"
+base=4d2c12b60cb93f98f79cc0f63ec6dd0b6fc9118b
+git diff --exit-code "$base" -- data research radar_core.py
+if [[ -n $(git ls-files --others -- data) ]]; then
+  echo "Use the tracked data snapshot without untracked files under data/" >&2
+  exit 2
+fi
+git rev-parse "$base" > "$scratch/base.txt"
+git ls-tree -r "$base" data | sha256sum > "$scratch/data-tree.sha256"
+git ls-tree -r -l "$base" data | awk '{n++; b+=$4} END{print n,b}' > "$scratch/data-size.txt"
 "$python_bin" -m pip freeze > "$scratch/packages.txt"
 date -u -Iseconds > "$scratch/start-utc.txt"
 lscpu > "$scratch/cpu.txt"
@@ -40,7 +45,9 @@ for t in 1 2 3; do
   run cold hist$t
   run warm hist$t
 done
-run cold profile --profile "$scratch/cold-profile.txt"
+if [[ ${P0_COLD_PROFILE:-0} == 1 ]]; then
+  run cold profile --profile "$scratch/cold-profile.txt"
+fi
 for t in 1 2 3; do
   OLDEST_ONLY=1 run cold old$t
   OLDEST_ONLY=1 run warm old$t
@@ -53,6 +60,8 @@ for t in 1 2 3 4 5; do
 done
 for t in 1 2 3; do
   run full-pack r$t
+  run recent-pair r$t
+  run full-pair r$t
 done
 run full p --profile "$scratch/full-profile.txt"
 run make-parquet parquet
@@ -74,5 +83,6 @@ for t in 1 2 3 4 5; do
 done
 run month hist1 --profile "$scratch/month-profile.txt"
 run trailing hist1
+OLDEST_ONLY=1 run trailing old1
 date -u -Iseconds > "$scratch/end-utc.txt"
-"$python_bin" perf/summarize.py "$scratch" "$scratch/report"
+"$python_bin" perf/summarize.py "$scratch" "$scratch/report" --verify

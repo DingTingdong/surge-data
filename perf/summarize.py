@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("scratch", type=Path)
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     groups = {}
     timings = []
@@ -24,20 +25,29 @@ def main():
         data = json.loads(path.read_text())
         # Case for profiled processes and for the one-time conversion remains visible.
         profiled = path.stem in ("cold-profile", "full-p", "month-hist1")
-        case = data["case"]
+        case = "old-trailing" if path.stem == "trailing-old1" else data["case"]
         docs.setdefault(case, []).append(data["output"])
         for row in data["stages"]:
-            item = dict(commit=data["base"], snapshot_tree_sha256=tree_hash,
+            worker = data.get("worker_checkout", data["base"])
+            item = dict(commit="4d2c12b60cb93f98f79cc0f63ec6dd0b6fc9118b",
+                        worker_checkout=worker, snapshot_tree_sha256=tree_hash,
                 run=path.stem, case=case, profiled=profiled, **row)
             timings.append(item)
             if not profiled:
                 stage = row["stage"]
-                if case == "trailing" and stage.rsplit("_", 1)[-1].isdigit():
+                if case.endswith("trailing") and stage.rsplit("_", 1)[-1].isdigit():
                     stage = stage.rsplit("_", 1)[0]
                 groups.setdefault(f"{case}/{stage}", []).append(row)
 
     checks = {}
-    for c in ("recent", "recent-slice", "recent-pack", "full", "full-pack", "full-arrow", "full-polars", "cold", "warm", "old-cold", "old-warm", "month", "csv", "arrow", "polars"):
+    minimum = dict.fromkeys(("recent", "recent-slice", "recent-pack", "full", "month",
+                             "csv", "arrow", "polars"), 5)
+    minimum.update(dict.fromkeys(("full-pack", "full-arrow", "full-polars", "cold", "warm",
+                                  "old-cold", "old-warm", "recent-pair", "full-pair"), 3))
+    minimum.update({"trailing": 1, "old-trailing": 1})
+    measured_counts = {k: len({r["run"] for r in timings if r["case"] == k and not r["profiled"]})
+                       for k in minimum}
+    for c in minimum:
         values = docs.get(c, [])
         checks[c] = {"runs": len(values), "repeat_digest_match": bool(values) and
                       all(out == values[0] for out in values)}
@@ -53,7 +63,7 @@ def main():
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with (args.output_dir / "bench_results.csv").open("w") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(timings[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(timings[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(timings)
     summary = {key: dict(runs=len(values), **median_for(values),
@@ -62,6 +72,13 @@ def main():
                for key, values in sorted(groups.items())}
     result = dict(timings=summary, parity=checks, digests={k: v[0] for k, v in docs.items()})
     (args.output_dir / "bench_summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    if args.verify:
+        missing = {k: v - measured_counts[k] for k, v in minimum.items() if measured_counts[k] < v}
+        bad = [k for k, v in checks.items()
+               if not (v["repeat_digest_match"] if isinstance(v, dict) else v)]
+        if missing or bad:
+            raise SystemExit(f"Incomplete or inconsistent P0 results: missing={missing}, parity={bad}")
+
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ import pandas as pd
 import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
+BASE = "4d2c12b60cb93f98f79cc0f63ec6dd0b6fc9118b"
 sys.path[:0] = [str(ROOT), str(ROOT / "research")]
 
 
@@ -85,7 +86,7 @@ def isolated_root(vs, scratch):
     # On pandas 2.2/NumPy 2.3, sorting produces Timestamp objects, which
     # NumPy cannot compare to int-cast datetime64[ns] during searchsorted.
     # Match K.date's physical unit explicitly. No policy or branch changes.
-    targets[0].keywords.append(ast.keyword(arg="dtype", value=ast.parse("K.date.values.dtype", mode="eval").body))
+    targets[0].keywords.append(ast.keyword(arg="dtype", value=ast.parse("U.date.values.dtype", mode="eval").body))
     module = ast.fix_missing_locations(ast.Module(body=[node, build], type_ignores=[]))
     exec(compile(module, str(path), "exec"), vars(vs))
 
@@ -139,6 +140,18 @@ def run_radar(m, name, scratch):
     recent = name.startswith("recent")
     tiers = radar_tiers_probe(radar, name) if name.endswith(("-slice", "-pack")) else radar.tiers
 
+    if name.endswith("-pair"):
+        p = m.measure("load_prices", radar.load_prices, years_back=1 if recent else None)
+        P = m.measure("panels", radar.panels, p)
+        f = m.measure("features", radar.features, P)
+        days = P["C"].index
+        since = days[max(0, len(days) - 70)] if recent else None
+        probe = radar_tiers_probe(radar, "pack")
+        original = m.measure("original_tiers", radar.tiers, f, P["MK"], since=since)
+        optimized = m.measure("packed_tiers", probe, f, P["MK"], since=since)
+        pd.testing.assert_frame_equal(original, optimized, check_exact=True)
+        return dict(prices=len(p), rows=len(original), parity=True)
+
     def workload():
         if name == "full-arrow":
             p = m.measure("load_prices", pd.read_parquet, scratch / "radar_prices.parquet", engine="pyarrow")
@@ -161,6 +174,8 @@ def run_build(m, scenario, scratch):
     import radar_core
     import vs0050 as vs
 
+    if scenario == "cold" and any(scratch.glob("root_all*")):
+        raise ValueError("Cold run requires a new root namespace")
     isolated_root(vs, scratch)
     make_root = vs.make_root
 
@@ -261,8 +276,10 @@ def run_io(m, name, scratch):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("case", choices=["recent", "recent-slice", "recent-pack", "full", "full-pack", "full-arrow", "full-polars", "cold", "warm", "month",
-                                         "make-parquet", "csv", "arrow", "polars", "trailing"])
+    radar_cases = ("recent", "recent-slice", "recent-pack", "recent-pair",
+                   "full", "full-pack", "full-pair", "full-arrow", "full-polars")
+    other_cases = ("cold", "warm", "month", "make-parquet", "csv", "arrow", "polars", "trailing")
+    parser.add_argument("case", choices=radar_cases + other_cases)
     parser.add_argument("--scratch", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--profile", type=Path)
@@ -273,7 +290,7 @@ def main():
         raise ValueError("Use an isolated scratch directory outside the source tree")
     scratch.mkdir(parents=True, exist_ok=True)
     m = Measurements()
-    if args.case in ("recent", "recent-slice", "recent-pack", "full", "full-pack", "full-arrow", "full-polars"):
+    if args.case in radar_cases:
         task = run_radar
     elif args.case in ("cold", "warm"):
         task = run_build
@@ -297,7 +314,8 @@ def main():
                     pstats.Stats(profile, stream=stream).strip_dirs().sort_stats(sort).print_stats(35)
     case = f"old-{args.case}" if os.environ.get("OLDEST_ONLY") == "1" else args.case
     out = dict(case=case, stages=m.stages, output=digest(result),
-               base=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+               base=BASE,
+               worker_checkout=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
     args.output.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
 
 
