@@ -16,3 +16,5 @@
 3. P1-A 數字補齊後，在 [ABC 串](https://github.com/DingTingdong/surge-forward-validation/pull/7) 更新。優先接著測月選同一候選池和同分順序的排序重用，與 `review7` 原批次逐期對照。保留 `mp_exec` 的可變 K、既有停牌／價格／成本、權重和各變體行為。C 目前只需知道本次是研究端且可在不同 worktree 驗證。
 
 [執行與重跑](p1_research.md)／[P1 草稿 PR](https://github.com/DingTingdong/surge-data/pull/2)
+
+已依相同快照完成十次回放及逐筆驗收。見 [P1-A 同機正式量測](p1_measurement_a.md)。
