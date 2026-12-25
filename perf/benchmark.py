@@ -70,7 +70,7 @@ class Measurements:
         setattr(owner, name, timed)
 
 
-def isolated_root(vs, scratch):
+def isolated_root(vs, scratch, event_kernel=None):
     path = ROOT / "research/vs0050.py"
     tree = ast.parse(path.read_text())
     node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "make_root")
@@ -87,6 +87,16 @@ def isolated_root(vs, scratch):
     # NumPy cannot compare to int-cast datetime64[ns] during searchsorted.
     # Match K.date's physical unit explicitly. No policy or branch changes.
     targets[0].keywords.append(ast.keyword(arg="dtype", value=ast.parse("U.date.values.dtype", mode="eval").body))
+    if event_kernel is not None:
+        loops = [i for i, stmt in enumerate(build.body) if isinstance(stmt, ast.For)
+                 and ast.unparse(stmt.iter) == "enumerate(zip(ti, ji, R.kind.values))"]
+        if len(loops) != 1:
+            raise ValueError("Review the original trailing-stop loop")
+        build.body[loops[0]] = ast.parse(
+            "yt, bt = event_kernel(C60, Ov, Onext, lockn, bidx, ti, ji, "
+            "R.kind.map({'fd': 0, 'pk': 1, 'nh': 2}).to_numpy(dtype=np.int8))"
+        ).body[0]
+        vs.event_kernel = event_kernel
     module = ast.fix_missing_locations(ast.Module(body=[node, build], type_ignores=[]))
     exec(compile(module, str(path), "exec"), vars(vs))
 
