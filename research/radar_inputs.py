@@ -3,7 +3,6 @@
 from contextlib import suppress
 from hashlib import file_digest, sha256
 from pathlib import Path
-import fcntl
 import inspect
 import json
 import os
@@ -40,6 +39,8 @@ def _source_digest(path):
 
 def load_cached_prices(cache_dir):
     """Use the normal full-history loader and persist its exact normalized frame."""
+    import fcntl
+
     import pyarrow as pa
     import pyarrow.parquet as pq
 
@@ -114,3 +115,20 @@ def pack_tier_inputs(frames):
     index = pd.MultiIndex.from_arrays([price.index.take(date_indices), price.columns.take(code_indices)])
     return pd.DataFrame({name: raw[date_indices, code_indices] for name, raw in values.items()},
                         index=index)
+
+
+def gather_returns(signals, returns, blocked):
+    """Read the original matrix cell for each selected (date, code) without a full stack."""
+    if (not returns.index.is_unique or not returns.columns.is_unique
+            or not blocked.index.equals(returns.index) or not blocked.columns.equals(returns.columns)
+            or not (returns.dtypes == np.dtype("float64")).all()
+            or not (blocked.dtypes == np.dtype("bool")).all()):
+        return None
+    date_indices = returns.index.get_indexer(signals.date)
+    code_indices = returns.columns.get_indexer(signals.code)
+    if (date_indices < 0).any() or (code_indices < 0).any():
+        return None
+    result = signals.reset_index(drop=True)
+    result["ret"] = returns.to_numpy(copy=False)[date_indices, code_indices]
+    result["blk"] = blocked.to_numpy(copy=False)[date_indices, code_indices]
+    return result

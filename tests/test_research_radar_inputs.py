@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from radar_core import load_prices, tiers
-from research.radar_inputs import load_cached_prices, pack_tier_inputs
+from research.radar_inputs import gather_returns, load_cached_prices, pack_tier_inputs
 
 
 class ResearchInputsTest(unittest.TestCase):
@@ -92,6 +92,21 @@ class ResearchInputsTest(unittest.TestCase):
             original = tiers(frames, markets, since=since)
             packed = tiers(frames, markets, since=since, pack=pack_tier_inputs)
             pd.testing.assert_frame_equal(original, packed, check_exact=True)
+
+
+    def test_return_gather_preserves_left_order_and_missing_price(self):
+        days = pd.date_range("2025-01-02", periods=2, name="date")
+        codes = pd.Index(["1234", "5678"], name="code")
+        returns = pd.DataFrame([[np.nan, 2.0], [3.0, -4.0]], index=days, columns=codes)
+        blocked = pd.DataFrame([[True, False], [False, False]], index=days, columns=codes)
+        signals = pd.DataFrame({"date": days[[1, 0, 0]], "code": ["5678", "1234", "1234"]},
+                               index=[4, 7, 9])
+        expected = signals.merge(returns.stack(future_stack=True).rename("ret").reset_index(),
+                                 on=["date", "code"], how="left")
+        expected = expected.merge(blocked.stack(future_stack=True).rename("blk").reset_index(),
+                                  on=["date", "code"], how="left")
+        pd.testing.assert_frame_equal(expected, gather_returns(signals, returns, blocked), check_exact=True)
+        self.assertIsNone(gather_returns(signals.assign(code="9999"), returns, blocked))
 
 
 if __name__ == "__main__":

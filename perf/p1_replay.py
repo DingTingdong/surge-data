@@ -12,19 +12,22 @@ from time import perf_counter
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
-TRIALS = ("original-1", "cold-1", "warm-1", "original-2", "warm-2", "original-3", "warm-3")
+BASE_TRIALS = ("original-1", "cold-1", "warm-1", "original-2", "warm-2", "original-3", "warm-3")
+GATHER_TRIALS = ("gather-1", "gather-2", "gather-3")
+TRIALS = BASE_TRIALS + GATHER_TRIALS
 
 
-def replay(scratch):
-    scratch.mkdir(parents=True, exist_ok=False)
+def replay(scratch, trials=TRIALS):
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
                MKL_NUM_THREADS="1", PYTHONHASHSEED="0", TZ="UTC")
-    for name in TRIALS:
+    for name in trials:
         trial = scratch / name
         trial.mkdir()
         options = [] if name.startswith("original") else [
             "--cache-dir", str(scratch / "cache"), "--pack-tiers",
         ]
+        if name in GATHER_TRIALS:
+            options.append("--gather-returns")
         command = [sys.executable, "research/backtest.py", "--output-dir", str(trial),
                    "--trade-ledger", str(trial / "trades.parquet"), *options]
         start = perf_counter()
@@ -66,7 +69,7 @@ def verify(scratch):
     aggregates = {
         mode: {field: median(row[field] for name, row in timings.items() if name.startswith(mode))
                for field in fields}
-        for mode in ("original", "cold", "warm")
+        for mode in ("original", "cold", "warm", "gather")
     }
     result = dict(rows=len(expected), ledger_columns=list(expected.columns),
                   report_sha256=expected_hashes, trials=timings, median=aggregates,
@@ -84,6 +87,7 @@ def main():
     if scratch == REPO or REPO in scratch.parents:
         parser.error("choose scratch space outside the repository")
     if not args.verify_only:
+        scratch.mkdir(parents=True, exist_ok=False)
         replay(scratch)
     verify(scratch)
 
