@@ -5,6 +5,7 @@
 定義與 research/deep_normal.py snap() 相同；只用當天收盤後就知道的資料（營收：YYYY-MM 從下個月 11 日起才算知道）。
 """
 import glob, os
+from functools import cache
 import numpy as np, pandas as pd
 
 FEATS = ["r20", "mom6_1", "d_hi250", "m60", "am", "yoy1", "yoy3", "rev_acc", "rev_hi12", "mom1", "mg20", "rs_g20"]
@@ -57,15 +58,20 @@ def is_tdr(codes):
     """91xx 臺灣存託憑證（第 64 輪：月選與今日分數都排除）。"""
     return pd.Index(codes).astype(str).str.match(r"^91\d\d$")
 
-def margin_ok(date, cover=0.98):
-    """當天的融資餘額是否到齊（11/27 第八、九份覆核）：去重後，上市、上櫃兩個市場都要有資料，
-    而且「前一個兩市場都有資料的交易日」有融資的股票，今天各市場至少 98% 也有融資。"""
+def _margin_snapshot():
     fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
-    if not fns: return False
+    if not fns: return None
     ch = pd.concat([pd.read_csv(fn, dtype={"code": str}, usecols=["date", "market", "code", "margin"]) for fn in fns], ignore_index=True)
     ch["date"] = pd.to_datetime(ch.date); ch = ch[ch.margin.notna()].drop_duplicates(["date", "market", "code"], keep="last")
-    d = pd.Timestamp(date); mk = ("TWSE", "TPEX")
+    mk = ("TWSE", "TPEX")
     have = ch.groupby("date").market.agg(lambda z: set(z)); both = [x for x, v in have.items() if all(m in v for m in mk)]
+    return ch, mk, both
+
+
+def _margin_ok(snapshot, date, cover):
+    if snapshot is None: return False
+    ch, mk, both = snapshot
+    d = pd.Timestamp(date)
     if d not in both: return False
     prev = [x for x in both if x < d]
     if not prev: return True
@@ -75,10 +81,19 @@ def margin_ok(date, cover=0.98):
         if not a or len(a & b) / len(a) < cover: return False
     return True
 
-def table(P, f, S, date, codes):
-    """codes 的 12 個百分位與綜合分數（DataFrame）。百分位＝平均名次 ÷ 檔數，同值取平均（與研究端 pandas rank(pct=True) 相同；11/27 第八份覆核）。"""
+def margin_ok(date, cover=0.98):
+    """去重後各市場的融資涵蓋率須達前一個兩市場都有資料交易日的門檻。"""
+    return _margin_ok(_margin_snapshot(), date, cover)
+
+
+def _reference(P, f, S, date):
     X = factors_on(P, f, S, date); ref = X[X.base & ~is_tdr(X.index)]   # 11/27 第 64 輪：TDR 不列入百分位基準
-    R = {k: np.sort(ref[k].dropna().values) for k in FEATS}; rows = {}
+    return X, {k: np.sort(ref[k].dropna().values) for k in FEATS}
+
+
+def _score_table(reference, codes):
+    X, R = reference
+    rows = {}
     for c in codes:
         if c not in X.index: continue
         ps = {}
@@ -93,6 +108,29 @@ def table(P, f, S, date, codes):
     for k in FEATS: T[k + "_v"] = X.loc[T.index, k].astype(float).values   # 原始值（11/27 第九份覆核）
     return T
 
+
+def table(P, f, S, date, codes):
+    """codes 的 12 個百分位與綜合分數，平均名次除以檔數，同值取平均。"""
+    return _score_table(_reference(P, f, S, date), codes)
+
+
 def scores(P, f, S, date, codes):
     """codes 的綜合分數：每個特性在「當天分析範圍內全部股票」的百分位（缺值 0.5）等權平均。"""
     T = table(P, f, S, date, codes); return {c: float(v) for c, v in T.score.items()}
+
+
+class ScoringSession:
+    """Share immutable market inputs and per-date references during one site build."""
+
+    def __init__(self, P, f, S):
+        self._reference = cache(lambda date: _reference(P, f, S, date))
+        self._margin = cache(_margin_snapshot)
+
+    def table(self, date, codes):
+        return _score_table(self._reference(pd.Timestamp(date)), codes)
+
+    def scores(self, date, codes):
+        return {c: float(v) for c, v in self.table(date, codes).score.items()}
+
+    def margin_ok(self, date, cover=0.98):
+        return _margin_ok(self._margin(), date, cover)
