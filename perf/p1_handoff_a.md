@@ -18,3 +18,5 @@
 [執行與重跑](p1_research.md)／[P1 草稿 PR](https://github.com/DingTingdong/surge-data/pull/2)
 
 已依相同快照完成十次回放及逐筆驗收。見 [P1-A 同機正式量測](p1_measurement_a.md)。
+
+月選 11 組各 191 期已完成固定交接版對照，完整結果與重跑方式見 [月選候選排序](p1_research.md#月選候選排序)。
