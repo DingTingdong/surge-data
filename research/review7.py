@@ -45,6 +45,7 @@ from mp_exec import prep, stats
 from price_cap import addraw
 from vs0050 import COMP, nw_t
 import robust_select as RS
+from monthly_candidates import candidate_book
 PK = "/tmp/model_v2/vs0050_dl_extra.pkl"
 SEG4 = ["2011-15", "2016-19", "2020-23", "2024-26"]
 
@@ -54,23 +55,23 @@ def rescore(D, feats=COMP, keep=None):
     for c in feats: F["p_" + c] = F.groupby("date")[c].rank(pct=True).fillna(0.5)
     F["cs"] = F[["p_" + c for c in feats]].mean(axis=1); D["F"] = F; return D
 
-def sim_cap(D, wcap=None, xcost=None, **kw):   # xcost（11/27 第 65 輪加）：callable(date, 新買代號, 權重) → 額外成本 %；不設時不變
+def sim_cap(D, wcap=None, xcost=None, *, candidates=None, **kw):   # xcost（11/27 第 65 輪加）：callable(date, 新買代號, 權重) → 額外成本 %；不設時不變
     """mp_exec.sim 的權重上限版本（只在 W=True 時有作用）：先照原規則換股，再把 > wcap 的持股減到 0.25。"""
-    if wcap is None and xcost is None: return M.sim(D, **kw)
+    if wcap is None and xcost is None: return M.sim(D, candidates=candidates, **kw)
     orig = M.sim
     # 直接重寫一份：和 mp_exec.sim 相同，只在算完 w 之後加上限
     O, Cff, bO, POS, CJ, ND, pc, days = D["O"], D["Cff"], D["bO"], D["POS"], D["CJ"], D["ND"], D["prevc"], D["days"]
     n, cap = kw.get("n", 5), kw.get("cap")
-    G = {d: g for d, g in D["F"].groupby("date")}; rows, held, val = [], [], {}; trims = 0
+    book = candidate_book(D["F"], candidates)
+    rows, held, val = [], [], {}; trims = 0
     FDS = D["FDS"]
     for a, b_ in zip(FDS[:-1], FDS[1:]):
         ie, ix = POS[a] + 1, POS[b_] + 1
         if ix >= ND: break
-        g = G[a].sort_values("cs", ascending=False); rank = {c: i + 1 for i, c in enumerate(g.code)}
+        rank, cand = book.for_period(a, 20)
         keep = [c for c in held if rank.get(c, 1e9) <= 20][:n]
         stuck = [c for c in held if c not in keep and not (O[ie, CJ[c]] > 0)]
         new = []
-        cand = g.head(20).assign(v=lambda z: z.vol20.fillna(np.inf)).sort_values(["v", "cs"], ascending=[True, False]).code.tolist() + g.code.iloc[20:].tolist()
         for c in cand:
             if len(keep) + len(stuck) + len(new) >= n: break
             if c in keep or c in stuck: continue

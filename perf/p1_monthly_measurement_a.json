@@ -1,0 +1,37 @@
+{
+  "baseline_commit": "d3977fb0d1fcb7b47c36ca7a971f20c2bab32bfc",
+  "snapshot_sha256": "8bae71b3e3864c71d40212c17f41bbfe008ef7a73783af65ea52dfa2257094e5",
+  "candidate_rows": 159276,
+  "period_rows": 191,
+  "order_checks": 576,
+  "variants": {
+    "base": 191,
+    "n=3": 191,
+    "n=4": 191,
+    "n=6": 191,
+    "n=7": 191,
+    "n=8": 191,
+    "n=9": 191,
+    "n=10": 191,
+    "n=20": 191,
+    "cap=500": 191,
+    "cap=2000": 191
+  },
+  "timings_wall_s": {
+    "original": [
+      5.722682191999979,
+      5.600757766000015,
+      6.365156748999993
+    ],
+    "reuse": [
+      0.6312725779999937,
+      0.5929877369999303,
+      0.6036225330000207
+    ]
+  },
+  "median_wall_s": {
+    "original": 5.722682191999979,
+    "reuse": 0.6036225330000207
+  },
+  "exact_parity": true
+}

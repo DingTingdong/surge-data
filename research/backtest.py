@@ -10,27 +10,40 @@
 4. 大盤漲週／跌週（全體當週平均 > 0 或 < 0，事後描述用）分開看精選與對照。
 結果寫到 research/results/。
 """
-import json, os, sys
+import argparse, json, os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from radar_core import load_prices, panels, features, tiers
 
 HOLD, COST, LOCK = 5, 1.1, 0.095
-OUT = "research/results"
+parser = argparse.ArgumentParser()
+parser.add_argument("--output-dir", default="research/results")
+parser.add_argument("--cache-dir", help="opt in to a shared, versioned research price cache")
+parser.add_argument("--pack-tiers", action="store_true", help="opt in to numeric research tier packing")
+parser.add_argument("--gather-returns", action="store_true", help="opt in to gathering only the selected research rows")
+parser.add_argument("--trade-ledger", help="optional scratch Parquet for exact row-by-row validation")
+args = parser.parse_args() if __name__ == "__main__" else parser.parse_args([])
+OUT = args.output_dir
 os.makedirs(OUT, exist_ok=True)
 
-p = load_prices()
+if args.cache_dir or args.pack_tiers or args.gather_returns:
+    from research.radar_inputs import gather_returns, load_cached_prices, pack_tier_inputs
+p = load_cached_prices(args.cache_dir) if args.cache_dir else load_prices()
 P = panels(p)
 C, O, H, L = P["C"], P["O"], P["H"], P["L"]
 f = features(P)
-S = tiers(f, P["MK"])
+S = tiers(f, P["MK"], pack=pack_tier_inputs if args.pack_tiers else None)
 S = S[S.base]  # v1 的分析範圍
+if args.gather_returns:
+    del f
 days = C.index
 
 # ---- 除權息調整檢查 ----
 fac = P["fac"]
 adj_events = (fac != 1.0).sum(axis=1).groupby(fac.index.year).sum()
 chg_cover = p.groupby(p.date.dt.year).chg.apply(lambda s: float(s.notna().mean()))
+if args.gather_returns:
+    del p
 
 # ---- 每筆訊號的 5 日報酬 ----
 ent = O.shift(-1); prevc = C
@@ -38,14 +51,23 @@ flat = (O.shift(-1) == H.shift(-1)) & (O.shift(-1) == L.shift(-1))
 blocked = flat & (O.shift(-1) / prevc - 1 >= LOCK)
 ex = C.ffill(limit=HOLD).shift(-HOLD)
 ret = ((ex / ent - 1) * 100 - COST).where(~blocked)
-S = S.merge(ret.stack(future_stack=True).rename("ret").reset_index().rename(columns={"level_0": "date", "level_1": "code"}),
-            on=["date", "code"], how="left")
-S = S.merge(blocked.stack(future_stack=True).rename("blk").reset_index().rename(columns={"level_0": "date", "level_1": "code"}),
-            on=["date", "code"], how="left")
+gathered = gather_returns(S, ret, blocked) if args.gather_returns else None
+if gathered is None:
+    S = S.merge(ret.stack(future_stack=True).rename("ret").reset_index().rename(columns={"level_0": "date", "level_1": "code"}),
+                on=["date", "code"], how="left")
+    S = S.merge(blocked.stack(future_stack=True).rename("blk").reset_index().rename(columns={"level_0": "date", "level_1": "code"}),
+                on=["date", "code"], how="left")
+else:
+    S = gathered
+del gathered
+if args.gather_returns:
+    del ret, blocked, ent, flat, ex
 S = S[S.date <= days[-HOLD - 1]]  # 只用已有完整 5 日結果的訊號
 S["year"] = S.date.dt.year
 S["other"] = S.hot & ~S.pk_v1
 S["top10"] = S.rc >= 0.9
+if args.trade_ledger:
+    S.to_parquet(args.trade_ledger, engine="pyarrow")
 
 def desc(g):
     r = g.ret.dropna()

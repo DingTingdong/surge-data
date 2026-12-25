@@ -25,6 +25,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE); sys.path.insert(0, HERE); sys.argv = sys.argv[:1]
 import robust_select as RS
 from vs0050 import nw_t
+from monthly_candidates import candidate_book
 COST = 0.6
 fs = sorted(glob.glob(f"{REPO}/data/*/history/*.csv.gz") + glob.glob(f"{REPO}/data/history/*.csv.gz"))
 E50 = pd.concat([pd.read_csv(f, dtype={"code": str}, usecols=["date", "code", "open", "close"]).query("code in ['50','0050']") for f in fs]).drop_duplicates("date")
@@ -37,9 +38,10 @@ def prep(path, a, b):
     e5 = E50.reindex(days); r = (e5.open / e5.close).where((e5.open > 0) & (e5.close > 0)).fillna(1.0).values; D["bO"] = np.asarray(D["bidx"], float) * r
     return D
 
-def sim(D, L=False, W=False, Xs=False, B=False, n=3, K=20, cap=None):   # cap：新買的股票進場開盤原始價 ≥ cap 就跳過（11/25 第 60 輪加；預設不變）
+def sim(D, L=False, W=False, Xs=False, B=False, n=3, K=20, cap=None, *, candidates=None):   # cap：新買的股票進場開盤原始價 ≥ cap 就跳過（11/25 第 60 輪加；預設不變）
     O, Cff, lk, bidx, bO, POS, CJ, ND, pc, days = D["O"], D["Cff"], D["lockn"], D["bidx"], D["bO"], D["POS"], D["CJ"], D["ND"], D["prevc"], D["days"]
-    G = {d: g for d, g in D["F"].groupby("date")}; rows, held, val = [], [], {}; cnt = {"停牌延後賣": 0, "開盤近漲停跳過": 0, "原鎖漲停跳過": 0}
+    book = candidate_book(D["F"], candidates)
+    rows, held, val = [], [], {}; cnt = {"停牌延後賣": 0, "開盤近漲停跳過": 0, "原鎖漲停跳過": 0}
     def locked(ie, j):
         if L:
             thr = 0.095 if days[ie] >= pd.Timestamp("2015-06-01") else 0.065
@@ -49,12 +51,11 @@ def sim(D, L=False, W=False, Xs=False, B=False, n=3, K=20, cap=None):   # cap：
     for a, b_ in zip(FDS[:-1], FDS[1:]):
         ie, ix = POS[a] + 1, POS[b_] + 1
         if ix >= ND: break
-        g = G[a].sort_values("cs", ascending=False); rank = {c: i + 1 for i, c in enumerate(g.code)}
+        rank, cand = book.for_period(a, K)
         keep = [c for c in held if rank.get(c, 1e9) <= 20][:n]; stuck = []
         if Xs:   # 停牌（換股日隔天沒開盤價）的舊持股賣不掉，留著
             stuck = [c for c in held if c not in keep and not (O[ie, CJ[c]] > 0)]
         new = []
-        cand = g.head(K).assign(v=lambda z: z.vol20.fillna(np.inf)).sort_values(["v", "cs"], ascending=[True, False]).code.tolist() + g.code.iloc[K:].tolist()
         for c in cand:
             if len(keep) + len(stuck) + len(new) >= n: break
             if c in keep or c in stuck: continue

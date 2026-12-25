@@ -70,17 +70,21 @@ def features(P):
     f["ru"] = (C / R(C, 20, "min") - 1) * 100                # 距近20日最低收盤的漲幅
     return f
 
-def tiers(f, MK, since=None):
+def tiers(f, MK, since=None, *, pack=None):
     """每日橫斷面排名與分級（規則 v2.0）。since：只回傳這天以後（指標仍用完整歷史算）。
 
     今日發動 = 當天漲 ≥ 9%，前10個交易日都沒有漲 ≥ 9%（第一根漲停），當天成交額 ≥ 2,000 萬、
                前20日平均成交額 ≥ 300 萬。不需要先在活躍度前10%。（research/early.py 的 E4）
     仍在動   = 活躍度前10%（上市、上櫃分開排名，範圍：20日均額 ≥ 1,000 萬）且 今天或前10個交易日內有漲停。
     pk_v1    = 舊版精選（仍在動＋當天上漲＋量能比≥2），只給舊研究重現用。
+
+    pack 為研究用的可選輸入組裝函式。回傳 None 時採用原 Pandas 組裝。
     """
     keep = ["v", "rg", "atr", "lu", "mx", "am", "amt", "ch", "r5", "r20", "dh", "c", "n60", "bk", "sn", "snp", "a1", "a20p", "vr", "ru", "up5"]
     sub = {k: (f[k] if since is None else f[k].loc[since:]) for k in keep}
-    S = pd.DataFrame({k: v.stack(future_stack=True) for k, v in sub.items()})
+    S = pack(sub) if pack is not None else None
+    if S is None:
+        S = pd.DataFrame({k: v.stack(future_stack=True) for k, v in sub.items()})
     S.index.names = ["date", "code"]
     S = S.dropna(subset=["c", "n60"])
     S = S[S.n60 >= 55]
