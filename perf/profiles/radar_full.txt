@@ -1,0 +1,84 @@
+         44656155 function calls (43703050 primitive calls) in 135.677 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1606 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      6/1    0.441    0.074  135.677  135.677 benchmark.py:48(measure)
+        1    0.000    0.000  135.370  135.370 benchmark.py:138(run_radar)
+        1    0.001    0.001  135.322  135.322 benchmark.py:143(workload)
+        1    0.127    0.127  110.687  110.687 radar_core.py:73(tiers)
+       22    0.187    0.008   62.801    2.855 frame.py:9523(stack)
+       21    1.138    0.054   62.024    2.954 reshape.py:885(stack_v3)
+43711/43710    0.411    0.000   51.767    0.001 indexing.py:1176(__getitem__)
+    43681    0.630    0.000   49.448    0.001 indexing.py:1365(_getitem_tuple)
+    43682    0.699    0.000   45.840    0.001 indexing.py:1004(_getitem_tuple_same_dim)
+    43683    0.439    0.000   45.511    0.001 indexing.py:1397(_getitem_axis)
+    43680    0.247    0.000   43.553    0.001 indexing.py:1334(_getitem_iterable)
+    43680    0.145    0.000   31.146    0.001 indexing.py:1532(_get_listlike_indexer)
+    43682    0.829    0.000   30.857    0.001 base.py:6186(_get_indexer_strict)
+       77    0.002    0.000   29.042    0.377 frame.py:694(__init__)
+       10    0.001    0.000   29.030    2.903 construction.py:423(dict_to_mgr)
+       25    0.019    0.001   27.879    1.115 construction.py:96(arrays_to_mgr)
+       59    3.438    0.058   24.853    0.421 multi.py:3689(equals)
+       25    0.051    0.002   17.712    0.708 api.py:202(union_indexes)
+    43679    1.380    0.000   17.586    0.000 base.py:3238(union)
+87377/87375    1.045    0.000   17.054    0.000 base.py:3820(get_indexer)
+        1    0.000    0.000   16.202   16.202 construction.py:638(_extract_index)
+    43687    0.447    0.000   15.074    0.000 base.py:4323(reindex)
+       10    0.000    0.000   13.828    1.383 ops.py:812(_cython_operation)
+        7    0.000    0.000   13.549    1.936 groupby.py:4708(rank)
+        7    0.019    0.003   13.549    1.936 generic.py:521(_cython_transform)
+        1    0.650    0.650   13.416   13.416 radar_core.py:13(load_prices)
+    43714    0.349    0.000   12.906    0.000 managers.py:623(reindex_indexer)
+       10    0.000    0.000   12.582    1.258 ops.py:523(cython_operation)
+       10    0.000    0.000   12.582    1.258 ops.py:310(_cython_op_ndim_compat)
+       10   12.341    1.234   12.582    1.258 ops.py:354(_call_cython_op)
+       40    0.002    0.000   12.385    0.310 generic.py:5343(reindex)
+       36    0.001    0.000   12.360    0.343 series.py:5136(reindex)
+    43687    0.643    0.000   12.111    0.000 generic.py:5663(_reindex_with_indexers)
+    43685    0.218    0.000   11.926    0.000 base.py:6162(get_indexer_for)
+   219188    0.584    0.000   11.864    0.000 base.py:7593(ensure_index)
+
+
+         44656155 function calls (43703050 primitive calls) in 135.677 seconds
+
+   Ordered by: internal time
+   List reduced from 1606 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10   12.341    1.234   12.582    1.258 ops.py:354(_call_cython_op)
+    43989   10.954    0.000   10.954    0.000 {method 'take' of 'numpy.ndarray' objects}
+      120    9.184    0.077    9.184    0.077 missing.py:564(_array_equivalent_object)
+   131125    5.744    0.000    7.106    0.000 take.py:120(_take_nd_ndarray)
+        8    3.844    0.480    5.793    0.724 c_parser_wrapper.py:222(read)
+       59    3.438    0.058   24.853    0.421 multi.py:3689(equals)
+7201369/7069570    3.313    0.000    5.919    0.000 {built-in method builtins.isinstance}
+87375/87373    2.336    0.000    3.552    0.000 base.py:3955(_get_indexer)
+       17    2.108    0.124    3.303    0.194 sorting.py:687(compress_group_index)
+    43712    2.083    0.000    9.339    0.000 managers.py:708(_slice_take_blocks_ax0)
+    87478    1.984    0.000    2.975    0.000 cast.py:1156(maybe_infer_to_datetimelike)
+       66    1.852    0.028    2.359    0.036 algorithms.py:548(factorize_array)
+394466/394434    1.807    0.000    1.842    0.000 {built-in method numpy.asarray}
+   121096    1.493    0.000    1.493    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+2715346/1894703    1.473    0.000    1.936    0.000 {built-in method builtins.len}
+    87484    1.444    0.000   11.046    0.000 base.py:475(__new__)
+   131092    1.411    0.000    3.489    0.000 common.py:231(asarray_tuplesafe)
+    43679    1.380    0.000   17.586    0.000 base.py:3238(union)
+    87389    1.346    0.000    2.039    0.000 base.py:2744(inferred_type)
+  1690612    1.321    0.000    1.322    0.000 datetimes.py:645(__iter__)
+     1618    1.280    0.001    1.280    0.001 {method 'decompress' of 'zlib._ZlibDecompressor' objects}
+      158    1.254    0.008    1.402    0.009 numeric.py:2524(array_equal)
+43813/43812    1.218    0.000    3.577    0.000 algorithms.py:1131(take)
+    31200    1.143    0.000    2.419    0.000 rolling.py:601(calc)
+       21    1.138    0.054   62.024    2.954 reshape.py:885(stack_v3)
+   175376    1.070    0.000    1.444    0.000 base.py:649(_simple_new)
+87377/87375    1.045    0.000   17.054    0.000 base.py:3820(get_indexer)
+       33    1.033    0.031    1.086    0.033 managers.py:2246(_stack_arrays)
+    87668    1.015    0.000    6.868    0.000 construction.py:517(sanitize_array)
+       48    1.014    0.021    1.162    0.024 base.py:2313(is_unique)
+  1495389    0.987    0.000    1.349    0.000 generic.py:37(_check)
+  1495389    0.921    0.000    2.325    0.000 generic.py:42(_instancecheck)
+    43742    0.904    0.000    0.904    0.000 blocks.py:292(make_block_same_class)
+       88    0.884    0.010    0.884    0.010 {method 'repeat' of 'numpy.ndarray' objects}
+      112    0.840    0.008    0.840    0.008 {method 'copy' of 'numpy.ndarray' objects}
