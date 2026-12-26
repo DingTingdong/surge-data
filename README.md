@@ -48,5 +48,22 @@ v1（舊版精選）的紀錄保留在 `data/archive/`。
 - `backfill-history`：手動，補指定期間的歷史行情
 - `disposal-history`：手動，補 2020 年起的處置股
 
+## 本機版面預覽
+
+在獨立工作目錄以 Python 3.12 和網站工作流程的相依套件執行一次完整建置。現行建置會更新該工作目錄的 `data/` 和 `docs/`。用本機暫存目錄保留完整 HTML，再改 `site_template.html`。
+
+```bash
+preview_dir=$(mktemp -d)
+env -u TELEGRAM_BOT_TOKEN -u TELEGRAM_CHAT_ID python build_site.py
+cp docs/index.html "$preview_dir/base.html"
+
+# 每次修改模板後重新產生，然後重新整理預覽頁面
+python tools/preview_site.py "$preview_dir/base.html" "$preview_dir/index.html"
+```
+
+預覽沿用完整建置當時的名單、追蹤與資料時間。只改 HTML、CSS 或頁面呈現的 JavaScript 時可重用 `base.html`。行情更新、計算規則或頁面資料欄位變動時，重新完整建置並更新 `base.html`。兩份暫存 HTML 含完整資料，留在本機即可。
+
+[完整建置與本機預覽的量測及輸出比對](tools/preview_benchmark.md)
+
 ## 事先定好的停止條件
 累積約26週實際結果後，若今日發動的5日報酬中位數不高於「仍在動的其他股票」，或今日發動賠10%以上比例超過35%，就停用今日發動分級，只保留「仍在動」。在那之前不調整門檻。

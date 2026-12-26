@@ -27,6 +27,11 @@ def full_close():
 
 def events(lookback=10):
     """最近 lookback 個交易日的新高突破：DataFrame(date, code, close（原始價）, ch)。"""
+    return event_windows(lookback)[0]
+
+
+def event_windows(*lookbacks):
+    """從同一份完整歷史和突破矩陣取出各個回看區間。"""
     C, raw = full_close(); Cv = C.values
     cnt = np.cumsum(~np.isnan(Cv), axis=0); prior = np.vstack([np.zeros((1, Cv.shape[1])), cnt[:-1]])
     pm = pd.DataFrame(Cv).shift(1).expanding().max().values
@@ -35,5 +40,8 @@ def events(lookback=10):
         ch = (C / C.shift(1) - 1).values * 100
     recent = pd.DataFrame(isath.astype(float)).shift(1).rolling(60, min_periods=1).max().fillna(0).values > 0
     ev = isath & ~recent & (ch < 9)
-    t0 = len(C) - lookback; t_, j_ = np.nonzero(ev[t0:]); t_ = t_ + t0
-    return pd.DataFrame({"date": C.index[t_], "code": C.columns[j_], "close": raw.values[t_, j_], "ch": ch[t_, j_]})
+    windows = []
+    for lookback in lookbacks:
+        t0 = len(C) - lookback; t_, j_ = np.nonzero(ev[t0:]); t_ = t_ + t0
+        windows.append(pd.DataFrame({"date": C.index[t_], "code": C.columns[j_], "close": raw.values[t_, j_], "ch": ch[t_, j_]}))
+    return windows

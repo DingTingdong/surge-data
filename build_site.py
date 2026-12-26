@@ -7,7 +7,7 @@
 規則改版時，舊紀錄移到 data/archive/，新版本重新開始記錄（v1 的紀錄在 data/archive/*_v1.csv）。
 """
 import json, os, numpy as np, pandas as pd
-from radar_core import load_prices, panels, features, tiers, RULE_VERSION
+from radar_core import load_prices, panels, features, tiers, pack_tier_inputs, RULE_VERSION
 
 FORWARD_START = "2026-11-17" # v2.0 上線日：這天（含）以後的名單才算真正的新資料驗證；之前的是回測
 SEED_DAYS = 40               # 第一次建立紀錄時往回補算的交易日數（標為回測）
@@ -29,7 +29,7 @@ C, O, H, L = P["C"], P["O"], P["H"], P["L"]
 days = C.index; last = days[-1]
 name = p.sort_values("date").drop_duplicates("code", keep="last").set_index("code").name
 f = features(P)
-S = tiers(f, P["MK"], since=days[max(0, len(days) - 70)])  # 網站只需近期；指標仍用完整歷史算
+S = tiers(f, P["MK"], since=days[max(0, len(days) - 70)], pack=pack_tier_inputs)  # 網站只需近期；指標仍用完整歷史算
 
 # ---- 大盤狀態：分析範圍內股票的等權指數是否在60日均線下（「逆勢」，探索性標示，見 research/results/README.md）----
 inb = (f["amt"] >= 10) & (f["n60"] >= 55)
@@ -97,6 +97,7 @@ if len(want):
 # ---- 追蹤報酬 ----
 dpos = {d.strftime("%Y-%m-%d"): i for i, d in enumerate(days)}
 Cf = C.ffill(limit=HOLD)  # 持有中停牌：用最後可得收盤，不把它丟掉
+_track_c, _track_o, _track_h, _track_l, _track_cf = (frame.to_numpy(copy=False) for frame in (C, O, H, L, Cf))
 def locked(row_o, row_h, row_l, prev_c, up):
     if not (row_o == row_o and prev_c == prev_c and prev_c > 0): return False
     flat = row_o == row_h == row_l
@@ -106,14 +107,14 @@ def outcome(i, code):
     """隔日開盤進場、第 HOLD 個交易日收盤出場，扣成本。回傳 (報酬%, 狀態)。"""
     if i + 1 >= len(days): return None, "待進場"
     k = C.columns.get_loc(code)
-    o = O.iat[i + 1, k]
+    o = _track_o[i + 1, k]
     if not o == o or o <= 0: return None, "無法進場"
-    if locked(o, H.iat[i + 1, k], L.iat[i + 1, k], C.iat[i, k], True): return None, "漲停買不到"
+    if locked(o, _track_h[i + 1, k], _track_l[i + 1, k], _track_c[i, k], True): return None, "漲停買不到"
     j = i + HOLD
-    if j >= len(days): return round((Cf.iat[-1, k] / o - 1) * 100 - COST, 2), "進行中"
-    while j + 1 < len(days) and j < i + HOLD + 5 and locked(O.iat[j, k], H.iat[j, k], L.iat[j, k], Cf.iat[j - 1, k], False):
+    if j >= len(days): return round((_track_cf[-1, k] / o - 1) * 100 - COST, 2), "進行中"
+    while j + 1 < len(days) and j < i + HOLD + 5 and locked(_track_o[j, k], _track_h[j, k], _track_l[j, k], _track_cf[j - 1, k], False):
         j += 1  # 出場日跌停鎖死 → 順延，最多5天
-    c = Cf.iat[j, k]
+    c = _track_cf[j, k]
     if not c == c: return None, "缺資料"
     return round((c / o - 1) * 100 - COST, 2), "完成"
 
@@ -328,9 +329,11 @@ if mscore and (_ml is None or days[-1].strftime("%Y-%m-%d") not in set(_ml.date)
 # ---- 「趨勢＋營收」綜合分數（composite_score.py；research/deep_normal.py）：防守標籤，< 0.5 標「趨勢營收弱」 ----
 # ---- 新高突破（new_high.py；research/offense.py H5，驗證中）：最近 10 個交易日、在分析範圍內 ----
 nhev = {}
+_st = pd.Timestamp("2026-11-27"); _k = int((days >= _st).sum())
 try:
     import new_high as _nh
-    _ev = _nh.events(10); _bs = set(zip(S[S.base].date, S[S.base].code))
+    _ev, _e2 = _nh.event_windows(10, _k + 1)
+    _bs = set(zip(S[S.base].date, S[S.base].code))
     for r in _ev.sort_values("date").itertuples():
         if (r.date, r.code) in _bs:
             nhev[r.code] = (r.date, float(r.close), round(float(r.ch), 2), int(int(bear.loc[:r.date].iloc[-10:].max()) >= 750))
@@ -340,9 +343,8 @@ NH_LOG = "data/newhigh_log.csv"
 # 11/26 使用者：新高突破分頁隱藏，只在背景記錄績效。11/27 起的每一次新高突破：隔天開盤買、抱 60 個交易日（研究用的天數），對照同日開盤買 0050。
 nhf = None
 try:
-    _st = pd.Timestamp("2026-11-27"); _k = int((days >= _st).sum())
     if _k > 0:
-        _e2 = _nh.events(_k + 1); _e2 = _e2[_e2.date >= _st]; _rows = []
+        _e2 = _e2[_e2.date >= _st]; _rows = []
         _e50 = pd.read_csv("data/etf.csv", dtype={"code": str}).query("code == '0050'"); _e50["date"] = pd.to_datetime(_e50.date); _e50 = _e50.set_index("date").reindex(days)
         for r in _e2.itertuples():
             if (r.date, r.code) not in _bs or r.code not in C.columns: continue
@@ -366,14 +368,16 @@ if _nt and (_nl is None or days[-1].strftime("%Y-%m-%d") not in set(_nl.date)):
 cscore = {}
 try:
     import composite_score as _cs
+    _scoring = _cs.ScoringSession(P, f, S)
     _pk_today = sorted(set(S[(S.date == days[-1]) & S.pk].code) | set(nhev))
-    if _pk_today: cscore = _cs.scores(P, f, S, days[-1], _pk_today)
+    if _pk_today: cscore = _scoring.scores(days[-1], _pk_today)
 except Exception as _e:
     print("composite scoring skipped:", _e)
 # 11/26 使用者：月選分頁只顯示換股日的排名，想看「今天」重新算的分數排名（非換股日，只供參考）
 tscore, ttop, tlow, tvol = {}, [], set(), {}
 try:
-    _bt = [c for c in S[(S.date == days[-1]) & S.base].code if not _cs.is_tdr([c])[0]]; tscore = _cs.scores(P, f, S, days[-1], _bt)
+    _bt = [c for c in S[(S.date == days[-1]) & S.base].code if not _cs.is_tdr([c])[0]]
+    _tt = _scoring.table(days[-1], _bt); tscore = {c: float(v) for c, v in _tt.score.items()}
     ttop = [c for c, _ in sorted(tscore.items(), key=lambda kv: (-kv[1], kv[0]))[:20]]
     _w = P["C"][ttop].iloc[-21:].pct_change(fill_method=None); _v = _w.std().where(_w.notna().sum() >= 15).sort_values()
     tlow = set(list(_v.index)[:NPICK])   # 11/27 第 64 輪：不再跳過 500 元以上
@@ -381,9 +385,9 @@ try:
     # 11/27 第八份覆核：每天保存整個分析範圍的分數與 12 個百分位（往後紀錄）。融資到齊（mg_ok=1）的版本會取代同一天未到齊的版本，其他不改。
     _tsf = f"data/tscore/{days[-1].year}.csv.gz"; os.makedirs("data/tscore", exist_ok=True)
     # 11/27 第九份覆核：暫定（融資未到）與正式兩個版本都保存；排名用完整精度；記生成時間與程式版本
-    _tt = _cs.table(P, f, S, days[-1], _bt); _tt["rank"] = _tt.score.rank(ascending=False, method="first").astype(int)
+    _tt["rank"] = _tt.score.rank(ascending=False, method="first").astype(int)
     _tt = _tt.round({**{k: 4 for k in _cs.FEATS}, "score": 6, **{k + "_v": 5 for k in _cs.FEATS}}); _tt.index.name = "code"; _tt = _tt.reset_index()
-    _tt.insert(0, "date", days[-1].strftime("%Y-%m-%d")); _tt["mg_ok"] = int(_cs.margin_ok(days[-1]))
+    _tt.insert(0, "date", days[-1].strftime("%Y-%m-%d")); _tt["mg_ok"] = int(_scoring.margin_ok(days[-1]))
     _tt["made"] = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=8)).strftime("%Y-%m-%d %H:%M"); _tt["sha"] = os.environ.get("GITHUB_SHA", "local")[:7]
     _old = pd.read_csv(_tsf, dtype={"code": str}) if os.path.exists(_tsf) else None
     if _old is None or not ((_old.date == _tt.date.iloc[0]) & (_old.mg_ok == _tt.mg_ok.iloc[0])).any():
@@ -412,7 +416,7 @@ try:
               }
     detect["BD"] = [c for c in detect["B"] if c in _D]
     DL = "data/detect_log.csv"; _dl = pd.read_csv(DL, dtype={"code": str}) if os.path.exists(DL) else None
-    _ds = days[-1].strftime("%Y-%m-%d"); _ver = int(_cs.margin_ok(days[-1]))   # 11/27：暫定（融資未到）與正式分開存，記生成時間
+    _ds = days[-1].strftime("%Y-%m-%d"); _ver = int(_scoring.margin_ok(days[-1]))   # 11/27：暫定（融資未到）與正式分開存，記生成時間
     # 11/27 第十五份覆核：狀態分三種：補算（11/27 前寫入、或生成時間晚於隔天開盤）、暫定（ver 0）、正式（ver 1），各自去重
     if _dl is not None:
         if "ver" not in _dl.columns: _dl["ver"] = "補算"; _dl["made"] = "補算"
@@ -453,7 +457,6 @@ def _late(logged, fdate, entry):
     if len(logged) > 10: return entry is not None and logged >= entry + " 09:00"
     return logged > fdate
 try:
-    import composite_score as _cs2
     # 第 58 輪（11/25）：月營收期限＝每月 10 日起第一個交易日（遇假日順延）；換股日＝期限日的下一個交易日（10 日是交易日時＝11 日起第一個交易日，與舊規則相同）
     _dsr = pd.Series(days); _dlm = _dsr[_dsr.dt.day >= 10].groupby(_dsr.dt.to_period("M")).first()
     # 12/14：金管會特別延長期限（春節等），期限改成延長日當天或之後第一個交易日（data/rev_deadline_override.json）
@@ -470,12 +473,12 @@ try:
     _form = _fdm.iloc[-1]; _fs = _form.strftime("%Y-%m-%d")
     _t20 = pd.read_csv(T20_LOG, dtype={"code": str}) if os.path.exists(T20_LOG) else None
     import glob as _g2; _chfs = sorted([x for x in _g2.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv"))); _chf = _chfs[-1] if _chfs else None
-    _chip_ok = _cs2.margin_ok(_form)   # 11/27 第八份覆核：要融資餘額真的到齊（上市、上櫃各 ≥ 前一天的 90%），只看檔案日期不夠
+    _chip_ok = _scoring.margin_ok(_form)   # 11/27 第八份覆核：要融資餘額真的到齊（上市、上櫃各 ≥ 前一天的 90%），只看檔案日期不夠
     if _t20 is not None and _fs in set(_t20.date):
         _cur = _t20[_t20.date == _fs].sort_values("rank"); _logged = str(_cur.logged.iloc[0]); _prov = False
     else:
-        _bs = [c for c in S[(S.date == _form) & S.base].code if not _cs2.is_tdr([c])[0]]   # 11/27 第 64 輪：排除 TDR
-        _sc = _cs2.scores(P, f, S, _form, _bs)
+        _bs = [c for c in S[(S.date == _form) & S.base].code if not _cs.is_tdr([c])[0]]   # 11/27 第 64 輪：排除 TDR
+        _sc = _scoring.scores(_form, _bs)
         _top = sorted(_sc.items(), key=lambda kv: (-kv[1], kv[0]))[:20]
         _logged = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")   # 11/27 起記到分鐘
         _cur = pd.DataFrame([{"date": _fs, "rank": i + 1, "code": c, "name": name.get(c, ""), "score": round(v, 4), "logged": _logged} for i, (c, v) in enumerate(_top)])
@@ -788,8 +791,7 @@ except Exception as _e:
     print("lock skipped:", _e)
 _u10 = (P["C"].pct_change(fill_method=None).iloc[-10:] >= 0.09).sum()
 try:  # 盤中通知名單（data/notify_flags.json）：分數 ≥ 0.8、營收年增 ≥ 20% 且創 12 個月新高、借券不多、前 10 天沒漲停過
-    import composite_score as _cs3
-    _base3 = S[(S.date == days[-1]) & S.base].code.tolist(); _all3 = _cs3.scores(P, f, S, days[-1], _base3)
+    _base3 = S[(S.date == days[-1]) & S.base].code.tolist(); _all3 = _scoring.scores(days[-1], _base3)
     _fl = {c: name.get(c, "") for c, v in _all3.items() if v >= 0.8 and c in rev_last.index and float(rev_last.at[c, "yoy"]) >= 20 and c in rev_hi and sbr.get(c, 0) < 80 and int(_u10.get(c, 0)) == 0}
     _hold3 = {c: name.get(c, "") for c, v in m20.items() if v.get("m3")}  # 月選本期買：盤中碰跌停就提醒（資訊，不是賣出訊號）
     _pre_old = {}
@@ -1085,14 +1087,13 @@ try:
             # 12/14：週報加系統健康（沒有 Claude 盯著後，每週確認自動流程都有跑）
             _hl = ""
             try:
-                import composite_score as _csh
                 _hol4 = set(open("data/holidays.txt").read().split()); _mon = _td - pd.Timedelta(days=_td.weekday())
                 _exp = [d for d in pd.date_range(_mon, _td) if d.weekday() < 5 and d.strftime("%Y-%m-%d") not in _hol4]
                 _have = set(days.strftime("%Y-%m-%d"))
                 _nk = set(pd.read_csv("data/notify_log.csv").key) if os.path.exists("data/notify_log.csv") else set()
                 _c_upd = sum(d.strftime("%Y-%m-%d") in _have for d in _exp)
                 _c_int = sum(os.path.exists(f"data/intraday/{d:%Y-%m-%d}.csv") for d in _exp)
-                _mexp = [d for d in _exp if d < _td]; _c_mg = sum(bool(_csh.margin_ok(d.strftime("%Y-%m-%d"))) for d in _mexp)
+                _mexp = [d for d in _exp if d < _td]; _c_mg = sum(bool(_scoring.margin_ok(d)) for d in _mexp)
                 _nexp = [d for d in _exp if d.weekday() >= 1]; _c_nt = sum(f"night-{d:%Y-%m-%d}" in _nk for d in _nexp)
                 _ok = _c_upd == len(_exp) and _c_int == len(_exp) and _c_mg == len(_mexp) and _c_nt == len(_nexp)
                 _hl = (f"\n系統：{'✓ 本週都有準時跑' if _ok else '⚠ 有漏跑'}（收盤更新 {_c_upd}/{len(_exp)}、盤中收集 {_c_int}/{len(_exp)}、融資 {_c_mg}/{len(_mexp)}、夜盤通知 {_c_nt}/{len(_nexp)}）")

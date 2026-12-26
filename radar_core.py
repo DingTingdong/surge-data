@@ -70,7 +70,28 @@ def features(P):
     f["ru"] = (C / R(C, 20, "min") - 1) * 100                # 距近20日最低收盤的漲幅
     return f
 
-def tiers(f, MK, since=None):
+def pack_tier_inputs(frames):
+    """Gather eligible cells in date/code order, or defer to the original stack."""
+    price, count = frames['c'], frames['n60']
+    if (not len(price) or not len(price.columns) or price.index.nlevels != 1
+            or price.columns.nlevels != 1 or not price.index.is_unique
+            or not price.columns.is_unique):
+        return None
+    values = {}
+    for name, frame in frames.items():
+        raw = frame.to_numpy(copy=False)
+        if (not frame.index.equals(price.index) or not frame.columns.equals(price.columns)
+                or raw.dtype.kind not in 'fiu' or not (frame.dtypes == raw.dtype).all()):
+            return None
+        values[name] = raw
+
+    eligible = price.notna().to_numpy() & count.notna().to_numpy() & (values['n60'] >= 55)
+    date_indices, code_indices = np.nonzero(eligible)
+    index = pd.MultiIndex.from_arrays([price.index.take(date_indices), price.columns.take(code_indices)])
+    return pd.DataFrame({name: raw[date_indices, code_indices] for name, raw in values.items()}, index=index)
+
+
+def tiers(f, MK, since=None, *, pack=None):
     """每日橫斷面排名與分級（規則 v2.0）。since：只回傳這天以後（指標仍用完整歷史算）。
 
     今日發動 = 當天漲 ≥ 9%，前10個交易日都沒有漲 ≥ 9%（第一根漲停），當天成交額 ≥ 2,000 萬、
@@ -80,7 +101,9 @@ def tiers(f, MK, since=None):
     """
     keep = ["v", "rg", "atr", "lu", "mx", "am", "amt", "ch", "r5", "r20", "dh", "c", "n60", "bk", "sn", "snp", "a1", "a20p", "vr", "ru", "up5"]
     sub = {k: (f[k] if since is None else f[k].loc[since:]) for k in keep}
-    S = pd.DataFrame({k: v.stack(future_stack=True) for k, v in sub.items()})
+    S = pack(sub) if pack else None
+    if S is None:
+        S = pd.DataFrame({k: v.stack(future_stack=True) for k, v in sub.items()})
     S.index.names = ["date", "code"]
     S = S.dropna(subset=["c", "n60"])
     S = S[S.n60 >= 55]

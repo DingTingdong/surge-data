@@ -1,0 +1,90 @@
+{
+  "baseline-1": {
+    "seconds": 78.50655430600091,
+    "peak_rss_mib": 1669.87890625,
+    "stages_seconds": {
+      "startup": 0.46100061800098047,
+      "prices": 2.7820641600010276,
+      "panels": 1.284999452996999,
+      "features": 1.4563800080031797,
+      "tiers": 12.288459375999082,
+      "market_and_signal_log": 0.7025503420009045,
+      "tracking_returns": 7.539510741997219,
+      "position_tracking": 0.0020510900030785706,
+      "chips_and_stock_list": 1.695005385998229,
+      "model": 9.313432408998779,
+      "new_high": 24.120805421000114,
+      "composite_scores_and_detection": 7.5265397950024635,
+      "monthly_selection": 1.0556061970019073,
+      "revenue_to_stock_payload": 3.912943200997688,
+      "forward_reports_and_render": 4.1897842140024295,
+      "notification_preparation": 0.17542026999944937
+    }
+  },
+  "optimized-1": {
+    "seconds": 43.74127541499911,
+    "peak_rss_mib": 1644.56640625,
+    "stages_seconds": {
+      "startup": 0.46965564099809853,
+      "prices": 2.8879944020009134,
+      "panels": 1.3684224499993434,
+      "features": 1.491755598999589,
+      "tiers": 0.261759681001422,
+      "market_and_signal_log": 0.6814132709987462,
+      "tracking_returns": 0.9905709869999555,
+      "position_tracking": 0.00205040199944051,
+      "chips_and_stock_list": 1.6517131140026322,
+      "model": 10.527158586999576,
+      "new_high": 12.404464881998138,
+      "composite_scores_and_detection": 3.352287470999727,
+      "monthly_selection": 0.3230168299996876,
+      "revenue_to_stock_payload": 2.41758059300264,
+      "forward_reports_and_render": 4.864740069999243,
+      "notification_preparation": 0.04668963899894152
+    }
+  },
+  "baseline-append": {
+    "seconds": 79.73190937599793,
+    "peak_rss_mib": 1662.7578125,
+    "stages_seconds": {
+      "startup": 0.41249549699932686,
+      "prices": 2.5581273269999656,
+      "panels": 1.2565047149983002,
+      "features": 1.2969418360007694,
+      "tiers": 11.212926782998693,
+      "market_and_signal_log": 0.6796983450003609,
+      "tracking_returns": 7.5412483800027985,
+      "position_tracking": 0.0020627679987228476,
+      "chips_and_stock_list": 1.6273962749983184,
+      "model": 9.05699272000129,
+      "new_high": 24.08710901000086,
+      "composite_scores_and_detection": 10.587923142000363,
+      "monthly_selection": 1.1541295630013337,
+      "revenue_to_stock_payload": 3.7891014579981857,
+      "forward_reports_and_render": 4.396002202000091,
+      "notification_preparation": 0.073247132000688
+    }
+  },
+  "optimized-append": {
+    "seconds": 43.40472109399707,
+    "peak_rss_mib": 1661.1875,
+    "stages_seconds": {
+      "startup": 0.45829667799989693,
+      "prices": 2.8242343639976752,
+      "panels": 1.1744595670024864,
+      "features": 1.3205616919985914,
+      "tiers": 0.31811190599910333,
+      "market_and_signal_log": 0.7280416819994571,
+      "tracking_returns": 0.9881426060019294,
+      "position_tracking": 0.0024698419983906206,
+      "chips_and_stock_list": 1.5697688710024522,
+      "model": 9.337392740999348,
+      "new_high": 11.492448316999798,
+      "composite_scores_and_detection": 6.268846980998205,
+      "monthly_selection": 0.28907973999957903,
+      "revenue_to_stock_payload": 2.1572672500005865,
+      "forward_reports_and_render": 4.428512373000558,
+      "notification_preparation": 0.047084365996852284
+    }
+  }
+}
