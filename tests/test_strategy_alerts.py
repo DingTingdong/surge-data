@@ -20,7 +20,7 @@ class StrategyAlertTests(unittest.TestCase):
         cls.browser = manager.chromium.launch(**({"executable_path": executable} if executable else {}))
         cls.addClassCleanup(cls.browser.close)
 
-    def render(self, stamp, **rows):
+    def render(self, stamp, *, market_closures=(), fake_timers=False, **rows):
         page = self.browser.new_page(viewport={"width": 375, "height": 812},
                                      is_mobile=True, has_touch=True)
         self.addCleanup(page.close)
@@ -32,10 +32,14 @@ class StrategyAlertTests(unittest.TestCase):
         self.assertEqual(template.count(marker), 1)
         meta = "/*META*/{}"
         self.assertEqual(template.count(meta), 1)
-        html = template.replace(meta, json.dumps({"date": DAY})).replace(
+        snapshot = {"date": DAY, "fwd": "2026-11-17", "sum": {}, "marketClosures": market_closures}
+        html = template.replace(meta, json.dumps(snapshot)).replace(
             marker, f"loadSnapshot({json.dumps(data)});"
         )
-        page.clock.set_fixed_time(stamp)
+        if fake_timers:
+            page.clock.install(time=stamp)
+        else:
+            page.clock.set_fixed_time(stamp)
         page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=html)
                    if route.request.url == URL else route.abort())
         page.goto(URL)
@@ -45,6 +49,32 @@ class StrategyAlertTests(unittest.TestCase):
 
     def card(self, page, title):
         return page.locator("#todayStatus article").filter(has=page.get_by_role("heading", name=title))
+
+    def test_holiday_weekend_does_not_count_as_stale(self):
+        page = self.render("2026-12-27T14:52:00+08:00", market_closures=["2026-12-25"])
+        expect(page.locator("#alert")).to_be_hidden()
+
+    def test_stale_notice_auto_hides_and_does_not_repeat_on_reload(self):
+        page = self.render("2026-12-28T19:10:00+08:00", market_closures=["2026-12-25"], fake_timers=True)
+        notice = page.locator("#alert")
+        expect(notice).to_contain_text("落後 1 個交易日")
+        nav_top = page.locator("#rules").bounding_box()["y"]
+        page.clock.fast_forward(8100)
+        expect(notice).to_be_hidden()
+        self.assertEqual(page.locator("#rules").bounding_box()["y"], nav_top)
+        page.reload()
+        expect(notice).to_be_hidden()
+
+    def test_new_stale_snapshot_can_notify_and_dismiss(self):
+        page = self.render("2026-12-28T19:10:00+08:00", market_closures=["2026-12-25"])
+        page.evaluate("localStorage.setItem('close-data-alert', '2026-12-23')")
+        page.reload()
+        notice = page.locator("#alert")
+        expect(notice).to_be_visible()
+        notice.get_by_role("button", name="關閉").click()
+        expect(notice).to_be_hidden()
+        page.reload()
+        expect(notice).to_be_hidden()
 
     def test_b15_complete_at_0855_requires_flat_confirmation(self):
         early = {"day": DAY, "count": 300, "through": f"{DAY} 04:59", "state": "short"}
