@@ -1,0 +1,16 @@
+{
+  "twse_revenue": {
+    "n": 1090,
+    "sha256": "2b189d647b7f4b910a83b171246efbfb5f93e6c4007092a5eeddeaf43a70a219",
+    "seconds": 1.006,
+    "collected": "2026-12-27T17:04:58.775653+00:00",
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
+  },
+  "tpex_margin": {
+    "n": 814,
+    "sha256": "f04b585ed1e74e4c61a790fd52b2042467750b251d3ce41813b923a851c9daa2",
+    "seconds": 0.903,
+    "collected": "2026-12-27T17:04:58.673619+00:00",
+    "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+  }
+}

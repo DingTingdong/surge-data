@@ -1,0 +1,14 @@
+{
+  "url": "https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=2026%2F12%2F17&response=json",
+  "http": 200,
+  "sha256": "5488346713878fe9181087aca1377bc9b695b7160465ced548b144d1d4b0e1ea",
+  "bytes": 140502,
+  "rate_limit": null,
+  "stat": "ok",
+  "date": "20261217",
+  "tables": [
+    887,
+    0
+  ],
+  "seconds": 20.707
+}
