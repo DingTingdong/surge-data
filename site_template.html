@@ -301,6 +301,12 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .ovr .ovv{text-align:right;flex:none}.ovr .ovv b{font-size:16px;font-weight:700}.ovr .ovv small.up{color:var(--up)}.ovr .ovv small.dn{color:var(--dn)}.ovr .ovv b.up{color:var(--up)}.ovr .ovv b.dn{color:var(--dn)}.ovr.pend b{color:var(--sig)}.ovr.skip b,.ovr.skip .ovv b{color:var(--mu);font-weight:500}.ovr em{font-style:normal;font-size:12px;border:1px solid var(--ln);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--mu)}.ovsm2{font-size:13px;color:var(--mu)}h1{white-space:nowrap;flex-shrink:0}h2,h3,summary,.big,.pdf span,.ovs li,.pn small,.ltc small{text-wrap:balance}p,li,dd{text-wrap:pretty}@media (max-width:340px){.pdn .lb{display:none}.hd{flex-wrap:nowrap!important;gap:6px!important}.hd>*{white-space:nowrap}.hd .bn{display:none!important}}.ltc{margin:16px 0 4px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px}.lth{display:flex;justify-content:space-between;align-items:center;gap:8px}.lth b{font-size:15px}.lth .pnc{min-height:28px;padding:0 10px}.ltc p{margin:6px 0 2px;font-size:14px}.ltc small{display:block;font-size:12px;color:var(--mu)}.ltp{list-style:none;margin:8px 0 0;padding:0}.ltp li{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px solid var(--ln)}.ltp .up{color:var(--up)}.ltp .dn{color:var(--dn)}.ovwk{list-style:none;border-bottom:1px solid var(--ln)}.ovwk summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer;list-style:none}.ovwk summary::-webkit-details-marker{display:none}.ovwk summary span::before{content:"▸ ";color:var(--mu)}.ovwk details[open] summary span::before{content:"▾ "}.ovwk summary b{font-size:15px;font-weight:700}.ovwk summary b.up{color:var(--up)}.ovwk summary b.dn{color:var(--dn)}.ovwk .ovr:last-child{border-bottom:0}.pcl{white-space:nowrap}.pn{margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}.pnh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pnh b{font-size:14px;font-weight:600}.pnh .pnl{color:var(--mu)}.pnh .pnl.on{color:var(--sig)}.pnr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 6px}.pnc{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 4px;font-size:13px;line-height:1.2;white-space:nowrap;border:1px solid color-mix(in srgb,var(--mu) 45%,transparent);border-radius:999px;color:var(--mu);font-variant-numeric:tabular-nums}.pnc.on{border-color:var(--sig);color:var(--sig);font-weight:600}.pn small{display:block;font-size:12px;color:var(--mu)}.ovr.skip em{font-style:normal;font-size:12px;border:1px solid var(--ln);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--mu)}.ovr.skip .ovv b{font-size:14px}
 #ovpage table.ovm{display:table;width:100%;border-collapse:collapse;font-size:14px}.ovm th{font-size:12px;color:var(--mu);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--ln);white-space:nowrap}.ovm td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--ln);white-space:nowrap}.ovm th:first-child,.ovm td:first-child{text-align:left}.ovm td.up{color:var(--up)}.ovm td.dn{color:var(--dn)}.ovm tr.ovtot td{font-weight:700;border-top:2px solid var(--ln)}
 .ovd{margin:8px 0;border:1px solid var(--ln);border-radius:10px;padding:0 12px}.ovd summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer}.ovd[open]{padding-bottom:10px}.ovd p,.ovd li{font-size:13px}
+/* 隔夜商品對照 */
+.ovcompare{margin:14px 0;border:1px solid var(--ln);border-radius:12px;padding:12px;background:var(--sf)}
+.ovcompare h3{margin:0 0 6px}.ovcompare label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.ovcompare input{min-height:44px;font-size:16px;max-width:55%;color:var(--ink);background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:3px 6px}
+.ovcompare .ovl small{overflow-wrap:anywhere}.ovcompare details summary{min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.ovcompare .ovv{max-width:45%}.ovcompare .ovv b{white-space:nowrap}
 /* 12/06 隔夜微台 */
 .ovt{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf2);margin:6px 0 10px}.ovt.go{border-color:var(--sig);background:var(--sigs)}.ovt.stw{border:2px solid var(--up)}
 .ovt b.big{display:block;font-size:17px;line-height:1.45}.ovt p{margin:4px 0 0;font-size:14px;color:var(--ink)}
@@ -1369,7 +1375,8 @@ function rs(v){return v==null?"—":`<b class="${cl(v)}">${sg(v)}%</b>`}
 
 function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div class="pdh"><span>這波恐慌</span><span class="n">${P.t0} 第一次到 750　空頭 ${P.bear}</span></div><div class="pdn"><b class="n">第 ${P.n} 天</b><span class="lb">${P.ok?"可以選（第 1～5 天）":"只觀察，不買（研究：第 1～5 天選才有效）"}</span></div><div class="pdbar"><i style="width:${Math.min(100,P.n/20*100).toFixed(0)}%;background:${P.ok?"var(--sig)":"var(--mu)"}"></i></div><div class="pdf"><span>第一天選的前 3：${P.t0} 隔天開盤買，${P.exit_est?"約 ":""}${P.exit} 收盤賣（第 20 個交易日）</span></div>${(META.pwave||[])[1]?`<div class="pdx">第二次碰到 750：${META.pwave[1].d}（只有那一天選才算；歷史上 750 只發生過 1 次，證據很少）。新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`:`<div class="pdx">新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`}</div>`}
 // 12/07：隔夜微台獨立分頁（雷達頁上排「隔夜」，和月選同一層）。資料 docs/overnight.json（tools/overnight.py）。本金、實際成交只存在這支手機。
-let OVJ=null;
+const OVCOMPARE=/*OVCOMPARE*/null;
+let OVJ=null,ovCompareDate="",ovCompareOpen=false,ovCompareAll=false;
 let ovnPending=false;
 async function ovn(){
  const el=$("ovpage");
@@ -1399,6 +1406,40 @@ async function ovn(){
   el.innerHTML='<p class="empty" role="status">'+message+' <button type="button" class="pdl">重試</button></p>';
   el.querySelector("button").addEventListener("click",ovn);
  }finally{ovnPending=false}
+}
+const ovCompareEscape=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function ovnCompareR(){
+ const section=$("ovcompare"), data=OVCOMPARE;
+ if(!section||!data||!data.products||!Array.isArray(data.paper)||!OVJ)return;
+ const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+ const date=ovCompareDate||today;
+ const historical=date<=data.history_until;
+ const dayPlan=OVJ.cal.find(row=>row.d===date);
+ const escape=ovCompareEscape;
+ const bp=v=>v==null?"—":`${v>0?"+":v<0?"−":""}${Math.abs(v).toFixed(2)} bps`;
+ const tone=v=>v>0?"up":v<0?"dn":"";
+ const price=v=>v==null?"—":v.toLocaleString("zh-TW",{maximumFractionDigits:4});
+ const ordered=Object.entries(data.products).sort((a,b)=>b[1].joint-a[1].joint);
+ const cards=ordered.map(([code,p])=>{
+  const history=p.rows||[];
+  const live=data.paper.filter(row=>row[0]===code);
+  const bought=historical?history.find(row=>row[0]===date):live.find(row=>row[1]===date);
+  const sold=historical?history.find(row=>row[1]===date):live.find(row=>row[2]===date);
+  const settled=historical?!!sold:sold?.[7]==="complete";
+  const result=settled?(historical?sold[5]:sold[6]):null;
+  const entryPrice=bought?.[historical?3:4];
+  const exitPrice=sold?.[historical?4:5];
+  const soldFrom=sold?.[historical?0:1];
+  const buy=entryPrice!=null?`買進參考 ${price(entryPrice)}${bought[historical?2:3]?`（${escape(bought[historical?2:3])}）`:""}`:bought||dayPlan?.a==="進場"?(bought?.[7]==="no_price"?"買進缺價":"買進待日報"):"當日無進場紀錄";
+  const sell=sold?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）${settled?"":sold[7]==="no_price"?"，缺可用價格":"，尚待確認"}`:"當日無出場紀錄";
+  return `<li class="ovr"><div><b>${escape(p.name)} <span class="n">${escape(code)}</span></b><small>${buy}</small><small>${sell}</small></div><div class="ovv"><b class="n ${tone(result)}">${bp(result)}</b><small>當日已結算淨報酬</small></div></li>`;
+ });
+ const performance=ordered.map(([code,p])=>`<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${bp(p.double)} · 去 2026 再去最佳五筆 ${bp(p.joint)}</small></div><div class="ovv"><b class="n ${tone(p.net)}">${bp(p.net)}</b><small>平均每筆</small></div></li>`).join("");
+ const source=historical?"歷史回測":date>=data.paper_start?"紙上追蹤":"追蹤尚未開始";
+ section.innerHTML=`<h3>隔夜商品對照</h3><label>比較日期<input type="date" value="${escape(date)}"></label><p class="ovsm">${source} · 一口各自計算。追蹤日報截至 ${escape(data.snapshot||"尚未取得")}。紙上成交採各商品的一般盤收盤與次日開盤。</p><ul class="ovl">${cards.slice(0,4).join("")}</ul><details class="ovcompare-all" ${ovCompareAll?"open":""}><summary>其餘 ${cards.length-4} 檔當日紀錄</summary><ul class="ovl">${cards.slice(4).join("")}</ul></details><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史正績效商品 · ${ordered.length} 檔</summary><p class="ovsm">以正常成本淨報酬為正收錄，雙倍成本轉負仍列。日報統一情境為每邊費用 0.5 bps、滑價 2.5 bps，另計期交稅；用固定 50 元的歷史列已標明。</p><ul class="ovl">${performance}</ul></details>`;
+ section.querySelector("input").addEventListener("change",event=>{ovCompareDate=event.target.value;ovnCompareR()});
+ section.querySelector(".ovcompare-history").addEventListener("toggle",event=>{ovCompareOpen=event.target.open});
+ section.querySelector(".ovcompare-all").addEventListener("toggle",event=>{ovCompareAll=event.target.open});
 }
 // 12/16：大戶訊號（觀察，不下單）：大戶多單少到歷史最低 20% 才出現；出現後觀察 20 個交易日的台指期表現
 function ltH(){const L=window.LTJ;if(!L)return"";const c=L.cur,md=s=>String(s).slice(5).replace("-","/"),cl=v=>v>0?"up":v<0?"dn":"",pct=v=>v==null||v===""?"—":(v>0?"+":v<0?"−":"")+Math.abs(+v).toFixed(1)+"%";
@@ -1461,6 +1502,7 @@ const mon=Object.keys(M).sort().reverse().map(k=>{const m=M[k];return `<tr><td>$
 const opts=[...(go&&!pre&&!J.log.some(r=>r.d===td)?[td]:[]),...(E&&E.a==="進場"?[E.d]:[]),...T.filter(r=>r.d>=J.start).reverse().map(r=>r.d)];
 el.innerHTML=`<div class="ovt${go?" go":""}${stw?" stw":""}"><div class="ovhh"><span>隔夜微台</span>${n?`<span class="n">帳戶估計 ${Math.round(eq).toLocaleString()}</span>`:""}</div><b class="big">${big}</b><p>${sub}</p>${pn}${chk.length?`<ul class="ovs">${chk.map(x=>`<li class="stop">${x}</li>`).join("")}</ul>`:""}</div>
 <div class="ovc" aria-label="之後的進出場日曆">${strip}</div>
+<section id="ovcompare" class="ovcompare" aria-label="隔夜商品對照"><h3>隔夜商品對照</h3><p class="ovsm">等待商品比較資料</p></section>
 <details class="ovd"><summary>登記實際成交${FR.length?`（已登記 ${FR.length} 筆）`:""}</summary><div class="ovf">
 <label class="w">本金（元）<input id="ovcap" type="number" inputmode="numeric" value="${cap}" min="0" step="1000"></label>
 ${opts.length?`<label class="w">哪一筆<select id="ovd">${opts.map(d=>`<option value="${d}">${md(d)}（${wd(d)}）${SK(d)?"（沒做）":F[d]?" ✓":""}</option>`).join("")}</select></label>
@@ -1472,6 +1514,7 @@ ${days||pend||estR?`<ul class="ovl">${pend}${estR}${days}</ul>`:`<p class="empty
 <h3 class="ovh3">每月績效</h3>
 ${n?`<table class="ovm n"><tr><th>月份</th><th>筆數</th><th>賺</th><th>損益（元）</th><th>報酬</th></tr>${mon}<tr class="ovtot"><td>合計</td><td>${n}</td><td>${win}</td><td class="${cl2(tot)}">${sg(tot)}</td><td class="${cl2(tot)}">${pc(tot/cap*100)}</td></tr></table>`:`<p class="empty">還沒有紀錄。</p>`}${(()=>{const L=day.filter(x=>IVF[x.r.d]),lo=L.filter(x=>IVF[x.r.d].low);if(!L.length)return"";const a=L.reduce((s,x)=>s+x.p,0),b=a-lo.reduce((s,x)=>s+x.p,0);return `<p class="ovsm">參考規則「前一天 IV 偏低就不做」：${L.length} 晚裡會跳過 ${lo.length} 晚，合計 <span class="n">${sg(b)}</span> 元（全做 <span class="n">${sg(a)}</span> 元）。只是並列記錄，第 100 筆前不改規則。</p>`})()}${NX.length?`<p class="ovsm">沒買的晚上（週四、週五、結算日、休市前）${NX.length} 晚，假如有做合計 <span class="n">${sg(nxs)}</span> 元。只是記錄，不算進上面的績效。</p>`:""}
 <details class="ovd"><summary>規則、停止條件、研究依據</summary><ul class="ovs"><li>週一～週三收盤前（期貨 13:45 收盤，13:40 前下單）買 1 口微台近月，隔天 08:45 開盤賣；週四、週五、結算日、休市前一天不買；颱風照做。</li><li>權益低於 ${hard.toLocaleString()} 元（原始保證金 ${J.om.toLocaleString()} 的 1.5 倍）→ 停止</li><li>累計虧 3 萬或連續 7 筆虧損 → 停下來檢討（不是自動停）</li><li>第 100 筆、第 250 筆時才決定要不要繼續（目前 ${n} 筆）</li><li>參考條件（只記錄、不改規則）：前一天選擇權隱含波動率（IV）低於過去 1/3 分位的晚上，研究上平均幾乎白做（2020～2026 每年都較差）</li></ul><p>2020/3～2026/11 共 825 晚，扣成本每晚平均 +17 bps，但 2020–2024 只有 +9 bps，2010–2019 幾乎是 0。比較實際的期望是每晚 +5～9 bps，約每口一年 +2.4～4.5 萬，也可能整年白做。持倉中最大浮虧曾到 −8.4%（約 −3.4 萬）。</p></details>`;
+ovnCompareR();
 const sel=$("ovd"),fill=()=>{if(!sel)return;const f=F[sel.value]||{};$("ove").value=f.e||"";$("ovo").value=f.o||""};if(sel){sel.onchange=fill;fill()}
 $("ovsave").onclick=()=>{const c=+$("ovcap").value;if(c>0)try{localStorage.setItem("ovncap",String(c))}catch(e){}
  let m="已儲存本金。";if(sel){const e=+$("ove").value,o=+$("ovo").value;if(e||o){F[sel.value]={e:e||0,o:o||0};try{localStorage.setItem("ovnfill",JSON.stringify(F))}catch(x){};m=`已儲存 ${md(sel.value)}：買 ${e||"—"}、賣 ${o||"—"}`+(e&&!o?"（賣出成交後再補賣價）":"")}}
