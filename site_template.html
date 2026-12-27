@@ -239,7 +239,9 @@ nav button[aria-current="page"]{color:var(--ink)}nav button[aria-current="page"]
 .gp>span,.gp>.gx{flex:none!important;font-size:12.5px!important;padding:3px 9px!important;border-radius:6px!important;min-height:0!important;white-space:nowrap}
 .gp>span i{font-size:12px}
 .row.r-h::before{display:none}
-#alert{margin:8px -14px 0;padding:9px 14px;background:var(--up);color:var(--onc);font-size:13px;line-height:1.5}#alert b{font-weight:700}
+#alert:not([hidden]){position:fixed;inset:72px 12px auto;z-index:60;display:flex;align-items:center;gap:8px;max-width:420px;margin-inline:auto;padding:6px 8px 6px 12px;border:1px solid var(--ln);border-left:3px solid var(--up);border-radius:12px;background:var(--sf);color:var(--ink);box-shadow:0 6px 20px #0003;font-size:13px;line-height:1.45}
+#alert button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--sf2);color:var(--ink);font:inherit;cursor:pointer}
+#alert button:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 #list,#tlist{background:none;border:0;border-radius:0;overflow:visible}
 #list .row,#tlist .row{background:var(--sf);border:1px solid var(--ln);border-radius:10px;margin:0 0 7px;overflow:hidden}
 #list .row::before,#tlist .row::before{top:0;bottom:0}
@@ -1586,10 +1588,35 @@ e.innerHTML=`<h2>背景記錄（不在雷達上顯示）</h2><p class="n">沒有
 <h3>新高突破</h3><p class="n">11/27 起每次新高突破：隔天開盤買、抱 60 天，比同日開盤買的 0050。${N&&N.n?`目前 ${N.n} 筆，平均比 0050 ${f(N.ex)}（滿 60 天 ${N.done} 筆${N.done?"，平均 "+f(N.exd):""}）。最近：${N.last.map(z=>z.d+" "+z.n+"（"+f(z.x)+(z.done?"":"，進行中")+"）").join("、")}`:"還沒有新的事件。"}回測：抱 60 天比 0050 +1.1%（不顯著），2024–26 −3.4%。</p>
 <h3>第一根大漲</h3><p class="n">平常時期抱 20 天比 0050 少 1.6～4.0%，四段都負。${PKF().replace(/^<br>/,"")}</p>`})();live();
 setInterval(()=>{if(document.visibilityState!=="visible")return;const n=new Date(Date.now()+8*3600e3),hm=n.getUTCHours()*100+n.getUTCMinutes(),wd=n.getUTCDay();if(wd>=1&&wd<=5&&hm>=900&&hm<=1400)live()},180000);
-(function(){const now=new Date(Date.now()+8*36e5),h=now.getUTCHours()+now.getUTCMinutes()/60;let e=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
-const wk=d=>d.getUTCDay()%6!==0,back=d=>{do{d=new Date(d-864e5)}while(!wk(d));return d};if(!wk(e)||h<19)e=back(wk(e)?e:new Date(+e+864e5));
-const last=new Date(META.date.replaceAll("/","-")+"T00:00:00Z");let gap=0;for(let d=e;d>last;d=back(d))gap++;
-if(gap>=1){const s=$("alert");s.hidden=false;s.innerHTML="<b>資料停在 "+META.date+"，不是最新</b>（落後 "+gap+" 個交易日；國定假日可能是正常的）。月選、強勢排行先不要照這頁下單。"}})();
+(()=>{
+  const dayMs=86_400_000, now=new Date(Date.now()+8*3_600_000);
+  const closeDate=META.date?.replaceAll("/","-"), last=Date.parse(closeDate+"T00:00:00Z");
+  if(!Number.isFinite(last))return;
+  const closures=new Set(META.marketClosures||[]);
+  let d=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  if(now.getUTCHours()<19)d-=dayMs;
+  let gap=0;
+  for(;d>last;d-=dayMs){
+    const day=new Date(d);
+    if(day.getUTCDay()%6!==0&&!closures.has(day.toISOString().slice(0,10)))gap++;
+  }
+  if(!gap)return;
+  const key="close-data-alert";
+  try{if(localStorage.getItem(key)===closeDate)return;localStorage.setItem(key,closeDate)}catch{}
+  const notice=$("alert"), message=document.createElement("span"), dismiss=document.createElement("button");
+  message.setAttribute("role","status");
+  dismiss.type="button";
+  dismiss.textContent="關閉";
+  const hide=()=>{notice.hidden=true};
+  dismiss.addEventListener("click",hide);
+  notice.append(message,dismiss);
+  notice.hidden=false;
+  message.textContent=`收盤資料截至 ${META.date}，落後 ${gap} 個交易日。下單前請確認最新行情。`;
+  setTimeout(()=>{
+    if(notice.contains(document.activeElement))dismiss.addEventListener("blur",hide,{once:true});
+    else hide();
+  },8000);
+})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 (()=>{const c=META.chip||{},f=x=>x?x.slice(5).replace(/-/g,"/"):"—",td=META.date.slice(5);const it=(k,v,ok)=>`<div><span>${k}</span><b class="${ok?"":"lag"}">${v}</b></div>`;
 $("stat").innerHTML=`<h2>資料狀態</h2><div class="kv n">${it("網站最後更新",META.built||"—",1)}${it("股價（收盤）",td,1)}${it("三大法人買賣超",c.inst?f(c.inst):"還沒公布",!!c.inst)}${it("融資融券餘額",c.md||"—",c.md===td)}</div>${(META.miss||[]).length?`<p><b>${td} 收盤資料待核（${META.miss.length} 檔）</b>：${META.miss.map(x=>x[1]+"（"+x[0]+"）").join("、")}。</p>`:""}${(META.noTrade||[]).length?`<p><b>${td} 官方日報列為無成交</b>：${META.noTrade.map(x=>x[1]+"（"+x[0]+"）").join("、")}。當日無收盤價。</p>`:""}<p>每個交易日由 cron-job.org 在 15:07、18:50、22:15 觸發更新（12/12 起），有缺的資料就補上；如果漏跑，系統會自己發 Telegram 提醒。收盤價下午就有；法人約傍晚、融資融券約晚上9點後才公布，所以下午剛更新時，右上角會顯示「法人、融資待補」，公布後會顯示「法人、融資已更新 ✓」。</p>`})();

@@ -1050,7 +1050,13 @@ try:
 except Exception as _e:
     print("cb forward skipped:", _e)
 
-meta = {"date": last.strftime("%Y/%m/%d"), "m5": round(float(allc.r5.median()), 2),
+market_closures = set()
+for file in ("data/holidays.txt", "data/twse_holidays.json"):
+    if os.path.isfile(file):
+        with open(file, encoding="utf-8") as calendar:
+            market_closures.update(json.load(calendar).keys() if file.endswith(".json") else calendar.read().split())
+meta = {"date": last.strftime("%Y/%m/%d"), "marketClosures": sorted(d for d in market_closures if d > last.strftime("%Y-%m-%d")),
+        "m5": round(float(allc.r5.median()), 2),
         "above": int(round(allc.a.mean() * 100)), "miss": [[c, name.get(c, "")] for c in MISS], "noTrade": [[c, name.get(c, "")] for c in NO_TRADE], "fwd": FORWARD_START, "ver": RULE_VERSION, "hold": HOLD,
         "hv": round(float(d[d.rc >= 0.9].v.median()), 1), "hrg": round(float(d[d.rc >= 0.9].rg.median()), 1), "sum": summary, "holds": holds, "weak": bool(weak.iloc[-1]), "chip": chip_meta, "grp": grp[:8], "drop": drop_meta, "bear": bear_meta, "rvm": rev_ym, "ptrack": ptrack, "bounce": bounce_meta, "wave": wave_start, "pwave": pwave, "pday": pday, "nhf": nhf, "detect": detect, "t1b": t1b_meta, "tdays": [x.strftime("%Y-%m-%d") for x in days[-80:]], "pkf": pkf, "cbf": cbf, "m20": m20_meta,
         "built": (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=8)).strftime("%m/%d %H:%M")}
