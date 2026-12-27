@@ -4,6 +4,7 @@ on:
     paths:
       - 'site_template.html'
       - 'tests/test_strategy_alerts.py'
+      - 'tests/test_monthly_return.py'
       - '.github/workflows/c02-browser-qa.yml'
   workflow_dispatch:
 permissions:
@@ -21,4 +22,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.62.0
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/test_strategy_alerts.py
+      - run: python -m unittest discover -s tests
