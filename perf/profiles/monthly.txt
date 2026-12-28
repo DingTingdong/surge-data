@@ -1,0 +1,84 @@
+         12753151 function calls (12641248 primitive calls) in 65.686 seconds
+
+   Ordered by: cumulative time
+   List reduced from 3802 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     14/1    0.037    0.003   65.691   65.691 benchmark.py:48(measure)
+        1    0.041    0.041   65.690   65.690 benchmark.py:294(<lambda>)
+        1    0.000    0.000   65.650   65.650 benchmark.py:215(run_month)
+        1    0.000    0.000   27.620   27.620 benchmark.py:228(prepare)
+        1    0.120    0.120   26.802   26.802 review8.py:46(load)
+       46    0.003    0.000   26.389    0.574 readers.py:868(read_csv)
+       46    0.063    0.001   26.385    0.574 readers.py:583(_read)
+       46    0.004    0.000   26.093    0.567 readers.py:1907(read)
+       46   14.383    0.313   24.008    0.522 c_parser_wrapper.py:222(read)
+        1    0.050    0.050   17.000   17.000 price_cap.py:55(addraw)
+       11    1.406    0.128   16.316    1.483 review7.py:57(sim_cap)
+   1145/3    0.008    0.000   16.289    5.430 <frozen importlib._bootstrap>:1349(_find_and_load)
+    615/3    0.022    0.000   16.289    5.430 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+    602/3    0.003    0.000   16.287    5.429 <frozen importlib._bootstrap>:911(_load_unlocked)
+    508/3    0.002    0.000   16.287    5.429 <frozen importlib._bootstrap_external>:993(exec_module)
+        1    0.000    0.000   16.286   16.286 benchmark.py:205(load_month)
+   1501/6    0.007    0.000   16.285    2.714 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+    790/3    0.066    0.000   16.285    5.428 {built-in method builtins.exec}
+        1    0.078    0.078   15.269   15.269 benchmark.py:246(batch)
+        1    0.000    0.000   14.383   14.383 combo81.py:1(<module>)
+        1    0.000    0.000   14.383   14.383 review8.py:1(<module>)
+        1    0.000    0.000   14.383   14.383 review7.py:1(<module>)
+        1    0.043    0.043   14.381   14.381 mp_exec.py:1(<module>)
+     5348    0.206    0.000    9.544    0.002 frame.py:6997(sort_values)
+        1    0.078    0.078    8.450    8.450 mp_exec.py:34(prep)
+     9304    0.035    0.000    8.226    0.001 gzip.py:340(read1)
+     9304    0.081    0.000    8.181    0.001 {method 'read1' of '_io.BufferedReader' objects}
+     9304    0.209    0.000    8.100    0.001 _compression.py:66(readinto)
+     9304    0.079    0.000    7.870    0.001 gzip.py:519(read)
+     9216    7.113    0.001    7.113    0.001 {method 'decompress' of 'zlib._ZlibDecompressor' objects}
+        1    0.042    0.042    6.466    6.466 robust_select.py:41(load)
+        3    0.000    0.000    5.493    1.831 benchmark.py:221(tracked_read)
+        3    0.000    0.000    5.490    1.830 pickle.py:114(read_pickle)
+        3    5.482    1.827    5.489    1.830 {built-in method _pickle.load}
+     2674    0.030    0.000    5.106    0.002 frame.py:5174(assign)
+
+
+         12753151 function calls (12641248 primitive calls) in 65.686 seconds
+
+   Ordered by: internal time
+   List reduced from 3802 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       46   14.383    0.313   24.008    0.522 c_parser_wrapper.py:222(read)
+     9216    7.113    0.001    7.113    0.001 {method 'decompress' of 'zlib._ZlibDecompressor' objects}
+        3    5.482    1.827    5.489    1.830 {built-in method _pickle.load}
+    69969    2.229    0.000    3.282    0.000 take.py:120(_take_nd_ndarray)
+       31    1.464    0.047    1.472    0.047 ops.py:354(_call_cython_op)
+       11    1.406    0.128   16.316    1.483 review7.py:57(sim_cap)
+        2    1.322    0.661    1.976    0.988 frame.py:6828(duplicated)
+     9539    1.116    0.000    1.116    0.000 {built-in method _codecs.utf_8_decode}
+     5397    1.105    0.000    1.638    0.000 algorithms.py:548(factorize_array)
+127085/127057    1.002    0.000    1.004    0.000 {built-in method numpy.asarray}
+   107654    0.769    0.000    0.769    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    69929    0.667    0.000    0.667    0.000 {method 'copy' of 'numpy.ndarray' objects}
+        1    0.649    0.649    1.964    1.964 dsr_pbo.py:56(pbo)
+     6621    0.593    0.000    0.924    0.000 rolling.py:1663(zsqrt_func)
+1582865/1570991    0.573    0.000    1.050    0.000 {built-in method builtins.isinstance}
+    51070    0.570    0.000    0.603    0.000 blocks.py:219(_can_consolidate)
+     9348    0.514    0.000    0.514    0.000 {built-in method zlib.crc32}
+      140    0.484    0.003    0.570    0.004 managers.py:2246(_stack_arrays)
+      302    0.438    0.001    1.409    0.005 cast.py:1579(construct_1d_object_array_from_listlike)
+    80640    0.431    0.000    0.494    0.000 cast.py:550(maybe_promote)
+    10707    0.365    0.000    0.853    0.000 managers.py:2276(_merge_blocks)
+    35296    0.354    0.000    0.418    0.000 generic.py:6236(__finalize__)
+    25744    0.329    0.000    0.806    0.000 _methods.py:117(_mean)
+    25/24    0.298    0.012    0.303    0.013 algorithms.py:457(isin)
+     5403    0.297    0.000    0.395    0.000 algorithms.py:280(_check_object_for_strings)
+      189    0.283    0.001    0.283    0.001 concat.py:52(concat_compat)
+        6    0.273    0.046    0.370    0.062 algorithms.py:427(unique_with_mask)
+879573/826956    0.265    0.000    0.311    0.000 {built-in method builtins.len}
+     2677    0.262    0.000    0.333    0.000 shape_base.py:220(vstack)
+    79154    0.260    0.000    0.260    0.000 {built-in method numpy.empty}
+     8828    0.259    0.000    1.596    0.000 rolling.py:601(calc)
+    10730    0.248    0.000    0.306    0.000 take.py:353(wrapper)
+     6621    0.243    0.000    0.331    0.000 common.py:149(zsqrt)
+    35881    0.241    0.000    0.387    0.000 generic.py:278(__init__)
+    40461    0.238    0.000    0.358    0.000 base.py:5323(__contains__)

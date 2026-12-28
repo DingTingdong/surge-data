@@ -1,0 +1,23 @@
+{
+  "source_commit": "4d2c12b60cb93f98f79cc0f63ec6dd0b6fc9118b",
+  "data_tree_sha256": "80e4eb6718cb49f969c1b6234d886cc07b66a2d47c2a7e26af4beebacba5bbf6",
+  "data_git_blobs": 432,
+  "data_git_blob_bytes": 645982190,
+  "start_utc": "2026-12-24T18:05:00Z",
+  "start_time_precision": "minute",
+  "timezone_display": "Asia/Taipei",
+  "os": "Linux 6.18.64 x86_64",
+  "cpu_model": "Intel Xeon Platinum 8573C",
+  "visible_cpus": 5,
+  "cgroup_cpu_quota": 4,
+  "cgroup_memory_bytes": 17179869184,
+  "blas_omp_polars_numba_workers": 1,
+  "pyarrow_threads": "default",
+  "application_cache_isolated": true,
+  "os_page_cache_flushed": false,
+  "benchmark_jobs_partially_overlapped": true,
+  "python": "3.12.14",
+  "finish_utc": "2026-12-24T18:24:51+00:00",
+  "memory_limit_pressure_events": 728,
+  "oom_kills": 0
+}

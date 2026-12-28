@@ -1,0 +1,2055 @@
+{
+  "timings": {
+    "arrow/pandas_parquet": {
+      "runs": 5,
+      "wall_s": 0.689619,
+      "cpu_s": 0.752177,
+      "peak_rss_mib": 765.15625,
+      "read_bytes": 0,
+      "rchar": 78761421,
+      "wall_min_s": 0.6067803049999725,
+      "wall_max_s": 1.355031413000006
+    },
+    "arrow/workload_total": {
+      "runs": 5,
+      "wall_s": 0.690542,
+      "cpu_s": 0.753096,
+      "peak_rss_mib": 765.15625,
+      "read_bytes": 0,
+      "rchar": 78775983,
+      "wall_min_s": 0.6078098560000171,
+      "wall_max_s": 1.3560059389999992
+    },
+    "cold/bench": {
+      "runs": 3,
+      "wall_s": 12.843291,
+      "cpu_s": 12.769778,
+      "peak_rss_mib": 5983.113281,
+      "read_bytes": 10723328,
+      "rchar": 200043654,
+      "wall_min_s": 8.025496461999865,
+      "wall_max_s": 15.95994378599994
+    },
+    "cold/build_total": {
+      "runs": 3,
+      "wall_s": 338.827483,
+      "cpu_s": 273.760479,
+      "peak_rss_mib": 5983.113281,
+      "read_bytes": 15003648,
+      "rchar": 517145234,
+      "wall_min_s": 167.56414316399992,
+      "wall_max_s": 378.3066537909999
+    },
+    "cold/features": {
+      "runs": 3,
+      "wall_s": 16.199321,
+      "cpu_s": 12.840405,
+      "peak_rss_mib": 2602.15625,
+      "read_bytes": 0,
+      "rchar": 780,
+      "wall_min_s": 7.972380642999951,
+      "wall_max_s": 17.298238639000033
+    },
+    "cold/load_prices": {
+      "runs": 3,
+      "wall_s": 38.236396,
+      "cpu_s": 30.424726,
+      "peak_rss_mib": 2602.15625,
+      "read_bytes": 0,
+      "rchar": 198849327,
+      "wall_min_s": 24.83083663100001,
+      "wall_max_s": 55.52313020099996
+    },
+    "cold/make_root": {
+      "runs": 3,
+      "wall_s": 45.537884,
+      "cpu_s": 34.866563,
+      "peak_rss_mib": 196.296875,
+      "read_bytes": 0,
+      "rchar": 15499080,
+      "wall_min_s": 21.620539667000003,
+      "wall_max_s": 62.96686416700004
+    },
+    "cold/panels": {
+      "runs": 3,
+      "wall_s": 29.589922,
+      "cpu_s": 23.405545,
+      "peak_rss_mib": 2602.15625,
+      "read_bytes": 0,
+      "rchar": 1237387,
+      "wall_min_s": 14.60321777299987,
+      "wall_max_s": 30.726011197999924
+    },
+    "cold/tiers": {
+      "runs": 3,
+      "wall_s": 138.223679,
+      "cpu_s": 104.993803,
+      "peak_rss_mib": 5934.035156,
+      "read_bytes": 0,
+      "rchar": 781,
+      "wall_min_s": 60.26862332499991,
+      "wall_max_s": 152.51993379999988
+    },
+    "cold/to_pickle": {
+      "runs": 6,
+      "wall_s": 0.16173,
+      "cpu_s": 0.160385,
+      "peak_rss_mib": 5983.113281,
+      "read_bytes": 0.0,
+      "rchar": 794.5,
+      "wall_min_s": 0.015817134000144506,
+      "wall_max_s": 0.48249156199995014
+    },
+    "cold/workload_total": {
+      "runs": 3,
+      "wall_s": 338.932693,
+      "cpu_s": 273.803896,
+      "peak_rss_mib": 5983.113281,
+      "read_bytes": 15003648,
+      "rchar": 517225727,
+      "wall_min_s": 167.58505948100014,
+      "wall_max_s": 378.41791736000005
+    },
+    "csv/pandas_csv": {
+      "runs": 5,
+      "wall_s": 8.884437,
+      "cpu_s": 8.85173,
+      "peak_rss_mib": 1235.296875,
+      "read_bytes": 0,
+      "rchar": 104499963,
+      "wall_min_s": 7.930160982000018,
+      "wall_max_s": 14.470454194000013
+    },
+    "csv/workload_total": {
+      "runs": 5,
+      "wall_s": 8.88554,
+      "cpu_s": 8.852795,
+      "peak_rss_mib": 1235.296875,
+      "read_bytes": 0,
+      "rchar": 104514526,
+      "wall_min_s": 7.931968580999978,
+      "wall_max_s": 14.47187064000002
+    },
+    "full-arrow/features": {
+      "runs": 3,
+      "wall_s": 4.635597,
+      "cpu_s": 4.230936,
+      "peak_rss_mib": 1731.863281,
+      "read_bytes": 0,
+      "rchar": 760,
+      "wall_min_s": 3.794716071000039,
+      "wall_max_s": 19.998819436999952
+    },
+    "full-arrow/load_prices": {
+      "runs": 3,
+      "wall_s": 0.973308,
+      "cpu_s": 1.088608,
+      "peak_rss_mib": 765.515625,
+      "read_bytes": 53248,
+      "rchar": 78761423,
+      "wall_min_s": 0.8670510370000102,
+      "wall_max_s": 2.2671470489999592
+    },
+    "full-arrow/panels": {
+      "runs": 3,
+      "wall_s": 6.454463,
+      "cpu_s": 6.377441,
+      "peak_rss_mib": 1152.027344,
+      "read_bytes": 0,
+      "rchar": 634170,
+      "wall_min_s": 5.985208327000009,
+      "wall_max_s": 17.750003563000064
+    },
+    "full-arrow/radar_total": {
+      "runs": 3,
+      "wall_s": 100.087214,
+      "cpu_s": 70.446251,
+      "peak_rss_mib": 3216.003906,
+      "read_bytes": 53248,
+      "rchar": 79398284,
+      "wall_min_s": 39.467854536999994,
+      "wall_max_s": 110.57754126400005
+    },
+    "full-arrow/tiers": {
+      "runs": 3,
+      "wall_s": 70.519916,
+      "cpu_s": 49.35339,
+      "peak_rss_mib": 3216.003906,
+      "read_bytes": 0,
+      "rchar": 761,
+      "wall_min_s": 28.808454177000044,
+      "wall_max_s": 88.00094478599999
+    },
+    "full-arrow/workload_total": {
+      "runs": 3,
+      "wall_s": 100.16004,
+      "cpu_s": 70.49685,
+      "peak_rss_mib": 3216.003906,
+      "read_bytes": 53248,
+      "rchar": 79412856,
+      "wall_min_s": 39.499544205999996,
+      "wall_max_s": 110.62776747099997
+    },
+    "full-pack/features": {
+      "runs": 3,
+      "wall_s": 7.636108,
+      "cpu_s": 5.924372,
+      "peak_rss_mib": 1335.535156,
+      "read_bytes": 0,
+      "rchar": 759,
+      "wall_min_s": 7.206601829999954,
+      "wall_max_s": 8.333841752000012
+    },
+    "full-pack/load_prices": {
+      "runs": 3,
+      "wall_s": 19.130365,
+      "cpu_s": 14.779709,
+      "peak_rss_mib": 1255.0,
+      "read_bytes": 0,
+      "rchar": 104499968,
+      "wall_min_s": 16.40640415400003,
+      "wall_max_s": 37.965908426000055
+    },
+    "full-pack/panels": {
+      "runs": 3,
+      "wall_s": 9.462623,
+      "cpu_s": 8.673507,
+      "peak_rss_mib": 1255.0,
+      "read_bytes": 0,
+      "rchar": 626484,
+      "wall_min_s": 9.305941845999996,
+      "wall_max_s": 29.343158010000025
+    },
+    "full-pack/radar_total": {
+      "runs": 3,
+      "wall_s": 52.666951,
+      "cpu_s": 41.894093,
+      "peak_rss_mib": 2313.011719,
+      "read_bytes": 0,
+      "rchar": 105129137,
+      "wall_min_s": 49.577181511999925,
+      "wall_max_s": 90.17312369700005
+    },
+    "full-pack/tiers": {
+      "runs": 3,
+      "wall_s": 15.172898,
+      "cpu_s": 11.93311,
+      "peak_rss_mib": 2313.011719,
+      "read_bytes": 0,
+      "rchar": 759,
+      "wall_min_s": 13.904959155999904,
+      "wall_max_s": 18.38183144499999
+    },
+    "full-pack/workload_total": {
+      "runs": 3,
+      "wall_s": 52.735659,
+      "cpu_s": 41.962801,
+      "peak_rss_mib": 2313.011719,
+      "read_bytes": 0,
+      "rchar": 105150564,
+      "wall_min_s": 49.748149812000065,
+      "wall_max_s": 90.27963146399998
+    },
+    "full-pair/features": {
+      "runs": 3,
+      "wall_s": 3.483803,
+      "cpu_s": 3.463446,
+      "peak_rss_mib": 1323.265625,
+      "read_bytes": 0,
+      "rchar": 761,
+      "wall_min_s": 2.956782813000018,
+      "wall_max_s": 8.222530156000062
+    },
+    "full-pair/load_prices": {
+      "runs": 3,
+      "wall_s": 19.732394,
+      "cpu_s": 15.670177,
+      "peak_rss_mib": 1229.425781,
+      "read_bytes": 0,
+      "rchar": 104499967,
+      "wall_min_s": 10.873212602000194,
+      "wall_max_s": 22.778844863000018
+    },
+    "full-pair/original_tiers": {
+      "runs": 3,
+      "wall_s": 38.615707,
+      "cpu_s": 38.348054,
+      "peak_rss_mib": 2832.550781,
+      "read_bytes": 0,
+      "rchar": 761,
+      "wall_min_s": 33.069429748000175,
+      "wall_max_s": 90.38020641800006
+    },
+    "full-pair/packed_tiers": {
+      "runs": 3,
+      "wall_s": 8.448324,
+      "cpu_s": 8.190867,
+      "peak_rss_mib": 2832.550781,
+      "read_bytes": 0,
+      "rchar": 761,
+      "wall_min_s": 8.191578732999915,
+      "wall_max_s": 8.869650734999823
+    },
+    "full-pair/panels": {
+      "runs": 3,
+      "wall_s": 8.69258,
+      "cpu_s": 7.645674,
+      "peak_rss_mib": 1229.425781,
+      "read_bytes": 0,
+      "rchar": 626486,
+      "wall_min_s": 4.764983500999961,
+      "wall_max_s": 12.479419278000023
+    },
+    "full-pair/workload_total": {
+      "runs": 3,
+      "wall_s": 79.881813,
+      "cpu_s": 74.483156,
+      "peak_rss_mib": 2832.550781,
+      "read_bytes": 0,
+      "rchar": 105150573,
+      "wall_min_s": 60.24984677800012,
+      "wall_max_s": 142.86324456299997
+    },
+    "full-polars/features": {
+      "runs": 3,
+      "wall_s": 9.47065,
+      "cpu_s": 7.261192,
+      "peak_rss_mib": 1596.460938,
+      "read_bytes": 0,
+      "rchar": 772,
+      "wall_min_s": 5.742083267999988,
+      "wall_max_s": 10.30446191100009
+    },
+    "full-polars/load_prices": {
+      "runs": 3,
+      "wall_s": 7.438739,
+      "cpu_s": 5.478352,
+      "peak_rss_mib": 1330.71875,
+      "read_bytes": 24055808,
+      "rchar": 83665066,
+      "wall_min_s": 3.3290008900000885,
+      "wall_max_s": 7.487852450999981
+    },
+    "full-polars/panels": {
+      "runs": 3,
+      "wall_s": 11.708036,
+      "cpu_s": 9.139745,
+      "peak_rss_mib": 1330.71875,
+      "read_bytes": 0,
+      "rchar": 634184,
+      "wall_min_s": 4.7487956839999015,
+      "wall_max_s": 23.333380590999923
+    },
+    "full-polars/radar_total": {
+      "runs": 3,
+      "wall_s": 81.649409,
+      "cpu_s": 68.917304,
+      "peak_rss_mib": 3107.492188,
+      "read_bytes": 24055808,
+      "rchar": 84302001,
+      "wall_min_s": 75.51862636199996,
+      "wall_max_s": 113.57474886499995
+    },
+    "full-polars/tiers": {
+      "runs": 3,
+      "wall_s": 61.675266,
+      "cpu_s": 48.97154,
+      "peak_rss_mib": 3107.492188,
+      "read_bytes": 0,
+      "rchar": 774,
+      "wall_min_s": 52.17351320800003,
+      "wall_max_s": 73.19948737900006
+    },
+    "full-polars/workload_total": {
+      "runs": 3,
+      "wall_s": 81.685317,
+      "cpu_s": 68.953193,
+      "peak_rss_mib": 3107.492188,
+      "read_bytes": 24055808,
+      "rchar": 84316587,
+      "wall_min_s": 75.59884859400006,
+      "wall_max_s": 113.6236903649999
+    },
+    "full/features": {
+      "runs": 5,
+      "wall_s": 2.990115,
+      "cpu_s": 2.982048,
+      "peak_rss_mib": 1326.328125,
+      "read_bytes": 0,
+      "rchar": 753,
+      "wall_min_s": 2.757022108000001,
+      "wall_max_s": 4.959588156999985
+    },
+    "full/load_prices": {
+      "runs": 5,
+      "wall_s": 9.603571,
+      "cpu_s": 9.584954,
+      "peak_rss_mib": 1237.585938,
+      "read_bytes": 0,
+      "rchar": 104499958,
+      "wall_min_s": 7.948529294000025,
+      "wall_max_s": 18.882513313999993
+    },
+    "full/panels": {
+      "runs": 5,
+      "wall_s": 4.551693,
+      "cpu_s": 4.529721,
+      "peak_rss_mib": 1237.585938,
+      "read_bytes": 0,
+      "rchar": 626477,
+      "wall_min_s": 4.0471896310000375,
+      "wall_max_s": 8.518752375000076
+    },
+    "full/radar_total": {
+      "runs": 5,
+      "wall_s": 50.395408,
+      "cpu_s": 50.058938,
+      "peak_rss_mib": 2835.542969,
+      "read_bytes": 0,
+      "rchar": 105129096,
+      "wall_min_s": 41.37151261900004,
+      "wall_max_s": 78.70577780999997
+    },
+    "full/tiers": {
+      "runs": 5,
+      "wall_s": 29.514349,
+      "cpu_s": 29.211554,
+      "peak_rss_mib": 2835.542969,
+      "read_bytes": 0,
+      "rchar": 753,
+      "wall_min_s": 23.99680219000004,
+      "wall_max_s": 46.32769062099999
+    },
+    "full/workload_total": {
+      "runs": 5,
+      "wall_s": 50.437408,
+      "cpu_s": 50.100939,
+      "peak_rss_mib": 2835.542969,
+      "read_bytes": 0,
+      "rchar": 105143660,
+      "wall_min_s": 41.42980773599999,
+      "wall_max_s": 78.76390734799998
+    },
+    "make-parquet/pandas_csv": {
+      "runs": 1,
+      "wall_s": 10.559735,
+      "cpu_s": 10.537999,
+      "peak_rss_mib": 1238.746094,
+      "read_bytes": 0,
+      "rchar": 104499973,
+      "wall_min_s": 10.559734569,
+      "wall_max_s": 10.559734569
+    },
+    "make-parquet/workload_total": {
+      "runs": 1,
+      "wall_s": 11.93501,
+      "cpu_s": 11.904697,
+      "peak_rss_mib": 1238.746094,
+      "read_bytes": 13488128,
+      "rchar": 104928241,
+      "wall_min_s": 11.935010120000015,
+      "wall_max_s": 11.935010120000015
+    },
+    "make-parquet/write_parquet": {
+      "runs": 1,
+      "wall_s": 1.373677,
+      "cpu_s": 1.365124,
+      "peak_rss_mib": 1238.746094,
+      "read_bytes": 13488128,
+      "rchar": 413558,
+      "wall_min_s": 1.3736768059999918,
+      "wall_max_s": 1.3736768059999918
+    },
+    "month/combo81_close": {
+      "runs": 5,
+      "wall_s": 0.644069,
+      "cpu_s": 0.502697,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 772,
+      "wall_min_s": 0.5933773799999926,
+      "wall_max_s": 1.3604386619999786
+    },
+    "month/combo81_open": {
+      "runs": 5,
+      "wall_s": 0.633948,
+      "cpu_s": 0.507097,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 771,
+      "wall_min_s": 0.5890981550001015,
+      "wall_max_s": 1.1867204960000208
+    },
+    "month/load_market_and_candidates": {
+      "runs": 5,
+      "wall_s": 36.29284,
+      "cpu_s": 31.003574,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 2097152,
+      "rchar": 1605549003,
+      "wall_min_s": 23.490210727999965,
+      "wall_max_s": 49.58927707600003
+    },
+    "month/module_import": {
+      "runs": 5,
+      "wall_s": 16.114561,
+      "cpu_s": 15.486479,
+      "peak_rss_mib": 160.46875,
+      "read_bytes": 131072,
+      "rchar": 207576482,
+      "wall_min_s": 13.904279410999834,
+      "wall_max_s": 54.98672326799999
+    },
+    "month/month_pickle_read_1": {
+      "runs": 5,
+      "wall_s": 1.48024,
+      "cpu_s": 1.350685,
+      "peak_rss_mib": 588.226562,
+      "read_bytes": 0,
+      "rchar": 458532920,
+      "wall_min_s": 1.3804194010000401,
+      "wall_max_s": 1.8101490269999658
+    },
+    "month/month_pickle_read_2": {
+      "runs": 5,
+      "wall_s": 0.894258,
+      "cpu_s": 0.731628,
+      "peak_rss_mib": 1279.9375,
+      "read_bytes": 0,
+      "rchar": 458532924,
+      "wall_min_s": 0.38919732900012605,
+      "wall_max_s": 2.4437453609999693
+    },
+    "month/month_pickle_read_3": {
+      "runs": 5,
+      "wall_s": 0.727925,
+      "cpu_s": 0.563735,
+      "peak_rss_mib": 1279.9375,
+      "read_bytes": 0,
+      "rchar": 458532926,
+      "wall_min_s": 0.43299645500007955,
+      "wall_max_s": 1.161435597000036
+    },
+    "month/mp_exec": {
+      "runs": 5,
+      "wall_s": 1.186666,
+      "cpu_s": 0.967988,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 771,
+      "wall_min_s": 0.6664705770001547,
+      "wall_max_s": 1.595080085999939
+    },
+    "month/pbo_s16": {
+      "runs": 5,
+      "wall_s": 0.553571,
+      "cpu_s": 0.446861,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 772,
+      "wall_min_s": 0.5117300470001283,
+      "wall_max_s": 1.4085325369999282
+    },
+    "month/prep": {
+      "runs": 5,
+      "wall_s": 37.514627,
+      "cpu_s": 31.824051,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 2097152,
+      "rchar": 1605550757,
+      "wall_min_s": 24.172504160000017,
+      "wall_max_s": 50.59523702899992
+    },
+    "month/rescore": {
+      "runs": 5,
+      "wall_s": 1.001217,
+      "cpu_s": 0.815739,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 771,
+      "wall_min_s": 0.676463635999994,
+      "wall_max_s": 1.2959807790000468
+    },
+    "month/review7": {
+      "runs": 5,
+      "wall_s": 0.58228,
+      "cpu_s": 0.456726,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 771,
+      "wall_min_s": 0.5590362380000897,
+      "wall_max_s": 1.2103199480000058
+    },
+    "month/review7_batch_10": {
+      "runs": 5,
+      "wall_s": 6.96257,
+      "cpu_s": 5.465458,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 0,
+      "rchar": 772,
+      "wall_min_s": 6.263355327999989,
+      "wall_max_s": 14.18229395100002
+    },
+    "month/workload_total": {
+      "runs": 5,
+      "wall_s": 70.896177,
+      "cpu_s": 65.910858,
+      "peak_rss_mib": 1812.574219,
+      "read_bytes": 2097152,
+      "rchar": 1813133500,
+      "wall_min_s": 47.338067622999915,
+      "wall_max_s": 126.472913834
+    },
+    "old-cold/bench": {
+      "runs": 3,
+      "wall_s": 2.361592,
+      "cpu_s": 1.885289,
+      "peak_rss_mib": 1575.394531,
+      "read_bytes": 0,
+      "rchar": 40797195,
+      "wall_min_s": 2.3207683050000014,
+      "wall_max_s": 2.455520712000066
+    },
+    "old-cold/build_total": {
+      "runs": 3,
+      "wall_s": 44.340963,
+      "cpu_s": 32.291161,
+      "peak_rss_mib": 1575.394531,
+      "read_bytes": 0,
+      "rchar": 95613377,
+      "wall_min_s": 40.96887266300007,
+      "wall_max_s": 45.50177181000004
+    },
+    "old-cold/features": {
+      "runs": 3,
+      "wall_s": 2.319376,
+      "cpu_s": 1.777081,
+      "peak_rss_mib": 687.359375,
+      "read_bytes": 0,
+      "rchar": 764,
+      "wall_min_s": 2.1021843149999313,
+      "wall_max_s": 2.3327525299999934
+    },
+    "old-cold/load_prices": {
+      "runs": 3,
+      "wall_s": 6.020081,
+      "cpu_s": 4.70684,
+      "peak_rss_mib": 671.613281,
+      "read_bytes": 0,
+      "rchar": 39428849,
+      "wall_min_s": 5.918163219000007,
+      "wall_max_s": 8.802863338000066
+    },
+    "old-cold/make_root": {
+      "runs": 3,
+      "wall_s": 0.260662,
+      "cpu_s": 0.19857,
+      "peak_rss_mib": 108.167969,
+      "read_bytes": 0,
+      "rchar": 1919810,
+      "wall_min_s": 0.22731184199994914,
+      "wall_max_s": 0.2663112589999628
+    },
+    "old-cold/panels": {
+      "runs": 3,
+      "wall_s": 2.807194,
+      "cpu_s": 2.198309,
+      "peak_rss_mib": 671.613281,
+      "read_bytes": 0,
+      "rchar": 1411387,
+      "wall_min_s": 2.5546769059999406,
+      "wall_max_s": 4.790085772999987
+    },
+    "old-cold/tiers": {
+      "runs": 3,
+      "wall_s": 20.151188,
+      "cpu_s": 15.94836,
+      "peak_rss_mib": 1575.394531,
+      "read_bytes": 0,
+      "rchar": 769,
+      "wall_min_s": 19.72753189699995,
+      "wall_max_s": 24.03709663999996
+    },
+    "old-cold/to_pickle": {
+      "runs": 6,
+      "wall_s": 0.055171,
+      "cpu_s": 0.049142,
+      "peak_rss_mib": 1575.394531,
+      "read_bytes": 0.0,
+      "rchar": 774.0,
+      "wall_min_s": 0.006993328000021393,
+      "wall_max_s": 0.1644635530000187
+    },
+    "old-cold/workload_total": {
+      "runs": 3,
+      "wall_s": 44.366434,
+      "cpu_s": 32.316882,
+      "peak_rss_mib": 1575.394531,
+      "read_bytes": 0,
+      "rchar": 95693863,
+      "wall_min_s": 41.0112609759999,
+      "wall_max_s": 45.545492298
+    },
+    "old-trailing/fixture_prep": {
+      "runs": 1,
+      "wall_s": 0.769303,
+      "cpu_s": 0.322164,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 108948840,
+      "wall_min_s": 0.7693028869999807,
+      "wall_max_s": 0.7693028869999807
+    },
+    "old-trailing/numba_1000": {
+      "runs": 5,
+      "wall_s": 0.000646,
+      "cpu_s": 0.000654,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 757,
+      "wall_min_s": 0.0004381390000389729,
+      "wall_max_s": 0.0009409060000962199
+    },
+    "old-trailing/numba_10000": {
+      "runs": 5,
+      "wall_s": 0.012335,
+      "cpu_s": 0.008148,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 758,
+      "wall_min_s": 0.004722227000002022,
+      "wall_max_s": 0.031886761000009756
+    },
+    "old-trailing/numba_17624": {
+      "runs": 5,
+      "wall_s": 0.007349,
+      "cpu_s": 0.007354,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 758,
+      "wall_min_s": 0.0064393059999474644,
+      "wall_max_s": 0.02134053599991148
+    },
+    "old-trailing/numba_first_call_full": {
+      "runs": 1,
+      "wall_s": 5.88809,
+      "cpu_s": 2.32903,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 7774208,
+      "rchar": 4819771,
+      "wall_min_s": 5.888090282999997,
+      "wall_max_s": 5.888090282999997
+    },
+    "old-trailing/numpy_1000": {
+      "runs": 5,
+      "wall_s": 0.041274,
+      "cpu_s": 0.016811,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 757,
+      "wall_min_s": 0.027772740000045815,
+      "wall_max_s": 0.048773885999935374
+    },
+    "old-trailing/numpy_10000": {
+      "runs": 5,
+      "wall_s": 0.587997,
+      "cpu_s": 0.229632,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 758,
+      "wall_min_s": 0.16345120599999063,
+      "wall_max_s": 1.9353699550000556
+    },
+    "old-trailing/numpy_17624": {
+      "runs": 5,
+      "wall_s": 0.313475,
+      "cpu_s": 0.25353,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 758,
+      "wall_min_s": 0.3072017979999373,
+      "wall_max_s": 0.44022699900006046
+    },
+    "old-trailing/numpy_original_full": {
+      "runs": 1,
+      "wall_s": 1.148941,
+      "cpu_s": 0.453887,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 0,
+      "rchar": 754,
+      "wall_min_s": 1.148940575000097,
+      "wall_max_s": 1.148940575000097
+    },
+    "old-trailing/workload_total": {
+      "runs": 1,
+      "wall_s": 19.205191,
+      "cpu_s": 8.851679,
+      "peak_rss_mib": 299.175781,
+      "read_bytes": 97185792,
+      "rchar": 119447155,
+      "wall_min_s": 19.205190733999984,
+      "wall_max_s": 19.205190733999984
+    },
+    "old-warm/build_total": {
+      "runs": 3,
+      "wall_s": 0.003603,
+      "cpu_s": 0.003605,
+      "peak_rss_mib": 101.933594,
+      "read_bytes": 0,
+      "rchar": 2178183,
+      "wall_min_s": 0.0031763490000003003,
+      "wall_max_s": 0.004063492000000224
+    },
+    "old-warm/read_pickle": {
+      "runs": 3,
+      "wall_s": 0.00335,
+      "cpu_s": 0.003352,
+      "peak_rss_mib": 101.933594,
+      "read_bytes": 0,
+      "rchar": 2177348,
+      "wall_min_s": 0.002921188999948754,
+      "wall_max_s": 0.003514517999974487
+    },
+    "old-warm/workload_total": {
+      "runs": 3,
+      "wall_s": 0.025224,
+      "cpu_s": 0.025226,
+      "peak_rss_mib": 101.933594,
+      "read_bytes": 0,
+      "rchar": 2258635,
+      "wall_min_s": 0.024863331999995353,
+      "wall_max_s": 0.03915784400010125
+    },
+    "polars/polars_parquet_to_pandas": {
+      "runs": 5,
+      "wall_s": 2.784351,
+      "cpu_s": 2.908628,
+      "peak_rss_mib": 1559.914062,
+      "read_bytes": 0,
+      "rchar": 78389101,
+      "wall_min_s": 1.698902741999973,
+      "wall_max_s": 3.9493038180000326
+    },
+    "polars/workload_total": {
+      "runs": 5,
+      "wall_s": 2.786347,
+      "cpu_s": 2.910454,
+      "peak_rss_mib": 1559.914062,
+      "read_bytes": 0,
+      "rchar": 83679478,
+      "wall_min_s": 1.8225948820000326,
+      "wall_max_s": 3.951353191999999
+    },
+    "recent-pack/features": {
+      "runs": 5,
+      "wall_s": 2.319551,
+      "cpu_s": 2.017284,
+      "peak_rss_mib": 453.183594,
+      "read_bytes": 0,
+      "rchar": 751,
+      "wall_min_s": 1.6447023580000177,
+      "wall_max_s": 2.5813773809999248
+    },
+    "recent-pack/load_prices": {
+      "runs": 5,
+      "wall_s": 5.352937,
+      "cpu_s": 4.407332,
+      "peak_rss_mib": 442.351562,
+      "read_bytes": 0,
+      "rchar": 82791346,
+      "wall_min_s": 3.608742140000004,
+      "wall_max_s": 5.4812436199999865
+    },
+    "recent-pack/panels": {
+      "runs": 5,
+      "wall_s": 1.702198,
+      "cpu_s": 1.645763,
+      "peak_rss_mib": 442.351562,
+      "read_bytes": 0,
+      "rchar": 626473,
+      "wall_min_s": 1.4635835740000402,
+      "wall_max_s": 2.6806631389999893
+    },
+    "recent-pack/radar_total": {
+      "runs": 5,
+      "wall_s": 8.859641,
+      "cpu_s": 8.514794,
+      "peak_rss_mib": 496.253906,
+      "read_bytes": 0,
+      "rchar": 83420479,
+      "wall_min_s": 8.272637947000021,
+      "wall_max_s": 10.889674367999987
+    },
+    "recent-pack/tiers": {
+      "runs": 5,
+      "wall_s": 0.486183,
+      "cpu_s": 0.438582,
+      "peak_rss_mib": 496.253906,
+      "read_bytes": 0,
+      "rchar": 754,
+      "wall_min_s": 0.3521462789999532,
+      "wall_max_s": 0.6087902560000202
+    },
+    "recent-pack/workload_total": {
+      "runs": 5,
+      "wall_s": 8.877032,
+      "cpu_s": 8.532842,
+      "peak_rss_mib": 496.253906,
+      "read_bytes": 0,
+      "rchar": 83441899,
+      "wall_min_s": 8.305138693000004,
+      "wall_max_s": 10.905802839000103
+    },
+    "recent-pair/features": {
+      "runs": 3,
+      "wall_s": 1.808928,
+      "cpu_s": 1.808928,
+      "peak_rss_mib": 452.382812,
+      "read_bytes": 0,
+      "rchar": 754,
+      "wall_min_s": 1.6724581999999373,
+      "wall_max_s": 3.0329957250000916
+    },
+    "recent-pair/load_prices": {
+      "runs": 3,
+      "wall_s": 4.18019,
+      "cpu_s": 4.179814,
+      "peak_rss_mib": 448.605469,
+      "read_bytes": 0,
+      "rchar": 82791352,
+      "wall_min_s": 3.7332756360000303,
+      "wall_max_s": 7.4548240460001125
+    },
+    "recent-pair/original_tiers": {
+      "runs": 3,
+      "wall_s": 16.513288,
+      "cpu_s": 16.45071,
+      "peak_rss_mib": 497.679688,
+      "read_bytes": 0,
+      "rchar": 758,
+      "wall_min_s": 13.985910076999971,
+      "wall_max_s": 34.952613896
+    },
+    "recent-pair/packed_tiers": {
+      "runs": 3,
+      "wall_s": 0.353647,
+      "cpu_s": 0.320091,
+      "peak_rss_mib": 509.15625,
+      "read_bytes": 0,
+      "rchar": 759,
+      "wall_min_s": 0.32014683000011246,
+      "wall_max_s": 0.7419426530000237
+    },
+    "recent-pair/panels": {
+      "runs": 3,
+      "wall_s": 1.850263,
+      "cpu_s": 1.793341,
+      "peak_rss_mib": 448.605469,
+      "read_bytes": 0,
+      "rchar": 626477,
+      "wall_min_s": 1.793398224000157,
+      "wall_max_s": 2.810854918000132
+    },
+    "recent-pair/workload_total": {
+      "runs": 3,
+      "wall_s": 24.657759,
+      "cpu_s": 24.594672,
+      "peak_rss_mib": 509.15625,
+      "read_bytes": 0,
+      "rchar": 83441942,
+      "wall_min_s": 21.65531419599995,
+      "wall_max_s": 49.11471167700006
+    },
+    "recent-slice/features": {
+      "runs": 5,
+      "wall_s": 1.834619,
+      "cpu_s": 1.834564,
+      "peak_rss_mib": 458.332031,
+      "read_bytes": 0,
+      "rchar": 751,
+      "wall_min_s": 1.3673276029999215,
+      "wall_max_s": 3.0163491150000254
+    },
+    "recent-slice/load_prices": {
+      "runs": 5,
+      "wall_s": 4.317511,
+      "cpu_s": 4.295688,
+      "peak_rss_mib": 441.917969,
+      "read_bytes": 0,
+      "rchar": 82791346,
+      "wall_min_s": 3.1075407860000723,
+      "wall_max_s": 5.474159382000039
+    },
+    "recent-slice/panels": {
+      "runs": 5,
+      "wall_s": 1.706212,
+      "cpu_s": 1.69255,
+      "peak_rss_mib": 441.917969,
+      "read_bytes": 0,
+      "rchar": 626473,
+      "wall_min_s": 1.0971504840000534,
+      "wall_max_s": 2.4622293780000746
+    },
+    "recent-slice/radar_total": {
+      "runs": 5,
+      "wall_s": 23.730491,
+      "cpu_s": 23.558917,
+      "peak_rss_mib": 498.210938,
+      "read_bytes": 0,
+      "rchar": 83420481,
+      "wall_min_s": 19.964794307000034,
+      "wall_max_s": 31.26022822499999
+    },
+    "recent-slice/tiers": {
+      "runs": 5,
+      "wall_s": 14.388571,
+      "cpu_s": 14.189299,
+      "peak_rss_mib": 498.210938,
+      "read_bytes": 0,
+      "rchar": 755,
+      "wall_min_s": 12.846198339000068,
+      "wall_max_s": 23.241847311000015
+    },
+    "recent-slice/workload_total": {
+      "runs": 5,
+      "wall_s": 23.751389,
+      "cpu_s": 23.579815,
+      "peak_rss_mib": 498.210938,
+      "read_bytes": 0,
+      "rchar": 83441902,
+      "wall_min_s": 19.977937682999936,
+      "wall_max_s": 31.30107601000003
+    },
+    "recent/features": {
+      "runs": 5,
+      "wall_s": 1.336841,
+      "cpu_s": 1.33465,
+      "peak_rss_mib": 457.90625,
+      "read_bytes": 0,
+      "rchar": 744,
+      "wall_min_s": 1.0757547510000336,
+      "wall_max_s": 2.377666858999987
+    },
+    "recent/load_prices": {
+      "runs": 5,
+      "wall_s": 3.000376,
+      "cpu_s": 3.000186,
+      "peak_rss_mib": 445.929688,
+      "read_bytes": 0,
+      "rchar": 82791342,
+      "wall_min_s": 2.799747013000001,
+      "wall_max_s": 3.3381765879999534
+    },
+    "recent/panels": {
+      "runs": 5,
+      "wall_s": 1.262406,
+      "cpu_s": 1.252987,
+      "peak_rss_mib": 445.929688,
+      "read_bytes": 0,
+      "rchar": 626467,
+      "wall_min_s": 0.9881064340000307,
+      "wall_max_s": 1.7728983160000098
+    },
+    "recent/radar_total": {
+      "runs": 5,
+      "wall_s": 17.780276,
+      "cpu_s": 17.612799,
+      "peak_rss_mib": 503.453125,
+      "read_bytes": 0,
+      "rchar": 83420458,
+      "wall_min_s": 14.254140531000019,
+      "wall_max_s": 30.529567499999985
+    },
+    "recent/tiers": {
+      "runs": 5,
+      "wall_s": 11.245383,
+      "cpu_s": 11.21793,
+      "peak_rss_mib": 503.453125,
+      "read_bytes": 0,
+      "rchar": 748,
+      "wall_min_s": 9.384986164999987,
+      "wall_max_s": 23.035276350999993
+    },
+    "recent/workload_total": {
+      "runs": 5,
+      "wall_s": 17.794799,
+      "cpu_s": 17.627323,
+      "peak_rss_mib": 503.453125,
+      "read_bytes": 0,
+      "rchar": 83435022,
+      "wall_min_s": 14.261675339000021,
+      "wall_max_s": 30.548826038000016
+    },
+    "trailing/fixture_prep": {
+      "runs": 1,
+      "wall_s": 2.021666,
+      "cpu_s": 2.021107,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 463918307,
+      "wall_min_s": 2.0216664189999847,
+      "wall_max_s": 2.0216664189999847
+    },
+    "trailing/numba_1000": {
+      "runs": 5,
+      "wall_s": 0.000491,
+      "cpu_s": 0.000494,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 768,
+      "wall_min_s": 0.0002079070000036154,
+      "wall_max_s": 0.0008541970000806032
+    },
+    "trailing/numba_10000": {
+      "runs": 5,
+      "wall_s": 0.00767,
+      "cpu_s": 0.007674,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 769,
+      "wall_min_s": 0.005506387999957951,
+      "wall_max_s": 0.008351903999937349
+    },
+    "trailing/numba_43526": {
+      "runs": 5,
+      "wall_s": 0.026472,
+      "cpu_s": 0.026478,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 769,
+      "wall_min_s": 0.021309088999942105,
+      "wall_max_s": 0.03607189500007735
+    },
+    "trailing/numba_first_call_full": {
+      "runs": 1,
+      "wall_s": 1.862448,
+      "cpu_s": 1.812917,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 12627968,
+      "rchar": 4819782,
+      "wall_min_s": 1.8624480500000118,
+      "wall_max_s": 1.8624480500000118
+    },
+    "trailing/numpy_1000": {
+      "runs": 5,
+      "wall_s": 0.012309,
+      "cpu_s": 0.012312,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 768,
+      "wall_min_s": 0.010101746999907846,
+      "wall_max_s": 0.017754045999936352
+    },
+    "trailing/numpy_10000": {
+      "runs": 5,
+      "wall_s": 0.193324,
+      "cpu_s": 0.193312,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 769,
+      "wall_min_s": 0.1639259089999996,
+      "wall_max_s": 0.2723142919999191
+    },
+    "trailing/numpy_43526": {
+      "runs": 5,
+      "wall_s": 0.682455,
+      "cpu_s": 0.675601,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 769,
+      "wall_min_s": 0.6517637490001107,
+      "wall_max_s": 1.1306314139999358
+    },
+    "trailing/numpy_original_full": {
+      "runs": 1,
+      "wall_s": 1.096728,
+      "cpu_s": 1.096347,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 0,
+      "rchar": 761,
+      "wall_min_s": 1.0967275309999422,
+      "wall_max_s": 1.0967275309999422
+    },
+    "trailing/workload_total": {
+      "runs": 1,
+      "wall_s": 12.019468,
+      "cpu_s": 11.7334,
+      "peak_rss_mib": 750.058594,
+      "read_bytes": 149094400,
+      "rchar": 474417016,
+      "wall_min_s": 12.019467990000066,
+      "wall_max_s": 12.019467990000066
+    },
+    "warm/build_total": {
+      "runs": 3,
+      "wall_s": 0.008687,
+      "cpu_s": 0.008689,
+      "peak_rss_mib": 103.300781,
+      "read_bytes": 0,
+      "rchar": 5386631,
+      "wall_min_s": 0.008355402000006507,
+      "wall_max_s": 0.009553246999985276
+    },
+    "warm/read_pickle": {
+      "runs": 3,
+      "wall_s": 0.008387,
+      "cpu_s": 0.00839,
+      "peak_rss_mib": 103.300781,
+      "read_bytes": 0,
+      "rchar": 5385786,
+      "wall_min_s": 0.007928632999892216,
+      "wall_max_s": 0.008964135000042006
+    },
+    "warm/workload_total": {
+      "runs": 3,
+      "wall_s": 0.037953,
+      "cpu_s": 0.03792,
+      "peak_rss_mib": 103.300781,
+      "read_bytes": 0,
+      "rchar": 5467089,
+      "wall_min_s": 0.03728911000007429,
+      "wall_max_s": 0.055234787000017604
+    }
+  },
+  "parity": {
+    "recent": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "recent-slice": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "recent-pack": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "full": {
+      "runs": 6,
+      "repeat_digest_match": true
+    },
+    "month": {
+      "runs": 6,
+      "repeat_digest_match": true
+    },
+    "csv": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "arrow": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "polars": {
+      "runs": 5,
+      "repeat_digest_match": true
+    },
+    "full-pack": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "full-arrow": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "full-polars": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "cold": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "warm": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "old-cold": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "old-warm": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "recent-pair": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "full-pair": {
+      "runs": 3,
+      "repeat_digest_match": true
+    },
+    "trailing": {
+      "runs": 1,
+      "repeat_digest_match": true
+    },
+    "old-trailing": {
+      "runs": 1,
+      "repeat_digest_match": true
+    },
+    "cold_warm": true,
+    "old_cold_warm": true,
+    "csv_parquet": true,
+    "full_radar_backends": true,
+    "recent_market_slice": true,
+    "recent_feature_pack": true,
+    "full_feature_pack": true
+  },
+  "digests": {
+    "arrow": {
+      "rows": 3050428,
+      "hash": "ac8337952b4359e78dd4f112c27bb0a73e7b969ef43736dbf6541a8a6a7e92b2",
+      "types": "date      datetime64[ns]\nmarket            object\ncode              object\nname              object\nopen             float64\nhigh             float64\nlow              float64\nclose            float64\nvolume           float64\namount           float64\nchg              float64\ndtype: object",
+      "columns": [
+        "date",
+        "market",
+        "code",
+        "name",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "amount",
+        "chg"
+      ]
+    },
+    "cold": {
+      "rows": 43526,
+      "hash": "2c48c9c3ecb1df792bc6b89a6fecad8e527e6e901a99a2d28215ffc615d29dfa",
+      "types": "date     datetime64[ns]\ncode             object\nkind             object\nbase               bool\npanic              bool\ny20             float64\ny60             float64\ny120            float64\nu20             float64\nu60             float64\nu120            float64\nb20             float64\nb60             float64\nb120            float64\nyt              float64\nbt              float64\ncs              float64\ndtype: object",
+      "columns": [
+        "date",
+        "code",
+        "kind",
+        "base",
+        "panic",
+        "y20",
+        "y60",
+        "y120",
+        "u20",
+        "u60",
+        "u120",
+        "b20",
+        "b60",
+        "b120",
+        "yt",
+        "bt",
+        "cs"
+      ]
+    },
+    "old-cold": {
+      "rows": 17624,
+      "hash": "cd13af0c73087303834e0b7c54f06f6d63cdf845df879814a072fee38466ef0a",
+      "types": "date     datetime64[ns]\ncode             object\nkind             object\nbase               bool\npanic              bool\ny20             float64\ny60             float64\ny120            float64\nu20             float64\nu60             float64\nu120            float64\nb20             float64\nb60             float64\nb120            float64\nyt              float64\nbt              float64\ncs              float64\ndtype: object",
+      "columns": [
+        "date",
+        "code",
+        "kind",
+        "base",
+        "panic",
+        "y20",
+        "y60",
+        "y120",
+        "u20",
+        "u60",
+        "u120",
+        "b20",
+        "b60",
+        "b120",
+        "yt",
+        "bt",
+        "cs"
+      ]
+    },
+    "csv": {
+      "rows": 3050428,
+      "hash": "ac8337952b4359e78dd4f112c27bb0a73e7b969ef43736dbf6541a8a6a7e92b2",
+      "types": "date      datetime64[ns]\nmarket            object\ncode              object\nname              object\nopen             float64\nhigh             float64\nlow              float64\nclose            float64\nvolume           float64\namount           float64\nchg              float64\ndtype: object",
+      "columns": [
+        "date",
+        "market",
+        "code",
+        "name",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "amount",
+        "chg"
+      ]
+    },
+    "full-arrow": {
+      "prices": 3050428,
+      "panel_shape": [
+        1696,
+        2080
+      ],
+      "result": {
+        "rows": 1626910,
+        "hash": "dd9b2bee786509bbd4cf5257cf317b64636ce190caced96b724500d26b4a45e9",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "full": {
+      "prices": 3050428,
+      "panel_shape": [
+        1696,
+        2080
+      ],
+      "result": {
+        "rows": 1626910,
+        "hash": "dd9b2bee786509bbd4cf5257cf317b64636ce190caced96b724500d26b4a45e9",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "full-pack": {
+      "prices": 3050428,
+      "panel_shape": [
+        1696,
+        2080
+      ],
+      "result": {
+        "rows": 1626910,
+        "hash": "dd9b2bee786509bbd4cf5257cf317b64636ce190caced96b724500d26b4a45e9",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "full-pair": {
+      "prices": 3050428,
+      "rows": 1626910,
+      "parity": true
+    },
+    "full-polars": {
+      "prices": 3050428,
+      "panel_shape": [
+        1696,
+        2080
+      ],
+      "result": {
+        "rows": 1626910,
+        "hash": "dd9b2bee786509bbd4cf5257cf317b64636ce190caced96b724500d26b4a45e9",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "make-parquet": {
+      "rows": 3050428,
+      "hash": "ac8337952b4359e78dd4f112c27bb0a73e7b969ef43736dbf6541a8a6a7e92b2",
+      "types": "date      datetime64[ns]\nmarket            object\ncode              object\nname              object\nopen             float64\nhigh             float64\nlow              float64\nclose            float64\nvolume           float64\namount           float64\nchg              float64\ndtype: object",
+      "columns": [
+        "date",
+        "market",
+        "code",
+        "name",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "amount",
+        "chg"
+      ]
+    },
+    "month": {
+      "candidates": 159276,
+      "periods": 192,
+      "mp": [
+        {
+          "rows": 191,
+          "hash": "8e1763a01fc049a2f2f9fa06571aa5aa6b0bb023a663fab094c642e8470d021b",
+          "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+          "columns": [
+            "r",
+            "b",
+            "codes"
+          ]
+        },
+        {
+          "停牌延後賣": 0,
+          "開盤近漲停跳過": 3,
+          "原鎖漲停跳過": 0
+        }
+      ],
+      "review": [
+        {
+          "rows": 191,
+          "hash": "6c5f28eee51850835f96bec70d893f1cd22a46d0ade514fa2e81c1ea8564d694",
+          "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+          "columns": [
+            "r",
+            "b",
+            "codes"
+          ]
+        },
+        {
+          "減碼次數": 4
+        }
+      ],
+      "combo_open": [
+        {
+          "rows": 191,
+          "hash": "6c5f28eee51850835f96bec70d893f1cd22a46d0ade514fa2e81c1ea8564d694",
+          "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+          "columns": [
+            "r",
+            "b",
+            "codes"
+          ]
+        },
+        {
+          "減碼次數": 4,
+          "收盤漲停改隔天": 0
+        }
+      ],
+      "combo_close": [
+        {
+          "rows": 191,
+          "hash": "5db88b1e3e3cc89616723593639c09e85c12c4a07c734df6afe3cb25afb02bd8",
+          "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+          "columns": [
+            "r",
+            "b",
+            "codes"
+          ]
+        },
+        {
+          "減碼次數": 3,
+          "收盤漲停改隔天": 21
+        }
+      ],
+      "batch": {
+        "base": [
+          {
+            "rows": 191,
+            "hash": "6c5f28eee51850835f96bec70d893f1cd22a46d0ade514fa2e81c1ea8564d694",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 4
+          }
+        ],
+        "n=3": [
+          {
+            "rows": 191,
+            "hash": "e9c3e347dc054e2935b7fc188d153d4998ff29545d25a8248c9cf5b2601a5e1b",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 533
+          }
+        ],
+        "n=4": [
+          {
+            "rows": 191,
+            "hash": "818f99fb23c89110115786ece6f5b8b74716b84d57cd0729f16bf75c397c73b4",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 24
+          }
+        ],
+        "n=6": [
+          {
+            "rows": 191,
+            "hash": "d6c9fe307167916d0450b04f8119cddc75ace7d833af9ed7985c80e2574bd116",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "n=7": [
+          {
+            "rows": 191,
+            "hash": "b82d9e5582e679a2b47261cc09f02ed39ccd6367a887f862271b1722936ae4fa",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "n=8": [
+          {
+            "rows": 191,
+            "hash": "d65746c0652028d1041034171c3a9f44c833512953ef6eac4cc537275b49e1ab",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "n=9": [
+          {
+            "rows": 191,
+            "hash": "d5e1c678aa373e44f20d8d3fc3c40afeb8220bdb0ee1390fe9bf69a4e1b2e06c",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "n=10": [
+          {
+            "rows": 191,
+            "hash": "ae91f944a990960e918f37e04f3bfc2b00b442a02d4264a435552e3bb0a3bfd7",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "n=20": [
+          {
+            "rows": 191,
+            "hash": "bf2ff8bb8c5d56b175ca54388fb85ee37fb1aa163834464855e6d93bec1083c2",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 0
+          }
+        ],
+        "cap=500": [
+          {
+            "rows": 191,
+            "hash": "d359ecf99616b1700434e02e0d63111cb389a2b2d513f918e53b5478ed00d5b2",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 5
+          }
+        ],
+        "cap=2000": [
+          {
+            "rows": 191,
+            "hash": "54563bbabacc6bf657e223cb2be9e0dd39a0aac4adf813ce84680e7317a3d1a3",
+            "types": "r        float64\nb        float64\ncodes     object\ndtype: object",
+            "columns": [
+              "r",
+              "b",
+              "codes"
+            ]
+          },
+          {
+            "減碼次數": 4
+          }
+        ]
+      },
+      "pbo": {
+        "期數": 191,
+        "版本數": 11,
+        "PBO%": 54.0,
+        "樣本外名次百分位中位": 50,
+        "樣本內最佳在樣本外的平均超額": 2.18,
+        "樣本外虧損機率%": 0.0
+      }
+    },
+    "polars": {
+      "rows": 3050428,
+      "hash": "ac8337952b4359e78dd4f112c27bb0a73e7b969ef43736dbf6541a8a6a7e92b2",
+      "types": "date      datetime64[ns]\nmarket            object\ncode              object\nname              object\nopen             float64\nhigh             float64\nlow              float64\nclose            float64\nvolume           float64\namount           float64\nchg              float64\ndtype: object",
+      "columns": [
+        "date",
+        "market",
+        "code",
+        "name",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "amount",
+        "chg"
+      ]
+    },
+    "recent-pack": {
+      "prices": 918413,
+      "panel_shape": [
+        480,
+        2016
+      ],
+      "result": {
+        "rows": 70078,
+        "hash": "35b292c23f5276414db38e713e70bd29cf8749b71a26400152635a2da0eb57fa",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "recent-pair": {
+      "prices": 918413,
+      "rows": 70078,
+      "parity": true
+    },
+    "recent": {
+      "prices": 918413,
+      "panel_shape": [
+        480,
+        2016
+      ],
+      "result": {
+        "rows": 70078,
+        "hash": "35b292c23f5276414db38e713e70bd29cf8749b71a26400152635a2da0eb57fa",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "recent-slice": {
+      "prices": 918413,
+      "panel_shape": [
+        480,
+        2016
+      ],
+      "result": {
+        "rows": 70078,
+        "hash": "35b292c23f5276414db38e713e70bd29cf8749b71a26400152635a2da0eb57fa",
+        "types": "date     datetime64[ns]\ncode             object\nv               float64\nrg              float64\natr             float64\nlu              float64\nmx              float64\nam              float64\namt             float64\nch              float64\nr5              float64\nr20             float64\ndh              float64\nc               float64\nn60             float64\nbk              float64\nsn              float64\nsnp             float64\na1              float64\na20p            float64\nvr              float64\nru              float64\nup5             float64\nbase               bool\nmk               object\nrv              float64\nrc              float64\nhot                bool\npk                 bool\npk_v1              bool\ntier             object\ndtype: object",
+        "columns": [
+          "date",
+          "code",
+          "v",
+          "rg",
+          "atr",
+          "lu",
+          "mx",
+          "am",
+          "amt",
+          "ch",
+          "r5",
+          "r20",
+          "dh",
+          "c",
+          "n60",
+          "bk",
+          "sn",
+          "snp",
+          "a1",
+          "a20p",
+          "vr",
+          "ru",
+          "up5",
+          "base",
+          "mk",
+          "rv",
+          "rc",
+          "hot",
+          "pk",
+          "pk_v1",
+          "tier"
+        ]
+      }
+    },
+    "trailing": {
+      "events": 43526,
+      "edge_cases": 12,
+      "output": [
+        "9e2df3d4a2b8e45731fbf59f64a20de156074a809c299fd615ec6fc55763ba4b",
+        "9258ca0a9cd577f2259bb54cc920910cfcc4d73015d50909459a709b7e59afdf"
+      ],
+      "parity": true
+    },
+    "old-trailing": {
+      "events": 17624,
+      "edge_cases": 12,
+      "output": [
+        "df72b6fcdbe8e767267235bbfe3de4b039f785679acaa9bb71ad4d7ec86bde0d",
+        "f17e28bd6dd8ef682214f64a9670ec1ea3079094f0e8460cec7059b20fd27a9f"
+      ],
+      "parity": true
+    },
+    "warm": {
+      "rows": 43526,
+      "hash": "2c48c9c3ecb1df792bc6b89a6fecad8e527e6e901a99a2d28215ffc615d29dfa",
+      "types": "date     datetime64[ns]\ncode             object\nkind             object\nbase               bool\npanic              bool\ny20             float64\ny60             float64\ny120            float64\nu20             float64\nu60             float64\nu120            float64\nb20             float64\nb60             float64\nb120            float64\nyt              float64\nbt              float64\ncs              float64\ndtype: object",
+      "columns": [
+        "date",
+        "code",
+        "kind",
+        "base",
+        "panic",
+        "y20",
+        "y60",
+        "y120",
+        "u20",
+        "u60",
+        "u120",
+        "b20",
+        "b60",
+        "b120",
+        "yt",
+        "bt",
+        "cs"
+      ]
+    },
+    "old-warm": {
+      "rows": 17624,
+      "hash": "cd13af0c73087303834e0b7c54f06f6d63cdf845df879814a072fee38466ef0a",
+      "types": "date     datetime64[ns]\ncode             object\nkind             object\nbase               bool\npanic              bool\ny20             float64\ny60             float64\ny120            float64\nu20             float64\nu60             float64\nu120            float64\nb20             float64\nb60             float64\nb120            float64\nyt              float64\nbt              float64\ncs              float64\ndtype: object",
+      "columns": [
+        "date",
+        "code",
+        "kind",
+        "base",
+        "panic",
+        "y20",
+        "y60",
+        "y120",
+        "u20",
+        "u60",
+        "u120",
+        "b20",
+        "b60",
+        "b120",
+        "yt",
+        "bt",
+        "cs"
+      ]
+    }
+  }
+}
