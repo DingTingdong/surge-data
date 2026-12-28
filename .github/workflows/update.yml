@@ -63,6 +63,10 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: 更新隔夜商品紙上對照
+        run: python tools/overnight_compare.py
+        timeout-minutes: 1
+        continue-on-error: true
       - run: python tools/large_trader.py || echo 'large trader failed, continuing'   # 12/16 大戶訊號（觀察）
         timeout-minutes: 5
         continue-on-error: true

@@ -23,6 +23,8 @@ def main(path="docs/index.html"):
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=IT).derive(pw.encode("utf-8"))
     from strategy_snapshot import embed
     html = embed(html, pw)
+    from overnight_compare import embed_comparison
+    html = embed_comparison(html, pw)
     iv = os.urandom(12); ct = AESGCM(key).encrypt(iv, html.encode("utf-8"), None)
     b = lambda x: base64.b64encode(x).decode()
     sid = b(salt)[:8]
