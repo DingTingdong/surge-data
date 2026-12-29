@@ -302,15 +302,21 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #ovpage table.ovm{display:table;width:100%;border-collapse:collapse;font-size:14px}.ovm th{font-size:12px;color:var(--mu);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--ln);white-space:nowrap}.ovm td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--ln);white-space:nowrap}.ovm th:first-child,.ovm td:first-child{text-align:left}.ovm td.up{color:var(--up)}.ovm td.dn{color:var(--dn)}.ovm tr.ovtot td{font-weight:700;border-top:2px solid var(--ln)}
 .ovd{margin:8px 0;border:1px solid var(--ln);border-radius:10px;padding:0 12px}.ovd summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer}.ovd[open]{padding-bottom:10px}.ovd p,.ovd li{font-size:13px}
 /* 隔夜商品對照 */
-.ovcompare{margin:14px 0;border:1px solid var(--ln);border-radius:12px;padding:12px;background:var(--sf)}
+.ovcompare{margin:14px 0;border:1px solid var(--ln);border-radius:12px;padding:12px 12px 6px;background:var(--sf)}
 .ovcompare-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ovcompare h3{margin:0}
-.ovdates{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}
-.ovdates time{white-space:nowrap;font-size:13px}
-.ovdates button{display:grid;place-items:center;width:36px;height:40px;padding:0;color:var(--ink);background:transparent;border:0;border-radius:8px;cursor:pointer}
-.ovdates button span{display:grid;place-items:center;width:27px;height:27px;line-height:1;font-size:19px;border:1px solid var(--ln);border-radius:6px;background:var(--sf2)}
+.ovdates{display:grid;grid-template-columns:36px auto 36px;align-items:center;gap:2px;margin-left:auto;flex:none}
+.ovdates time{white-space:nowrap;text-align:center;font-size:13px;line-height:1}
+.ovdates button{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--ink);background:transparent;border:0;border-radius:8px;cursor:pointer}
+.ovdates button span{display:grid;place-items:center;width:27px;height:27px;box-sizing:border-box;font-size:0;border:1px solid var(--ln);border-radius:6px;background:var(--sf2)}
+.ovdates button span::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:translateX(-1px) rotate(45deg)}
+.ovdates button[data-step="-1"] span::before{transform:translateX(1px) rotate(225deg)}
 .ovdates button:disabled{opacity:.4;cursor:default}
-.ovcompare .ovl small{overflow-wrap:anywhere}.ovcompare details summary{min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.ovcompare .ovl small{overflow-wrap:anywhere}
+.ovcompare-history>summary{display:flex;align-items:center;gap:5px;min-height:32px;list-style:none;cursor:pointer;font-size:14px;font-weight:600}
+.ovcompare-history>summary::-webkit-details-marker{display:none}
+.ovcompare-history>summary::before{content:"";width:0;height:0;border-block:4px solid transparent;border-left:6px solid currentColor}
+.ovcompare-history[open]>summary::before{transform:rotate(90deg)}
 .ovcompare .ovv{max-width:45%}.ovcompare .ovv b{white-space:nowrap}
 /* 12/06 隔夜微台 */
 .ovt{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf2);margin:6px 0 10px}.ovt.go{border-color:var(--sig);background:var(--sigs)}.ovt.stw{border:2px solid var(--up)}
