@@ -1,11 +1,13 @@
 """Archive public regular-session prices for the overnight comparison."""
 import argparse
+import csv
 import datetime as dt
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
-from urllib.request import urlopen
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 
 SEALED = Path("data/overnight_compare_history.sealed")
@@ -15,6 +17,7 @@ ARCHIVE = Path("data/overnight_compare_daily.json")
 BASE = Path("docs/overnight.json")
 HOLIDAYS = Path("data/twse_holidays.json")
 URL = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
+DOWNLOAD = "https://www.taifex.com.tw/cht/3/futDataDown"
 FOREIGN = {"TJF", "UDF", "SPF", "UNF", "SXF", "F1F"}
 
 
@@ -54,6 +57,38 @@ def snapshot(rows, codes, today):
     if not any(p[1] for p in quotes.get("TMF", {}).values()):
         raise ValueError("Missing traded benchmark contracts")
     return date, quotes
+
+
+def download_product(code, day):
+    date = day.replace("-", "/")
+    form = urlencode({"down_type": 1, "commodity_id": code, "commodity_id2": "",
+                      "queryStartDate": date, "queryEndDate": date}).encode()
+    request = Request(DOWNLOAD, data=form, headers={"User-Agent": "Mozilla/5.0"})
+    with urlopen(request, timeout=8) as response:
+        rows = csv.DictReader(response.read().decode("cp950").splitlines())
+        return [{"Date": day.replace("-", ""), "Contract": code,
+                 "ContractMonth(Week)": row["到期月份(週別)"], "TradingSession": row["交易時段"],
+                 "Open": row["開盤價"], "Last": row["收盤價"], "Volume": row["成交量"]}
+                for row in rows if row.get("交易日期") == date and row.get("契約") == code]
+
+
+def download_snapshot(day):
+    def fetch(code):
+        try:
+            return download_product(code, day)
+        except (OSError, UnicodeError, KeyError) as error:
+            print(f"Overnight comparison: {code} download unavailable ({type(error).__name__})")
+            return []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        rows = [row for group in pool.map(fetch, sorted(PRODUCTS)) for row in group]
+    if not rows:
+        return {}
+    try:
+        return snapshot(rows, PRODUCTS, day)[1]
+    except ValueError as error:
+        print(f"Overnight comparison: dated fallback unavailable ({error})")
+        return {}
 
 
 def select_contract(code, day, standard, quotes):
@@ -98,7 +133,9 @@ def paper_rows(history, archives, base, decisions):
             buy = day_quotes.get(contract, [None,None])[1]
             sell = archives.get(exit_day, {}).get(code, {}).get(contract, [None,None])[0] if buy is not None else None
             state = "complete" if buy is not None and sell is not None else "waiting"
-            if (day in archives and buy is None) or (exit_day in archives and sell is None):
+            if (code in archives.get(day, {}) and buy is None) or (
+                buy is not None and code in archives.get(exit_day, {}) and sell is None
+            ):
                 state = "no_price"
             net = None
             if state == "complete":
@@ -138,15 +175,23 @@ def main():
     state = storage()
     archives, decisions = state["quotes"], state["decisions"]
     base = json.loads(BASE.read_text())
-    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    today = now.date().isoformat()
     if args.snapshot:
         rows = json.loads(args.snapshot.read_text())
     else:
         with urlopen(URL, timeout=20) as response:
             rows = json.load(response)
     day, quotes = snapshot(rows, PRODUCTS, today)
-    if day >= PAPER_START and day not in archives:
+    if day >= PAPER_START:
         archives[day] = quotes
+    if (not args.snapshot and day < today and now.hour >= 14 and
+        len(archives.get(today, {})) < len(PRODUCTS) and
+        any(row["d"] == today and row["a"] != "休市" for row in base["cal"])):
+        fallback = download_snapshot(today)
+        if fallback:
+            archives.setdefault(today, {}).update(fallback)
+            print(f"Overnight comparison: official dated download {today}, {len(fallback)} products")
     recover_decisions(archives, base, decisions, PAPER_START)
     save(ARCHIVE, state)
     print(f"Overnight comparison: observed {day}; latest archived {max(archives, default='none')}")
