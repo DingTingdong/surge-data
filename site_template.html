@@ -303,9 +303,12 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .ovd{margin:8px 0;border:1px solid var(--ln);border-radius:10px;padding:0 12px}.ovd summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer}.ovd[open]{padding-bottom:10px}.ovd p,.ovd li{font-size:13px}
 /* 隔夜商品對照 */
 .ovcompare{margin:14px 0;border:1px solid var(--ln);border-radius:12px;padding:12px;background:var(--sf)}
-.ovcompare h3{margin:0 0 6px}.ovdates{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
-.ovdates time{min-width:104px;text-align:center;font-size:16px}
-.ovdates button{width:44px;height:44px;font-size:24px;color:var(--ink);background:var(--sf2);border:1px solid var(--ln);border-radius:8px;cursor:pointer}
+.ovcompare-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ovcompare h3{margin:0}
+.ovdates{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}
+.ovdates time{white-space:nowrap;font-size:13px}
+.ovdates button{display:grid;place-items:center;width:36px;height:40px;padding:0;color:var(--ink);background:transparent;border:0;border-radius:8px;cursor:pointer}
+.ovdates button span{display:grid;place-items:center;width:27px;height:27px;line-height:1;font-size:19px;border:1px solid var(--ln);border-radius:6px;background:var(--sf2)}
 .ovdates button:disabled{opacity:.4;cursor:default}
 .ovcompare .ovl small{overflow-wrap:anywhere}.ovcompare details summary{min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
 .ovcompare .ovv{max-width:45%}.ovcompare .ovv b{white-space:nowrap}
@@ -1450,8 +1453,10 @@ function ovnCompareR(){
   const entryPrice=bought?.[historical?3:4];
   const exitPrice=sold?.[historical?4:5];
   const soldFrom=sold?.[historical?0:1];
-  const buy=entryPrice!=null?`買進參考 ${price(entryPrice)}${bought[historical?2:3]?`（${escape(bought[historical?2:3])}）`:""}`:bought||dayPlan?.a==="進場"?(bought?.[7]==="no_price"?"買進缺可用價格":"買進待日報"):"當日無進場紀錄";
-  const sell=!sold?"":exitPrice!=null?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）`:sold[7]!=="no_price"?"賣出待日報":sold[4]==null?"進場缺價，無法結算":"賣出缺可用價格";
+  const boughtContract=bought?.[historical?2:3];
+  const contractLabel=boughtContract?`（${escape(boughtContract)}）`:"";
+  const buy=entryPrice!=null?`買進參考 ${price(entryPrice)}${contractLabel}`:bought||dayPlan?.a==="進場"?(bought?.[7]==="no_price"?`買進無日盤成交價${contractLabel}`:"買進待日報"):"當日無進場紀錄";
+  const sell=!sold?"":exitPrice!=null?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）`:sold[7]!=="no_price"?"賣出待日報":sold[4]==null?`${escape(soldFrom.slice(5).replace("-","/"))} 買進無成交價`:"賣出無日盤成交價";
   const boughtExit=bought?.[historical?1:2], boughtSell=bought?.[historical?4:5];
   const follow=!bought?"":boughtSell!=null?`${escape(boughtExit.slice(5).replace("-","/"))} 賣出 ${price(boughtSell)}`:entryPrice==null?"":bought[7]==="no_price"?"次日賣出缺價":`${escape(boughtExit.slice(5).replace("-","/"))} 賣出待日報`;
   const label=result!=null?(sold?"當日出場淨損益":"本筆淨損益"):resultRow?(resultRow[7]==="no_price"?"缺價，無法結算":"待結算"):"無交易";
@@ -1464,7 +1469,7 @@ function ovnCompareR(){
   return `<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${pct(p.double)} · 聯合壓測 ${pct(p.joint)}</small></div><div class="ovv"><b class="n ${tone(average)}">${cash(average)}</b><small>${pct(p.net)} · 平均每筆</small></div></li>`;
  }).join("");
  const source=historical?"歷史回測":date>=data.paper_start?"紙上追蹤":"追蹤尚未開始";
- section.innerHTML=`<h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}>‹</button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}>›</button></div><p class="ovsm">${source} · 每口淨損益以台幣顯示，百分比以進場契約價值計算。日報截至 ${escape(data.snapshot||"尚未取得")}。</p><ul class="ovl">${cards.join("")}</ul><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史績效 · ${ordered.length} 檔</summary><p class="ovsm">保留正常成本、雙倍成本，以及先去 2026 年再去最佳五筆的雙倍成本壓測皆為正的商品。日報按每邊費用 0.005%、滑價 0.025% 及交易稅估算；採固定手續費的歷史列另有標示。</p><ul class="ovl">${performance}</ul></details>`;
+ section.innerHTML=`<div class="ovcompare-head"><h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}><span aria-hidden="true">‹</span></button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}><span aria-hidden="true">›</span></button></div></div><p class="ovsm">${source} · 每口淨損益以台幣顯示，百分比以進場契約價值計算。日報截至 ${escape(data.snapshot||"尚未取得")}。</p><ul class="ovl">${cards.join("")}</ul><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史績效 · ${ordered.length} 檔</summary><p class="ovsm">保留正常成本、雙倍成本，以及先去 2026 年再去最佳五筆的雙倍成本壓測皆為正的商品。日報按每邊費用 0.005%、滑價 0.025% 及交易稅估算；採固定手續費的歷史列另有標示。</p><ul class="ovl">${performance}</ul></details>`;
  section.querySelectorAll(".ovdates button").forEach(button=>button.onclick=()=>{
    const step=button.dataset.step;
    ovCompareDate=dates[index+Number(step)];
