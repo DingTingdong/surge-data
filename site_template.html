@@ -1387,7 +1387,7 @@ function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div cl
 const OVCOMPARE=/*OVCOMPARE*/null;
 let OVJ=null,ovCompareDate=viewRead("overnight-date"),ovCompareOpen=false;
 // 期交所公告的合約乘數，新台幣／點。
-const ovCompareMultiplier={G2F:50,M1F:10,TX:200,MTX:50,TE:4000};
+const ovCompareMultiplier={M1F:10,TX:200,MTX:50,TE:4000};
 let ovnPending=false;
 async function ovn(){
  const el=$("ovpage");
