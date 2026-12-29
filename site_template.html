@@ -1430,13 +1430,13 @@ function ovnCompareR(){
   const entryPrice=bought?.[historical?3:4];
   const exitPrice=sold?.[historical?4:5];
   const soldFrom=sold?.[historical?0:1];
-  const buy=entryPrice!=null?`買進參考 ${price(entryPrice)}${bought[historical?2:3]?`（${escape(bought[historical?2:3])}）`:""}`:bought||dayPlan?.a==="進場"?(bought?.[7]==="no_price"?"買進缺價":"買進待日報"):"當日無進場紀錄";
-  const sell=sold?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）${settled?"":sold[7]==="no_price"?"，缺可用價格":"，尚待確認"}`:"當日無出場紀錄";
+  const buy=entryPrice!=null?`買進參考 ${price(entryPrice)}${bought[historical?2:3]?`（${escape(bought[historical?2:3])}）`:""}`:bought||dayPlan?.a==="進場"?(bought?.[7]==="no_price"?"買進缺可用價格":"買進待日報"):"當日無進場紀錄";
+  const sell=!sold?"當日無出場紀錄":exitPrice!=null?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）`:sold[7]!=="no_price"?"賣出待日報":sold[4]==null?"進場缺價，無法結算":"賣出缺可用價格";
   return `<li class="ovr"><div><b>${escape(p.name)} <span class="n">${escape(code)}</span></b><small>${buy}</small><small>${sell}</small></div><div class="ovv"><b class="n ${tone(result)}">${bp(result)}</b><small>當日已結算淨報酬</small></div></li>`;
  });
  const performance=ordered.map(([code,p])=>`<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${bp(p.double)} · 去 2026 再去最佳五筆 ${bp(p.joint)}</small></div><div class="ovv"><b class="n ${tone(p.net)}">${bp(p.net)}</b><small>平均每筆</small></div></li>`).join("");
  const source=historical?"歷史回測":date>=data.paper_start?"紙上追蹤":"追蹤尚未開始";
- section.innerHTML=`<h3>隔夜商品對照</h3><label>比較日期<input type="date" value="${escape(date)}"></label><p class="ovsm">${source} · 一口各自計算。追蹤日報截至 ${escape(data.snapshot||"尚未取得")}。紙上成交採各商品的一般盤收盤與次日開盤。</p><ul class="ovl">${cards.slice(0,4).join("")}</ul><details class="ovcompare-all" ${ovCompareAll?"open":""}><summary>其餘 ${cards.length-4} 檔當日紀錄</summary><ul class="ovl">${cards.slice(4).join("")}</ul></details><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史正績效商品 · ${ordered.length} 檔</summary><p class="ovsm">以正常成本淨報酬為正收錄，雙倍成本轉負仍列。日報統一情境為每邊費用 0.5 bps、滑價 2.5 bps，另計期交稅；用固定 50 元的歷史列已標明。</p><ul class="ovl">${performance}</ul></details>`;
+ section.innerHTML=`<h3>隔夜商品對照</h3><label>比較日期<input type="date" value="${escape(date)}"></label><p class="ovsm">${source} · 一口各自計算。追蹤日報截至 ${escape(data.snapshot||"尚未取得")}。買進採當日一般盤收盤價，賣出採次一交易日一般盤開盤價，皆在官方日報入庫並發布後顯示。</p><ul class="ovl">${cards.slice(0,4).join("")}</ul><details class="ovcompare-all" ${ovCompareAll?"open":""}><summary>其餘 ${cards.length-4} 檔當日紀錄</summary><ul class="ovl">${cards.slice(4).join("")}</ul></details><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史正績效商品 · ${ordered.length} 檔</summary><p class="ovsm">以正常成本淨報酬為正收錄，雙倍成本轉負仍列。日報統一情境為每邊費用 0.5 bps、滑價 2.5 bps，另計期交稅；用固定 50 元的歷史列已標明。</p><ul class="ovl">${performance}</ul></details>`;
  section.querySelector("input").addEventListener("change",event=>{ovCompareDate=event.target.value;ovnCompareR()});
  section.querySelector(".ovcompare-history").addEventListener("toggle",event=>{ovCompareOpen=event.target.open});
  section.querySelector(".ovcompare-all").addEventListener("toggle",event=>{ovCompareAll=event.target.open});

@@ -13,6 +13,7 @@ PAPER_START = "2026-12-28"
 PRODUCTS = set("TMF M1F E4F TE ZEF TF ZFF XIF SOF BTF GTF G2F TJF UDF SPF UNF SXF F1F MTX TX CCF CDF NYF SRF".split())
 ARCHIVE = Path("data/overnight_compare_daily.json")
 BASE = Path("docs/overnight.json")
+HOLIDAYS = Path("data/twse_holidays.json")
 URL = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
 FOREIGN = {"TJF", "UDF", "SPF", "UNF", "SXF", "F1F"}
 
@@ -65,24 +66,45 @@ def select_contract(code, day, standard, quotes):
     return min((month for month in quotes if month >= threshold), default="")
 
 
+def recover_decisions(archives, base, decisions, start):
+    from overnight import WD, contract, next_open, plan
+
+    # Use the same preannounced calendar as the original strategy.
+    holidays = {dt.date.fromisoformat(day): name for day, name in json.loads(HOLIDAYS.read_text()).items()}
+    calendar = {row["d"]: row for row in base["cal"]}
+    for day in sorted(archives.keys() - decisions.keys()):
+        if day < start:
+            continue
+        if day in calendar:
+            if calendar[day]["a"] == "進場":
+                decisions[day] = calendar[day]
+            continue
+        date = dt.date.fromisoformat(day)
+        action, reason = plan(date, holidays)
+        if action == "進場":
+            decisions[day] = {"d": day, "w": WD[date.weekday()], "a": action, "why": reason,
+                              "c": contract(date, holidays), "x": next_open(date, holidays).isoformat()}
+
+
 def paper_rows(history, archives, base, decisions):
     rows = []
-    closed = {r["d"]: r for r in base["log"] if r["a"] == "進場" and r["x"] >= history["paper_start"]}
+    closed = {r["d"]: r for r in base["log"] if r["a"] == "進場" and r["d"] >= history["paper_start"]}
     scheduled = {r["d"]: r for r in base["cal"] if r["a"] == "進場" and r["d"] >= history["paper_start"]}
     for day, signal in sorted((scheduled | decisions | closed).items()):
+        exit_day = signal["x"]
         for code in history["products"]:
             day_quotes = archives.get(day, {}).get(code, {})
             contract = select_contract(code, day, signal["c"], day_quotes)
             buy = day_quotes.get(contract, [None,None])[1]
-            sell = archives.get(signal["x"], {}).get(code, {}).get(contract, [None,None])[0] if day in closed else None
+            sell = archives.get(exit_day, {}).get(code, {}).get(contract, [None,None])[0] if buy is not None else None
             state = "complete" if buy is not None and sell is not None else "waiting"
-            if (day in archives and buy is None) or (day in closed and signal["x"] in archives and sell is None):
+            if (day in archives and buy is None) or (exit_day in archives and sell is None):
                 state = "no_price"
             net = None
             if state == "complete":
                 ratio = sell / buy
                 net = round((ratio-1)*10000-6-.2*(1+ratio), 2)
-            rows.append([code,day,signal["x"],contract,buy,sell,net,state])
+            rows.append([code,day,exit_day,contract,buy,sell,net,state])
     return rows
 
 
@@ -125,10 +147,8 @@ def main():
     day, quotes = snapshot(rows, PRODUCTS, today)
     if day >= PAPER_START and day not in archives:
         archives[day] = quotes
-        signal = next((r for r in base["cal"] if r["d"] == day and r["a"] == "進場"), None)
-        if signal:
-            decisions[day] = signal
-        save(ARCHIVE, state)
+    recover_decisions(archives, base, decisions, PAPER_START)
+    save(ARCHIVE, state)
     print(f"Overnight comparison: observed {day}; latest archived {max(archives, default='none')}")
 
 
