@@ -1382,7 +1382,9 @@ function rs(v){return v==null?"—":`<b class="${cl(v)}">${sg(v)}%</b>`}
 function PDAY(){const P=META.pday;if(!P)return"";return `<div class="pd"><div class="pdh"><span>這波恐慌</span><span class="n">${P.t0} 第一次到 750　空頭 ${P.bear}</span></div><div class="pdn"><b class="n">第 ${P.n} 天</b><span class="lb">${P.ok?"可以選（第 1～5 天）":"只觀察，不買（研究：第 1～5 天選才有效）"}</span></div><div class="pdbar"><i style="width:${Math.min(100,P.n/20*100).toFixed(0)}%;background:${P.ok?"var(--sig)":"var(--mu)"}"></i></div><div class="pdf"><span>第一天選的前 3：${P.t0} 隔天開盤買，${P.exit_est?"約 ":""}${P.exit} 收盤賣（第 20 個交易日）</span></div>${(META.pwave||[])[1]?`<div class="pdx">第二次碰到 750：${META.pwave[1].d}（只有那一天選才算；歷史上 750 只發生過 1 次，證據很少）。新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`:`<div class="pdx">新的一波要等空頭家數連續 20 個交易日在 750 以下，再回到 750 才重新算第 1 天。</div>`}</div>`}
 // 12/07：隔夜微台獨立分頁（雷達頁上排「隔夜」，和月選同一層）。資料 docs/overnight.json（tools/overnight.py）。本金、實際成交只存在這支手機。
 const OVCOMPARE=/*OVCOMPARE*/null;
-let OVJ=null,ovCompareDate=viewRead("overnight-date"),ovCompareOpen=false,ovCompareAll=false;
+let OVJ=null,ovCompareDate=viewRead("overnight-date"),ovCompareOpen=false;
+// 期交所公告的合約乘數，新台幣／點。
+const ovCompareMultiplier={G2F:50,M1F:10,TX:200,MTX:50,TE:4000};
 let ovnPending=false;
 async function ovn(){
  const el=$("ovpage");
@@ -1418,28 +1420,33 @@ function ovnCompareR(){
  const section=$("ovcompare"), data=OVCOMPARE;
  if(!section||!data||!data.products||!Array.isArray(data.paper)||!OVJ)return;
  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+ const ordered=Object.entries(data.products).filter(([code,p])=>Object.hasOwn(ovCompareMultiplier,code)&&p.net>0&&p.double>0&&p.joint>0).sort((a,b)=>b[1].joint-a[1].joint);
+ const paper=data.paper.filter(row=>Object.hasOwn(ovCompareMultiplier,row[0]));
  const days=new Set([today]);
  if(data.snapshot)days.add(data.snapshot);
  for(const row of OVJ.cal)if(row.d<=today&&row.a!=="休市")days.add(row.d);
- for(const product of Object.values(data.products))for(const [buy,sell] of product.rows||[]){days.add(buy);days.add(sell)}
- for(const [,buy,sell] of data.paper){if(buy<=today)days.add(buy);if(sell<=today)days.add(sell)}
+ for(const [,product] of ordered)for(const [buy,sell] of product.rows||[]){days.add(buy);days.add(sell)}
+ for(const [,buy,sell] of paper){if(buy<=today)days.add(buy);if(sell<=today)days.add(sell)}
  const dates=[...days].sort();
  const date=days.has(ovCompareDate)?ovCompareDate:dates.at(-1);
  const index=dates.indexOf(date);
  const historical=date<=data.history_until;
  const dayPlan=OVJ.cal.find(row=>row.d===date);
  const escape=ovCompareEscape;
- const bp=v=>v==null?"—":`${v>0?"+":v<0?"−":""}${Math.abs(v).toFixed(2)} bps`;
+ const sign=v=>v>0?"+":v<0?"−":"";
+ const pct=v=>v==null?"—":`${sign(v)}${(Math.abs(v)/100).toFixed(4)}%`;
+ const cash=v=>v==null?"—":`${sign(Math.round(v))}${Math.abs(Math.round(v)).toLocaleString("zh-TW")} 元`;
  const tone=v=>v>0?"up":v<0?"dn":"";
  const price=v=>v==null?"—":v.toLocaleString("zh-TW",{maximumFractionDigits:4});
- const ordered=Object.entries(data.products).sort((a,b)=>b[1].joint-a[1].joint);
  const cards=ordered.map(([code,p])=>{
+  const multiplier=ovCompareMultiplier[code];
   const history=p.rows||[];
-  const live=data.paper.filter(row=>row[0]===code);
+  const live=paper.filter(row=>row[0]===code);
   const bought=historical?history.find(row=>row[0]===date):live.find(row=>row[1]===date);
   const sold=historical?history.find(row=>row[1]===date):live.find(row=>row[2]===date);
   const resultRow=sold||bought;
   const result=historical?resultRow?.[5]:resultRow?.[6];
+  const resultCash=result==null?null:result*resultRow[historical?3:4]*multiplier/10000;
   const entryPrice=bought?.[historical?3:4];
   const exitPrice=sold?.[historical?4:5];
   const soldFrom=sold?.[historical?0:1];
@@ -1447,13 +1454,17 @@ function ovnCompareR(){
   const sell=!sold?"":exitPrice!=null?`賣出參考 ${price(exitPrice)}（${escape(soldFrom)} 買）`:sold[7]!=="no_price"?"賣出待日報":sold[4]==null?"進場缺價，無法結算":"賣出缺可用價格";
   const boughtExit=bought?.[historical?1:2], boughtSell=bought?.[historical?4:5];
   const follow=!bought?"":boughtSell!=null?`${escape(boughtExit.slice(5).replace("-","/"))} 賣出 ${price(boughtSell)}`:entryPrice==null?"":bought[7]==="no_price"?"次日賣出缺價":`${escape(boughtExit.slice(5).replace("-","/"))} 賣出待日報`;
-  const label=result!=null?(sold?"當日出場淨報酬":"本筆淨報酬"):resultRow?(resultRow[7]==="no_price"?"缺價，無法結算":"待結算"):"無交易";
-  const nextResult=sold&&follow&&boughtSell!=null?` · ${bp(bought[historical?5:6])}`:"";
-  return `<li class="ovr"><div><b>${escape(p.name)} <span class="n">${escape(code)}</span></b><small>${buy}</small>${sell?`<small>${sell}</small>`:""}${follow?`<small>${follow}${nextResult}</small>`:""}</div><div class="ovv">${result!=null?`<b class="n ${tone(result)}">${bp(result)}</b>`:""}<small>${label}</small></div></li>`;
+  const label=result!=null?(sold?"當日出場淨損益":"本筆淨損益"):resultRow?(resultRow[7]==="no_price"?"缺價，無法結算":"待結算"):"無交易";
+  const nextResult=sold&&boughtSell!=null?` · ${cash(bought[historical?5:6]*entryPrice*multiplier/10000)}`:"";
+  return `<li class="ovr"><div><b>${escape(p.name)} <span class="n">${escape(code)}</span></b><small>${buy}</small>${sell?`<small>${sell}</small>`:""}${follow?`<small>${follow}${nextResult}</small>`:""}</div><div class="ovv">${result!=null?`<b class="n ${tone(result)}">${cash(resultCash)}</b><small>${pct(result)}</small>`:""}<small>${label}</small></div></li>`;
  });
- const performance=ordered.map(([code,p])=>`<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${bp(p.double)} · 去 2026 再去最佳五筆 ${bp(p.joint)}</small></div><div class="ovv"><b class="n ${tone(p.net)}">${bp(p.net)}</b><small>平均每筆</small></div></li>`).join("");
+ const performance=ordered.map(([code,p])=>{
+  const rows=p.rows||[];
+  const average=rows.length?rows.reduce((sum,row)=>sum+row[3]*row[5],0)*ovCompareMultiplier[code]/(rows.length*10000):null;
+  return `<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${pct(p.double)} · 聯合壓測 ${pct(p.joint)}</small></div><div class="ovv"><b class="n ${tone(average)}">${cash(average)}</b><small>${pct(p.net)} · 平均每筆</small></div></li>`;
+ }).join("");
  const source=historical?"歷史回測":date>=data.paper_start?"紙上追蹤":"追蹤尚未開始";
- section.innerHTML=`<h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}>‹</button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}>›</button></div><p class="ovsm">${source} · 一口各自計算。追蹤日報截至 ${escape(data.snapshot||"尚未取得")}。買進採當日一般盤收盤價，賣出採次一交易日一般盤開盤價。</p><ul class="ovl">${cards.slice(0,4).join("")}</ul><details class="ovcompare-all" ${ovCompareAll?"open":""}><summary>其餘 ${cards.length-4} 檔當日紀錄</summary><ul class="ovl">${cards.slice(4).join("")}</ul></details><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史正績效商品 · ${ordered.length} 檔</summary><p class="ovsm">以正常成本淨報酬為正收錄，雙倍成本轉負仍列。日報統一情境為每邊費用 0.5 bps、滑價 2.5 bps，另計期交稅；用固定 50 元的歷史列已標明。</p><ul class="ovl">${performance}</ul></details>`;
+ section.innerHTML=`<h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}>‹</button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}>›</button></div><p class="ovsm">${source} · 每口淨損益以台幣顯示，百分比以進場契約價值計算。日報截至 ${escape(data.snapshot||"尚未取得")}。</p><ul class="ovl">${cards.join("")}</ul><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史績效 · ${ordered.length} 檔</summary><p class="ovsm">保留正常成本、雙倍成本，以及先去 2026 年再去最佳五筆的雙倍成本壓測皆為正的商品。日報按每邊費用 0.005%、滑價 0.025% 及交易稅估算；採固定手續費的歷史列另有標示。</p><ul class="ovl">${performance}</ul></details>`;
  section.querySelectorAll(".ovdates button").forEach(button=>button.onclick=()=>{
    const step=button.dataset.step;
    ovCompareDate=dates[index+Number(step)];
@@ -1463,7 +1474,6 @@ function ovnCompareR(){
    (active.disabled?section.querySelector(".ovdates button:not(:disabled)"):active)?.focus({preventScroll:true});
  });
  section.querySelector(".ovcompare-history").addEventListener("toggle",event=>{ovCompareOpen=event.target.open});
- section.querySelector(".ovcompare-all").addEventListener("toggle",event=>{ovCompareAll=event.target.open});
 }
 // 12/16：大戶訊號（觀察，不下單）：大戶多單少到歷史最低 20% 才出現；出現後觀察 20 個交易日的台指期表現
 function ltH(){const L=window.LTJ;if(!L)return"";const c=L.cur,md=s=>String(s).slice(5).replace("-","/"),cl=v=>v>0?"up":v<0?"dn":"",pct=v=>v==null||v===""?"—":(v>0?"+":v<0?"−":"")+Math.abs(+v).toFixed(1)+"%";
