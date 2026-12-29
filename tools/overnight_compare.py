@@ -140,7 +140,7 @@ def paper_rows(history, archives, base, decisions):
             net = None
             if state == "complete":
                 ratio = sell / buy
-                net = round((ratio-1)*10000-6-.2*(1+ratio), 2)
+                net = round((ratio-1)*10000-6-.2*(1+ratio), 8)
             rows.append([code,day,exit_day,contract,buy,sell,net,state])
     return rows
 
