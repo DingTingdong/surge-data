@@ -20,7 +20,8 @@ class StrategyAlertTests(unittest.TestCase):
         cls.browser = manager.chromium.launch(**({"executable_path": executable} if executable else {}))
         cls.addClassCleanup(cls.browser.close)
 
-    def render(self, stamp, *, market_closures=(), fake_timers=False, requests=None, **rows):
+    def render(self, stamp, *, market_closures=(), fake_timers=False, requests=None,
+               overnight_compare=None, **rows):
         page = self.browser.new_page(viewport={"width": 375, "height": 812},
                                      is_mobile=True, has_touch=True)
         self.addCleanup(page.close)
@@ -36,6 +37,8 @@ class StrategyAlertTests(unittest.TestCase):
         html = template.replace(meta, json.dumps(snapshot)).replace(
             marker, f"loadSnapshot({json.dumps(data)});"
         )
+        if overnight_compare is not None:
+            html = html.replace("/*OVCOMPARE*/null", json.dumps(overnight_compare))
         if fake_timers:
             page.clock.install(time=stamp)
         else:
@@ -69,6 +72,30 @@ class StrategyAlertTests(unittest.TestCase):
         cutoff = page.locator("#todayStatus .alertCutoff time")
         expect(cutoff).to_have_text(f"{DAY} 21:45")
         expect(cutoff).to_have_attribute("datetime", f"{DAY}T21:45+08:00")
+
+    def test_overnight_history_compares_completed_trades_and_drawdown(self):
+        first = ["2026-12-14", "2026-12-15", "202701", 20000, 20200, 90]
+        second = ["2026-12-15", "2026-12-16", "202701", 20000, 19900, -60]
+        third = ["2026-12-16", "2026-12-17", "202701", 20000, 19950, -30]
+        stats = {"net": 20, "double": 15, "joint": 10, "method": "日報"}
+        data = {"paper_start": "2026-12-28", "history_until": "2026-12-17", "paper": [],
+                "products": {
+                    "TX": stats | {"name": "臺股期貨", "n": 3, "rows": [first, second, third]},
+                    "M1F": stats | {"name": "臺灣中型100期貨", "n": 2, "rows": [first, third]},
+                }}
+        page = self.render(f"{DAY}T09:00:00+08:00", requests=[], overnight_compare=data)
+        page.get_by_role("button", name="隔夜", exact=True).click()
+        history = page.locator(".ovcompare-history")
+        history.locator(":scope > summary").press("Enter")
+        table = history.get_by_role("table")
+        self.assertTrue(table.evaluate("(node) => node.getBoundingClientRect().right <= innerWidth"))
+        tx = table.get_by_role("row").filter(has_text="臺股期貨")
+        m1f = table.get_by_role("row").filter(has_text="臺灣中型100期貨")
+        expect(tx).to_contain_text("3 / 3")
+        expect(tx).to_contain_text("36,000")
+        expect(m1f).to_contain_text("2 / 3")
+        expect(m1f).to_contain_text("1 筆未配對")
+        expect(m1f).to_contain_text("600")
 
     def test_overnight_requests_start_when_opening_the_tab(self):
         requests = []

@@ -317,6 +317,13 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 .ovcompare-history>summary::-webkit-details-marker{display:none}
 .ovcompare-history>summary::before{content:"";width:0;height:0;border-block:4px solid transparent;border-left:6px solid currentColor}
 .ovcompare-history[open]>summary::before{transform:rotate(90deg)}
+.ovcompare-history .ovhist{width:100%;border-collapse:collapse;font-size:12px;line-height:1.35}
+.ovhist th,.ovhist td{padding:7px 3px;border-bottom:1px solid var(--ln);text-align:right;vertical-align:middle}
+.ovhist th:first-child{text-align:left}
+.ovhist thead th,.ovhist small{color:var(--mu);font-weight:500}
+.ovhist small{display:block;font-size:11px;margin-top:2px}
+.ovhist .n{white-space:nowrap}
+.ovcompare-history .ovhist-notes{margin:7px 0}
 .ovcompare .ovv{max-width:45%}.ovcompare .ovv b{white-space:nowrap}
 /* 12/06 隔夜微台 */
 .ovt{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf2);margin:6px 0 10px}.ovt.go{border-color:var(--sig);background:var(--sigs)}.ovt.stw{border:2px solid var(--up)}
@@ -1478,13 +1485,22 @@ function ovnCompareR(){
   const nextResult=sold&&boughtSell!=null?` · ${cash(bought[historical?5:6]*entryPrice*multiplier/10000)}`:"";
   return `<li class="ovr"><div><b>${escape(p.name)} <span class="n">${escape(code)}</span></b><small>${buy}</small>${sell?`<small>${sell}</small>`:""}${follow?`<small>${follow}${nextResult}</small>`:""}</div><div class="ovv">${result!=null?`<b class="n ${tone(result)}">${cash(resultCash)}</b><small>${pct(result)}</small>`:""}<small>${label}</small></div></li>`;
  });
+ const schedule=data.products.TX?.rows||[];
  const performance=ordered.map(([code,p])=>{
-  const rows=p.rows||[];
-  const average=rows.length?rows.reduce((sum,row)=>sum+row[3]*row[5],0)*ovCompareMultiplier[code]/(rows.length*10000):null;
-  return `<li class="ovr"><div><b>${escape(p.name)} ${escape(code)}</b><small>${p.n} 筆 · ${escape(p.method)}</small><small>雙倍成本 ${pct(p.double)} · 聯合壓測 ${pct(p.joint)}</small></div><div class="ovv"><b class="n ${tone(average)}">${cash(average)}</b><small>${pct(p.net)} · 平均每筆</small></div></li>`;
+  const rows=[...(p.rows||[])].sort((a,b)=>a[1].localeCompare(b[1]));
+  let total=0,peak=0,drawdown=0;
+  for(const row of rows){
+   total+=row[3]*row[5]*ovCompareMultiplier[code]/10000;
+   peak=Math.max(peak,total);
+   drawdown=Math.max(drawdown,peak-total);
+  }
+  const skipped=schedule.length-rows.length;
+  const coverage=schedule.length?`${rows.length} / ${schedule.length}`:String(rows.length);
+  return `<tr><th scope="row">${escape(p.name)}<small>${escape(code)}</small></th><td><b class="n ${tone(p.net)}">${pct(p.net)}</b><small class="n">${cash(rows.length?total/rows.length:null)}</small></td><td><b class="n">${coverage}</b>${skipped>0?`<small>${skipped} 筆未配對</small>`:""}</td><td><b class="n ${drawdown?"dn":""}">${cash(rows.length?-drawdown:null)}</b></td></tr>`;
  }).join("");
+ const stress=ordered.map(([code,p])=>`<p class="ovsm">${escape(code)} · 雙倍成本 ${pct(p.double)} · 聯合壓測 ${pct(p.joint)} <small>（${escape(p.method)}）</small></p>`).join("");
  const source=historical?"歷史回測":date>=data.paper_start?"紙上追蹤":"追蹤尚未開始";
- section.innerHTML=`<div class="ovcompare-head"><h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}><span aria-hidden="true">‹</span></button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}><span aria-hidden="true">›</span></button></div></div><p class="ovsm">${source} · 每口淨損益以台幣顯示，百分比以進場契約價值計算。日報截至 ${escape(data.snapshot||"尚未取得")}。</p><ul class="ovl">${cards.join("")}</ul><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史績效 · ${ordered.length} 檔</summary><p class="ovsm">保留正常成本、雙倍成本，以及先去 2026 年再去最佳五筆的雙倍成本壓測皆為正的商品。日報按每邊費用 0.005%、滑價 0.025% 及交易稅估算；採固定手續費的歷史列另有標示。</p><ul class="ovl">${performance}</ul></details>`;
+ section.innerHTML=`<div class="ovcompare-head"><h3>隔夜商品對照</h3><div class="ovdates" role="group" aria-label="比較日期"><button type="button" data-step="-1" aria-label="前一日" ${index===0?"disabled":""}><span aria-hidden="true">‹</span></button><time class="n" datetime="${escape(date)}" aria-live="polite">${escape(date.replaceAll("-","/"))}</time><button type="button" data-step="1" aria-label="後一日" ${index===dates.length-1?"disabled":""}><span aria-hidden="true">›</span></button></div></div><p class="ovsm">${source} · 每口淨損益以台幣顯示，百分比以進場契約價值計算。日報截至 ${escape(data.snapshot||"尚未取得")}。</p><ul class="ovl">${cards.join("")}</ul><details class="ovcompare-history" ${ovCompareOpen?"open":""}><summary>歷史績效 · ${ordered.length} 檔</summary><table class="ovhist" aria-label="隔夜商品歷史績效比較"><thead><tr><th scope="col">商品</th><th scope="col">每筆平均</th><th scope="col">結算／機會</th><th scope="col">最大回撤</th></tr></thead><tbody>${performance}</tbody></table><p class="ovsm ovhist-notes">機會數以大台共同回放日程為準。未配對包含缺價或歷史行情不足。每筆百分比按契約價值計算。回撤是一口累計已結算損益從高點的最大下滑，未計盤中浮虧。</p><details><summary>成本壓測</summary><p class="ovsm">聯合壓測先去 2026 年，再去最佳五筆，採雙倍成本。日報按每邊費用 0.005%、滑價 0.025% 及交易稅估算。</p>${stress}</details></details>`;
  section.querySelectorAll(".ovdates button").forEach(button=>button.onclick=()=>{
    const step=button.dataset.step;
    ovCompareDate=dates[index+Number(step)];
