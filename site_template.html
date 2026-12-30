@@ -360,6 +360,7 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
 #p1.todaymode #todayPane{display:block}
 #p1.todaymode :is(#mkt,#grp,#cnt,#list,#tabnote,#stale,.bar){display:none!important}
 #todayPane .alertIntro{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+#todayPane .alertCutoff{font-size:12px;color:var(--mu);margin:0 0 8px}
 #todayPane h2{font-size:19px;margin:0}
 #todayPane h3{font-size:16px;margin:0 0 5px}
 #todayPane p{margin:5px 0;line-height:1.55}
@@ -1149,6 +1150,14 @@ small,td small{font-size:max(12px,.85em)}td small *{font-size:inherit}
    el(intro,'h2','策略提醒');
    const date=el(intro,'time',day+'（台北）');
    date.dateTime=day;
+   const asof=data?.asof;
+   if(typeof asof==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(asof)&&taipeiStamp(asof)<=now){
+     const cutoff=el(todayStatus,'p','策略行情截至 ','alertCutoff');
+     el(cutoff,'time',asof,'n').dateTime=asof.replace(' ','T')+'+08:00';
+     cutoff.append('（台北）');
+   }else{
+     el(todayStatus,'p','策略行情截止時間待確認','alertCutoff');
+   }
    const card=(title,verdict,detail,evidence)=>{
      const row=el(todayStatus,'article');
      el(row,'h3',title);
@@ -1357,7 +1366,7 @@ W:["誰剛開始動：第一根大漲（不論成交值，原「今日發動」�
 N:["創 3 年以上新高的觀察名單：贏一般股票，但沒贏 0050。","最近 10 個交易日收盤創 3 年以上新高（不是漲停、前 60 天沒創過）。隔天買、抱 60 天、扣成本，比全部股票平均多 2.0–4.4%（四段都正）；和 0050 比四段是 +1.4%、−0.1%、+5.0%、−3.4%。平均每筆 +5.8%，中位數只有 +0.9%。依「趨勢營收」分數排序。"],
 C:["上方只放「近 30 個交易日放量站上轉換價、之後收盤都沒跌回」的股票（守滿 3 天＝三日法則成立）。下方收起來的是股價在轉換價 −20%～+15%、近一個月漲不到 30%、還沒突破的等待名單。還沒回測，只是觀察。","依使用者原本的可轉債選股法：低基期、股價在轉換價附近，等放量站上轉換價，再用三日法則（之後 3 天收盤都沒跌回）確認才進場；還要有題材或營收配合。轉換價是發行時的價格，除權息後可能已往下調整，下單前請到櫃買中心核對。「放量站上」＝收盤從轉換價以下站上、成交值 ≥ 前 20 日平均 2 倍（近 30 個交易日內）。不看可轉債、只看低基期放量突破的版本已回測：平均輸 0050（每筆 −1.3%），加營收年增 ≥ 20% 且創 12 個月新高後仍輸（−0.5%），所以可轉債結構和題材挑選才是關鍵；可轉債歷史名單回補中，回測完再更新。"],F:["依今天漲跌排序。",""],ALL:["依今天漲跌排序。",""]}[st.rule];
 const full=st.rule==="D"||st.mx;$("mkt").classList.toggle("mini",!full);$("mkt").classList.toggle("wb",st.rule==="D");const mb=$("mkt").querySelector(".mxb");if(mb){mb.hidden=st.rule==="D";mb.textContent=full?"▴":"▾";mb.setAttribute("aria-label",full?"收起大盤":"展開大盤")}const sh=nt&&nt[0]||"",dt=nt&&nt[1]||"";$("tabnote").hidden=!sh;$("tabnote").innerHTML=sh?(sh+(dt?`<details class="nd"><summary>依據</summary>${dt}</details>`:"")):""}
-function list(){$("p1").classList.toggle("todaymode",st.rule==="TODAY");$("p1").classList.toggle("ovmode",st.rule==="O");if(st.rule==="TODAY")return;if(st.rule==="O"){ovnR();return}let a=cur();a.sort((x,y)=>SORT[st.rule](x,y)||x.t.localeCompare(y.t));$("cnt").textContent="共 "+a.length+" 檔";
+function list(){$("p1").classList.toggle("todaymode",st.rule==="TODAY");$("p1").classList.toggle("ovmode",st.rule==="O");if(st.rule==="TODAY")return;if(st.rule==="O"){if(OVJ)ovnR();else if($("p1").classList.contains("on"))ovn();return}let a=cur();a.sort((x,y)=>SORT[st.rule](x,y)||x.t.localeCompare(y.t));$("cnt").textContent="共 "+a.length+" 檔";
 const miss=st.rule==="F"?[...FAV].filter(c=>!D.some(s=>s.t===c)):[];
 if(st.rule==="W"){const by=new Map(D.map(s=>[s.t,s])),X=META.detect||{},sec=[["BD","高分又剛大漲"],["D","新進強勢排行前 20"],["B","第一根大漲（不論成交值）"],["C","量不足後放量"]];let h="";
 const bd=new Set(WC("BD"));for(const[k,t]of sec){let cs=WC(k),xs=(X[k]||[]);if(k==="B"||k==="D"){const keep=cs.map(c=>!bd.has(c));xs=xs.filter((_,i)=>keep[i]);cs=cs.filter(c=>!bd.has(c))}if(!cs.length)continue;const inD=cs.filter(c=>by.has(c)),out=xs.filter((x,i)=>!by.has(cs[i]));
@@ -1658,7 +1667,7 @@ const savedPage=[...document.querySelectorAll("nav button")].find(b=>b.dataset.p
 if(savedPage)showPage(savedPage);
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
 if(t.dataset.r){st.rule=t.dataset.r;viewWrite("radar-rule",st.rule);st.lim=150;chips();list()}else if(t.dataset.more){st.lim+=150;list()}else if(t.dataset.gx){st.gx=!st.gx;grps()}else if(t.dataset.mx){st.mx=!st.mx;chips()}
-else if(t.dataset.p){showPage(t);viewWrite("radar-page",t.dataset.p);scrollTo(0,0)}
+else if(t.dataset.p){showPage(t);viewWrite("radar-page",t.dataset.p);if(t.dataset.p==="p1"&&st.rule==="O")list();scrollTo(0,0)}
 else if(t.dataset.clr){[...FAV].filter(c=>!D.some(s=>s.t===c)).forEach(c=>FAV.delete(c));saveFav();chips();list()}
 else if(t.dataset.fav){const c=t.dataset.fav;FAV.has(c)?FAV.delete(c):FAV.add(c);saveFav();
 if(st.rule==="F"){chips();list();return}const on=FAV.has(c);t.setAttribute("aria-pressed",on);t.textContent=on?"★ 已在自選":"☆ 加入自選";
@@ -1670,7 +1679,7 @@ $("sub").innerHTML="<b>"+td+"</b>收盤，"+D.length.toLocaleString()+" 檔"+(ME
 $("mkt").innerHTML=`<div class="hd"><span class="st">大盤${META.weak?'<i class="weak">偏弱</i>':'<i class="strong">偏多</i>'}</span>${META.bear?`<span class="bn">上市空頭 <b class="n">${META.bear.n}</b></span>`:""}<span class="m5">近5日<span class="xl">中位數</span> <b class="n ${cl(META.m5)}">${sg(META.m5)}%</b></span><button class="mxb" data-mx="1" aria-label="展開大盤">▾</button></div>
 <div class="gauge" role="img" aria-label="站上20日均線的股票 ${META.above}%"><b style="left:${Math.max(1,Math.min(99,META.above))}%"></b></div><div class="gl n"><span>0%</span><span>站上20日線 ${META.above}%</span><span>100%</span></div>
 ${META.bear?bearbox(META.bear):""}<p>${META.weak?"等權指數在60日線下，今天的第一根大漲屬於<b>逆勢發動</b>。":"等權指數在60日線上。"}名單是剛發動或還在動的股票，不是買進訊號。</p>`;
-ovn();chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
+chips();list();track();holds();ptrackbox();m3box();m3calc();myhold();(()=>{const e=$("detbox"),X=META.detect;if(!e||!X)return;const L=(k,a,n)=>`<div class="dh"><b>${k}</b><span class="n">${a.length}</span></div><p class="dn">${n}</p><div class="tks">${a.length?a.map(x=>{const m=x.match(/^(.*)（(\w+)）$/);return m?`<span class="tk">${m[1]}<small class="n">${m[2]}</small></span>`:`<span class="tk">${x}</span>`}).join(""):'<span class="dn">今天沒有</span>'}</div>`;
 const Tb=META.t1b,g=v=>(v>0?"+":v<0?"−":"")+Math.abs(v*100-100).toFixed(1)+"%";
 e.innerHTML=`<h2>剛起漲名單</h2><p class="dn">誰開始動了。只觀察，不是買進訊號。</p>`+L("高分又剛大漲",X.BD,"剛大漲＋第一次進前 20")+L("新進強勢排行前 20",X.D,"前 20 天都不在前 20")+L("第一根大漲",X.B,"漲 ≥9%，不論成交值")+L("量不足後放量",X.C,"第一根量小，今天放量站回")+
 (Tb&&Tb.n?`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">${Tb.start} 起自動換股。淨值 ${g(Tb.nav)}，同期 0050 ${g(Tb.b)}；個股占 ${Math.round(Tb.stock*100)}%${Tb.hold&&Tb.hold.length?"："+Tb.hold.join("、"):""}。</p>`:`<div class="dh"><b>前 5 名續抱版・前瞻模擬</b></div><p class="dn">11/30 開盤開始，每天自動照規則換股並記錄淨值。</p>`)})();(()=>{const e=$("pkfbox");if(!e)return;const N=META.nhf,f=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";

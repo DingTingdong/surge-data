@@ -20,7 +20,7 @@ class StrategyAlertTests(unittest.TestCase):
         cls.browser = manager.chromium.launch(**({"executable_path": executable} if executable else {}))
         cls.addClassCleanup(cls.browser.close)
 
-    def render(self, stamp, *, market_closures=(), fake_timers=False, **rows):
+    def render(self, stamp, *, market_closures=(), fake_timers=False, requests=None, **rows):
         page = self.browser.new_page(viewport={"width": 375, "height": 812},
                                      is_mobile=True, has_touch=True)
         self.addCleanup(page.close)
@@ -40,8 +40,21 @@ class StrategyAlertTests(unittest.TestCase):
             page.clock.install(time=stamp)
         else:
             page.clock.set_fixed_time(stamp)
-        page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=html)
-                   if route.request.url == URL else route.abort())
+        def serve(route):
+            url = route.request.url
+            if requests is not None:
+                requests.append(url)
+            if url == URL:
+                route.fulfill(status=200, content_type="text/html", body=html)
+            elif requests is not None and url.startswith(URL + "overnight.json?"):
+                route.fulfill(path=str(TEMPLATE.parent / "docs" / "overnight.json"),
+                              content_type="application/json")
+            elif requests is not None and any(url.startswith(URL + name + "?") for name in ("lt.json", "tonight.json")):
+                route.fulfill(json={})
+            else:
+                route.abort()
+
+        page.route("**/*", serve)
         page.goto(URL)
         expect(page.get_by_role("heading", name="策略提醒")).to_be_visible()
         expect(page.locator("#stMsg")).to_have_text("策略研究　2026/12/24 快照 · 未接即時行情")
@@ -49,6 +62,30 @@ class StrategyAlertTests(unittest.TestCase):
 
     def card(self, page, title):
         return page.locator("#todayStatus article").filter(has=page.get_by_role("heading", name=title))
+
+    def test_strategy_clock_is_distinct_from_snapshot_data_time(self):
+        page = self.render("2026-12-28T09:00:00+08:00", asof=f"{DAY} 21:45")
+        expect(page.locator("#todayStatus .alertIntro time")).to_have_text("2026-12-28（台北）")
+        cutoff = page.locator("#todayStatus .alertCutoff time")
+        expect(cutoff).to_have_text(f"{DAY} 21:45")
+        expect(cutoff).to_have_attribute("datetime", f"{DAY}T21:45+08:00")
+
+    def test_overnight_requests_start_when_opening_the_tab(self):
+        requests = []
+        page = self.render(f"{DAY}T09:00:00+08:00", requests=requests)
+        page.wait_for_load_state("networkidle")
+        names = ("overnight.json", "lt.json", "tonight.json")
+        def counts():
+            return [sum(url.startswith(URL + name + "?") for url in requests) for name in names]
+
+        self.assertEqual(counts(), [0, 0, 0])
+        page.get_by_role("button", name="隔夜", exact=True).click()
+        page.wait_for_load_state("networkidle")
+        self.assertEqual(counts(), [1, 1, 1])
+        page.get_by_role("button", name="策略提醒", exact=True).click()
+        page.get_by_role("button", name="隔夜", exact=True).click()
+        page.wait_for_load_state("networkidle")
+        self.assertEqual(counts(), [1, 1, 1])
 
     def test_holiday_weekend_does_not_count_as_stale(self):
         page = self.render("2026-12-27T14:52:00+08:00", market_closures=["2026-12-25"])
