@@ -1,0 +1,38 @@
+{
+  "version": "0.19.0",
+  "skill_commit": "16ce6796c610fe8d9a88324103268744bddab1c5",
+  "preflight": "ok",
+  "provider": "chrome-mcp",
+  "sdk": "claude",
+  "model_calls": 0,
+  "checks": [
+    {
+      "name": "prompt",
+      "status": "ok"
+    },
+    {
+      "name": "url",
+      "status": "ok"
+    },
+    {
+      "name": "agent_provider",
+      "status": "ok"
+    },
+    {
+      "name": "sdk:claude",
+      "status": "warn"
+    },
+    {
+      "name": "node",
+      "status": "ok"
+    },
+    {
+      "name": "npx",
+      "status": "ok"
+    },
+    {
+      "name": "output_dir",
+      "status": "ok"
+    }
+  ]
+}

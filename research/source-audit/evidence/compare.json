@@ -1,0 +1,276 @@
+{
+  "twse_revenue_dates": [
+    "1151217"
+  ],
+  "tpex_revenue_dates": [
+    "1151217"
+  ],
+  "revenue": {
+    "official": 1990,
+    "archive": 1996,
+    "common": 1989,
+    "comparable": 1989,
+    "mismatches": 0,
+    "extra": [
+      "2314"
+    ],
+    "absent": [
+      "4565",
+      "7801",
+      "7843",
+      "7861",
+      "7872",
+      "7874",
+      "7901"
+    ],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "twse_earnings": {
+    "official": 1057,
+    "archive": 1053,
+    "common": 1052,
+    "comparable": 1052,
+    "mismatches": 0,
+    "extra": [
+      "7843",
+      "7861",
+      "7874",
+      "7901",
+      "8058"
+    ],
+    "absent": [
+      "2314"
+    ],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_earnings": {
+    "official": 896,
+    "archive": 891,
+    "common": 891,
+    "comparable": 891,
+    "mismatches": 1,
+    "extra": [
+      "4565",
+      "7801",
+      "7869",
+      "7872",
+      "7889"
+    ],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {
+      "8421": [
+        "1014856.00",
+        "986460.0"
+      ]
+    }
+  },
+  "tpex_institution_foreign": {
+    "official": 756,
+    "archive": 756,
+    "common": 756,
+    "comparable": 756,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_institution_dealer": {
+    "official": 756,
+    "archive": 756,
+    "common": 756,
+    "comparable": 756,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_institution_trust": {
+    "official": 756,
+    "archive": 756,
+    "common": 756,
+    "comparable": 756,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_institution_inst": {
+    "official": 756,
+    "archive": 756,
+    "common": 756,
+    "comparable": 756,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_margin_margin": {
+    "official": 814,
+    "archive": 814,
+    "common": 814,
+    "comparable": 814,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "tpex_margin_short": {
+    "official": 814,
+    "archive": 814,
+    "common": 814,
+    "comparable": 814,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "21_margin_margin": {
+    "official": 813,
+    "archive": 813,
+    "common": 813,
+    "comparable": 813,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "21_margin_short": {
+    "official": 813,
+    "archive": 813,
+    "common": 813,
+    "comparable": 813,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "22_margin_margin": {
+    "official": 813,
+    "archive": 813,
+    "common": 813,
+    "comparable": 813,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "22_margin_short": {
+    "official": 813,
+    "archive": 813,
+    "common": 813,
+    "comparable": 813,
+    "mismatches": 0,
+    "extra": [],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 0,
+    "examples": {}
+  },
+  "twse_closing_dates": [
+    "1151224"
+  ],
+  "twse_close": {
+    "official": 1095,
+    "archive": 1095,
+    "common": 1087,
+    "comparable": 1087,
+    "mismatches": 0,
+    "extra": [
+      "1521",
+      "1538",
+      "3557",
+      "7760",
+      "8443",
+      "8482",
+      "9110",
+      "9926"
+    ],
+    "absent": [
+      "0050",
+      "0051",
+      "0052",
+      "0053",
+      "0055",
+      "0056",
+      "0057",
+      "0061"
+    ],
+    "archived_null": [],
+    "official_null": 8,
+    "examples": {}
+  },
+  "tpex_closing_dates": [
+    "1151224"
+  ],
+  "tpex_close": {
+    "official": 900,
+    "archive": 871,
+    "common": 871,
+    "comparable": 871,
+    "mismatches": 0,
+    "extra": [
+      "1813",
+      "2064",
+      "2073",
+      "2235",
+      "2926",
+      "2937",
+      "3064",
+      "3629",
+      "3684",
+      "4304",
+      "4305",
+      "4413",
+      "5276",
+      "5301",
+      "5520",
+      "6212",
+      "6236",
+      "6512",
+      "6560",
+      "6578",
+      "6721",
+      "6961",
+      "7713",
+      "7743",
+      "7782",
+      "8077",
+      "8342",
+      "8444",
+      "9960"
+    ],
+    "absent": [],
+    "archived_null": [],
+    "official_null": 29,
+    "examples": {}
+  },
+  "sample_k": {
+    "count": 18,
+    "first": "115/12/01",
+    "last": "115/12/24"
+  }
+}
