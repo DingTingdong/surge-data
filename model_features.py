@@ -2,6 +2,7 @@
 只用訊號日收盤後就知道的資料。"""
 import glob, os
 import numpy as np, pandas as pd
+from radar_core import load_chips
 
 def make_context(P, f, S, bear):
     C, O, H, L, A, raw = P["C"], P["O"], P["H"], P["L"], P["A"], P["rawC"]
@@ -16,7 +17,7 @@ def make_context(P, f, S, bear):
                "upper": (H - C) / (H - L).replace(0, np.nan), "body": C / O - 1, "gap": O / C.shift(1) - 1, "lprice": np.log(raw), "lmv": np.log(cap * raw / 10),
                "a20": np.log(A.rolling(20, min_periods=10).mean().shift(1))}
     fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))
-    ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in fns], ignore_index=True)
+    ch = load_chips(fns)
     ch["date"] = pd.to_datetime(ch.date); ch = ch.drop_duplicates(["date", "code"], keep="last")
     a20 = A.rolling(20, min_periods=10).mean().shift(1)
     for k in ("foreign", "trust", "inst"):

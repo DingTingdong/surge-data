@@ -7,6 +7,7 @@
 import glob, os
 from functools import cache
 import numpy as np, pandas as pd
+from radar_core import load_chips
 
 FEATS = ["r20", "mom6_1", "d_hi250", "m60", "am", "yoy1", "yoy3", "rev_acc", "rev_hi12", "mom1", "mg20", "rs_g20"]
 WEAK = 0.5
@@ -25,7 +26,7 @@ def factors_on(P, f, S, date):
         a5 = A.iloc[max(0, t - 4):t + 1]; a20 = A.iloc[max(0, t - 19):t + 1]
         out["am"] = np.where((a5.notna().sum() >= 5) & (a20.notna().sum() >= 10), a5.mean() / a20.mean(), np.nan)
         fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
-        ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in fns], ignore_index=True)
+        ch = load_chips(fns)
         ch["date"] = pd.to_datetime(ch.date); ch = ch.drop_duplicates(["date", "code"], keep="last")
         mg = ch.pivot(index="date", columns="code", values="margin").reindex(index=days, columns=cols)
         # 11/27：融資餘額晚上約 21:30～22:00 才公布；當天還沒有時先用最近一天有資料的融資（之後到齊會自動換成當天）
@@ -61,7 +62,7 @@ def is_tdr(codes):
 def _margin_snapshot():
     fns = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
     if not fns: return None
-    ch = pd.concat([pd.read_csv(fn, dtype={"code": str}, usecols=["date", "market", "code", "margin"]) for fn in fns], ignore_index=True)
+    ch = load_chips(fns, usecols=["date", "market", "code", "margin"])
     ch["date"] = pd.to_datetime(ch.date); ch = ch[ch.margin.notna()].drop_duplicates(["date", "market", "code"], keep="last")
     mk = ("TWSE", "TPEX")
     have = ch.groupby("date").market.agg(lambda z: set(z)); both = [x for x, v in have.items() if all(m in v for m in mk)]
