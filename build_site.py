@@ -7,7 +7,7 @@
 規則改版時，舊紀錄移到 data/archive/，新版本重新開始記錄（v1 的紀錄在 data/archive/*_v1.csv）。
 """
 import json, os, numpy as np, pandas as pd
-from radar_core import load_prices, panels, features, tiers, pack_tier_inputs, RULE_VERSION
+from radar_core import load_chips, load_prices, panels, features, tiers, pack_tier_inputs, RULE_VERSION
 
 FORWARD_START = "2026-11-17" # v2.0 上線日：這天（含）以後的名單才算真正的新資料驗證；之前的是回測
 SEED_DAYS = 40               # 第一次建立紀錄時往回補算的交易日數（標為回測）
@@ -215,7 +215,7 @@ import glob
 chip_info, chip_meta = {}, {}
 cfiles = sorted([x for x in glob.glob("data/chips/*.csv*") if x.endswith((".csv", ".csv.gz"))], key=lambda x: (os.path.basename(x)[:4], x.endswith(".csv")))[-2:]
 if cfiles:
-    ch = pd.concat([pd.read_csv(fn, dtype={"code": str}) for fn in cfiles], ignore_index=True)
+    ch = load_chips(cfiles)
     ch = ch[ch.date <= last.strftime("%Y-%m-%d")].drop_duplicates(["date", "code"], keep="last")
     cdays = sorted(ch.date.unique())
     t0 = last.strftime("%Y-%m-%d")

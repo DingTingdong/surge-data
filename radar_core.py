@@ -10,6 +10,15 @@ AM_MIN = 2.0          # 舊版精選（v1）用
 MIN_AMT = float(os.environ.get("RADAR_MIN_AMT", "10"))   # 分析範圍：20 日均額門檻（百萬）。11/27 第 65 輪研究用環境變數改；網站固定 10（1,000 萬）
 RULE_VERSION = "v2.0"
 
+def load_chips(files, usecols=None):
+    """Keep numeric chip columns typed even when a new year's file has no rows."""
+    dtypes = {name: float for name in ("foreign", "trust", "dealer", "inst", "margin", "short")}
+    dtypes.update({name: str for name in ("date", "market", "code")})
+    return pd.concat(
+        [pd.read_csv(path, dtype=dtypes, usecols=usecols) for path in files],
+        ignore_index=True,
+    )
+
 def load_prices(years_back=None):
     """data/history/*.csv.gz ＋ data/prices.csv。years_back=1 → 只讀今年和去年（網站用，夠算60日指標）。"""
     files = sorted(glob.glob("data/history/*.csv.gz"))
